@@ -1,0 +1,77 @@
+/* 
+ * Custom utilities
+ *
+ * By using the '@layer' directive, Tailwind will automatically move those 
+ * styles to the same place/layer as '@tailwind utilities' to avoid unintended specificity issues.
+ *
+ * Using the @layer directive will also instruct Tailwind to consider those 
+ * styles for purging when purging the utilities layer. 
+ *
+ * Wrap definitions in the '@variants' directive to generate responsive, hover, 
+ * focus, active, and other variants of utilities.
+ */
+
+@tailwind utilities;
+
+@layer utilities {
+    @variants hover, focus, disabled, dark, responsive {
+        /* width */
+        .slim-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        /* Track */
+        .slim-scroll::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        /* Handle */
+        .slim-scroll::-webkit-scrollbar-thumb {
+            background: #888;
+        }
+        /* Handle on hover */
+        .slim-scroll::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Skeleton/Content loader */
+        .skeleton-box {
+            position: relative;
+            overflow: hidden;
+            background-color: #e2e8f0;
+        }
+        .skeleton-box::after {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            transform: translateX(-100%);
+            background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.2) 20%, rgba(255, 255, 255, 0.5) 60%, rgba(255, 255, 255, 0));
+            animation: shimmer 3s infinite;
+            content: '';
+        }
+
+        /* Skeleton/Content loader - dark */
+        .skeleton-box-dark {
+            position: relative;
+            overflow: hidden;
+            background-color: #71717A;
+        }
+        .skeleton-box-dark::after {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            transform: translateX(-100%);
+            background-image: linear-gradient(90deg, rgba(63, 63, 70, 0) 0, rgba(63, 63, 70, 0.2) 20%, rgba(63, 63, 70, 0.5) 60%, rgba(63, 63, 70, 0));
+            animation: shimmer 3s infinite;
+            content: '';
+        }
+    }
+
+    @keyframes shimmer {
+        100% {
+            transform: translateX(100%);
+        }
+    }
+}
