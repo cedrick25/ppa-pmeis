@@ -11,6 +11,9 @@ module.exports = {
                 '108': '27rem',
                 '120': '30rem',
             },
+            backgroundImage: {
+                'split-emerald-white': 'linear-gradient(to bottom, #3cb371 60% , white 40%);'
+            }
         },
         colors: {
             transparent: 'transparent',

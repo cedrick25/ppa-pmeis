@@ -1,21 +1,46 @@
 {
-  "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
-  },
-  "dependencies": {
-    "next": "latest",
-    "react": "^17.0.2",
-    "react-dom": "^17.0.2"
-  },
-  "devDependencies": {
-    "@types/node": "^16.11.1",
-    "@types/react": "^17.0.30",
-    "autoprefixer": "^10.2.6",
-    "postcss": "^8.3.5",
-    "tailwindcss": "^2.2.4",
-    "typescript": "^4.4.4"
-  }
+    "name": "pmeis-frontend",
+    "title": "PMEIS",
+    "description": "Performance Monitoring and Evaluation Information System",
+    "version": "0.1.0",
+    "private": true,
+    "repository": "https://github.com/nextauthjs/next-auth-typescript-example.git",
+    "bugs": {
+        "url": "https://github.com/nextauthjs/next-auth/issues"
+    },
+    "homepage": "http://next-auth-typescript-example.now.sh",
+    "main": "",
+    "scripts": {
+        "dev": "next",
+        "build": "next build",
+        "start": "next start",
+        "types": "tsc --noEmit"
+    },
+    "author": "Lluis Agusti <lluis@hey.com>",
+    "contributors": [
+        "Balázs Orbán <info@balazsorban.com>",
+        "Iain Collins <me@iaincollins.com>"
+    ],
+    "license": "ISC",
+    "prettier": {
+        "semi": false
+    },
+    "dependencies": {
+        "axios": "^0.23.0",
+        "next": "^11.0.0",
+        "next-auth": "latest",
+        "react": "^17.0.2",
+        "react-dom": "^17.0.2",
+        "react-query": "^3.27.0",
+        "sqlite3": "^5.0.2"
+    },
+    "devDependencies": {
+        "@types/node": "^15.12.4",
+        "@types/react": "^17.0.11",
+        "@types/react-dom": "^17.0.8",
+        "autoprefixer": "^10.3.7",
+        "postcss": "^8.3.11",
+        "tailwindcss": "^2.2.17",
+        "typescript": "^4.3.4"
+    }
 }
