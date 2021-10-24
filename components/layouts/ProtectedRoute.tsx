@@ -1,25 +1,30 @@
-import packageJson from '../../package.json'
-import Header from './Header'
-import SideBar from './SideBar'
-import Navigation from '../partials/Navigation'
-import PageContainer from './PageContainer'
-import Link from 'next/link'
+import packageJson from '../../package.json';
+import Header from './Header';
+import SideBar from './SideBar';
+import Navigation from '../partials/Navigation';
+import PageContainer from './PageContainer';
+import Link from 'next/link';
 
-import { useEffect } from 'react'
-import { useSession } from 'next-auth/client'
-import Image from 'next/image'
-import { useRouter } from 'next/router'
+import { useEffect } from 'react';
+import { useSession } from 'next-auth/client';
+import Image from 'next/image';
+import { useRouter } from 'next/router';
 
-export default function ProtectedRoute({ children, title = packageJson.title }) {
-    const [session] = useSession()
-    const router = useRouter()
+export default function ProtectedRoute({ children, allowedRoles = ['FIELD_OFFICER'], title = packageJson.title }) {
+    const [session] = useSession();
+    const router = useRouter();
 
     useEffect(() => {
-        if (!session) {
-            router.push('/')
+        if (
+            !session
+            || (
+                allowedRoles
+                && !Object.values(allowedRoles).every(x => session?.user?.roles.includes(x))
+            )
+        ) {
+            router.push('/');
         }
     }, [])
-
 
     return (
         <PageContainer title={title}>

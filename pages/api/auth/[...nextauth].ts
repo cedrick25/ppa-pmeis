@@ -1,7 +1,7 @@
 // import { useState } from 'react'
 import NextAuth from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
-import axios from 'axios';
+import jwt_decode from 'jwt-decode';
 
 // For more information on each option (and a full list of options) go to
 // https://next-auth.js.org/configuration/options
@@ -24,50 +24,31 @@ export default NextAuth({
                 // Add logic here to look up the user from the credentials supplied
                 // const user = { id: 1, name: 'J Smith', email: 'jsmith@example.com' }
 
-                // const user = await axios.post('http://localhost/transcription_api/User_accounts/login',
-                //     {
-                //         user: {
-                //             email_address: credentials.email,
-                //             password: credentials.password,
-                //         }
-                //     },
-                //     {
-                //         headers: {
-                //             accept: '*/*',
-                //             'Content-Type': 'application/json'
-                //         }
-                //     }
-                // );
-
-                const res = await fetch('http://localhost/transcription_api/User_accounts/login', {
+                // const res = await fetch('http://localhost/transcription_api/User_accounts/login', {
+                const res = await fetch(`${process.env.SERVICE_URL}/api/login`, {
                     method: 'POST',
                     body: JSON.stringify({
-                        email_address: credentials.email,
+                        // email_address: credentials.email,
+                        emailAddress: credentials.email,
                         password: credentials.password,
                     }),
                     headers: { "Content-Type": "application/json" }
                 })
                 const user = await res.json()
 
-                console.log(user)
-
                 // If no error and we have user data, return it
                 if (res.ok && user) {
-                    return user.payload
+                    // Any object returned will be saved in `user` property of the JWT
+                    // return user.payload
+                    return user
                 }
 
+                // If you return null or false then the credentials will be rejected
                 return null;
 
-                // if (user) {
-                //     // Any object returned will be saved in `user` property of the JWT
-                //     return user
-                // } else {
-                //     // If you return null or false then the credentials will be rejected
-                //     return null
-                //     // You can also Reject this callback with an Error or with a URL:
-                //     // throw new Error('error message') // Redirect to error page
-                //     // throw '/path/to/redirect'        // Redirect to a URL
-                // }
+                // You can also Reject this callback with an Error or with a URL:
+                // throw new Error('error message') // Redirect to error page
+                // throw '/path/to/redirect'        // Redirect to a URL
             }
         })
     ],
@@ -139,7 +120,7 @@ export default NextAuth({
         // Getting the JWT token from API response
         async jwt(token, user) {
             if (user) {
-                token.user = user
+                token.user = jwt_decode(user.token)
                 token.accessToken = user.token
             }
 

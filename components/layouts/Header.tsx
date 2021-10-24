@@ -2,6 +2,7 @@ import cn from 'classnames'
 import { useRouter } from 'next/router'
 import { useState, useEffect } from 'react'
 import { signOut, useSession } from 'next-auth/client'
+import Link from 'next/link'
 import Dropdown from '../partials/Dropdown';
 
 // The approach used in this component shows how to built a sign in and sign out
@@ -39,7 +40,7 @@ export default function Header({ title, children }) {
                             {title || <span className="inline-block mr-4 py-2 whitespace-no-wrap uppercase">Title</span>}
                         </div>
 
-                        <span className="hidden lg:block text-sm mr-4 mt-1 font-semibold text-white">{session?.user && session.user.email}</span>
+                        <span className="hidden lg:block text-sm mr-4 mt-1 font-semibold text-white">{session?.user?.username}</span>
 
                         <Dropdown
                             onClick={() => setIsOpen(false)}
@@ -48,8 +49,16 @@ export default function Header({ title, children }) {
                         >
                             <div className="px-4 py-3">
                                 <p className="text-sm leading-5">Signed in as</p>
-                                <p className="text-sm font-medium leading-5 text-gray-700 truncate">{session?.user && session.user.email}</p>
+                                <p className="text-sm font-medium leading-5 text-gray-700 truncate">{session?.user?.username}</p>
                             </div>
+                            <Link
+                                href="/account-settings"
+
+                            >
+                                <div className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 text-left cursor-pointer hover:bg-cool-gray-50 rounded-b-md">
+                                    Account Settings
+                                </div>
+                            </Link>
                             <a
                                 href="/api/auth/signout"
                                 className="text-gray-700 flex justify-between w-full px-4 py-2 text-sm leading-5 text-left cursor-pointer hover:bg-cool-gray-50 rounded-b-md"
@@ -68,7 +77,7 @@ export default function Header({ title, children }) {
                 // '-translate-x-64': !isOpen
                 '-ml-64': !isOpen
             })}>
-                <nav className="flex-grow md:block md:overflow-y-auto">
+                <nav className="flex-grow md:block md:overflow-y-auto mt-3">
                     {children}
                 </nav>
             </aside>

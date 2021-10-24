@@ -14,19 +14,17 @@ export default function SignIn() {
     const [password, setPassword] = useState();
     const [error, setError] = useState('');
     const errors = {
-        Signin: "Try signing with a different account.",
-        OAuthSignin: "Try signing with a different account.",
-        OAuthCallback: "Try signing with a different account.",
-        OAuthCreateAccount: "Try signing with a different account.",
-        EmailCreateAccount: "Try signing with a different account.",
-        Callback: "Try signing with a different account.",
-        OAuthAccountNotLinked:
-          "To confirm your identity, sign in with the same account you used originally.",
-        EmailSignin: "Check your email address.",
-        CredentialsSignin:
-          "Sign in failed. Check the details you provided are correct.",
-        default: "Unable to sign in.",
-      };
+        Signin: 'Try signing with a different account.',
+        OAuthSignin: 'Try signing with a different account.',
+        OAuthCallback: 'Try signing with a different account.',
+        OAuthCreateAccount: 'Try signing with a different account.',
+        EmailCreateAccount: 'Try signing with a different account.',
+        Callback: 'Try signing with a different account.',
+        OAuthAccountNotLinked: 'To confirm your identity, sign in with the same account you used originally.',
+        EmailSignin: 'Check your email address.',
+        CredentialsSignin: 'Sign in failed. Check the details you provided are correct.',
+        default: 'Unable to sign in.',
+    };
 
     const router = useRouter();
 
@@ -36,7 +34,7 @@ export default function SignIn() {
 
     const onChange = (e: SyntheticEvent<EventTarget>, callback: Dispatch<SetStateAction<any>>) => {
         let value = e.currentTarget.value;
-        
+
         // Do not accept spaces
         if (value.includes(' '))
             value = value.replace(/\s/g, '');
@@ -57,7 +55,7 @@ export default function SignIn() {
     //     }
     // };
 
-    const handleLogin = async(e: SyntheticEvent<EventTarget>) => {
+    const handleLogin = async (e: SyntheticEvent<EventTarget>) => {
         e.preventDefault()
         const res = await signIn('credentials',
             {
@@ -152,7 +150,7 @@ export default function SignIn() {
     )
 }
 
-export const getServerSideProps: GetServerSideProps = async(context) => {
+export const getServerSideProps: GetServerSideProps = async (context) => {
     const session = await getSession(context);
 
     if (session) {
