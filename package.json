@@ -32,6 +32,7 @@
         "react": "^17.0.2",
         "react-dom": "^17.0.2",
         "react-query": "^3.27.0",
+        "react-select": "^5.1.0",
         "sqlite3": "^5.0.2"
     },
     "devDependencies": {
@@ -40,6 +41,7 @@
         "@types/react-dom": "^17.0.8",
         "autoprefixer": "^10.3.7",
         "classnames": "^2.3.1",
+        "dayjs": "^1.10.7",
         "jwt-decode": "^3.1.2",
         "postcss": "^8.3.11",
         "tailwindcss": "^2.2.17",

@@ -9,22 +9,29 @@ import { useEffect } from 'react';
 import { useSession } from 'next-auth/client';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
+import axios from 'axios';
 
 export default function ProtectedRoute({ children, allowedRoles = ['FIELD_OFFICER'], title = packageJson.title }) {
-    const [session] = useSession();
+    const [session, loading] = useSession();
     const router = useRouter();
 
     useEffect(() => {
-        if (
-            !session
-            || (
-                allowedRoles
-                && !Object.values(allowedRoles).every(x => session?.user?.roles.includes(x))
-            )
-        ) {
-            router.push('/');
+        if (!loading) {
+            if (
+                !session
+                || (
+                    allowedRoles
+                    && !Object.values(allowedRoles).every(x => session?.user?.roles.includes(x))
+                )
+            ) {
+                router.push('/');
+            } else {
+                axios.defaults.headers.common['Authorization'] = 'Bearer ' + session?.accessToken;
+            }
         }
-    }, [])
+    }, [session, loading])
+
+    console.log(axios.defaults.headers.common)
 
     return (
         <PageContainer title={title}>

@@ -13,6 +13,51 @@
 @tailwind components;
 
 @layer components {
+
+    .page-title {
+        @apply text-gray-700 text-xl font-bold uppercase mb-5;
+    }
+
+    .btn {
+        @apply px-4 py-2 text-sm font-medium text-gray-900 bg-gray-300 shadow focus:outline-none focus:ring rounded hover:shadow-none flex items-center cursor-pointer;
+    }
+
+    .link {
+        @apply p-1 flex items-center font-semibold opacity-70 hover:opacity-100 focus:outline-none cursor-pointer;
+    }
+
+    .link-icon {
+        @apply h-4 w-4 mr-1;
+    }
+
+    .form-input {
+        @apply text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2 shadow focus:outline-none focus:border-emerald-400 focus:shadow-none
+    }
+
+    .table-container {
+        @apply w-full overflow-y-hidden overflow-x-auto mb-5 pb-5;
+    }
+
+    .table {
+        @apply text-gray-600 w-full text-left bg-white shadow rounded-md text-sm;
+    }
+
+    .table-head {
+        @apply bg-gray-700 border-b border-gray-100 text-white uppercase;
+    }
+
+    .table-header {
+        @apply px-6 py-3 font-semibold w-72 first:rounded-tl-md last:rounded-tr-md;
+    }
+
+    .table-data {
+        @apply px-6 py-3 whitespace-nowrap;
+    }
+
+    .table-controls {
+        @apply flex space-x-3 justify-end;
+    }
+
     /* Custom Dropdown */
     .dropdown:focus-within .dropdown-menu {
         opacity: 1;
@@ -66,4 +111,46 @@
         transform: rotate(0);
     }
     /* END ANIMATED X */
+
+    /* Skeleton/Content loader */
+    .skeleton-box {
+        position: relative;
+        overflow: hidden;
+        background-color: #e2e8f0;
+    }
+    .skeleton-box::after {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+        background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.2) 20%, rgba(255, 255, 255, 0.5) 60%, rgba(255, 255, 255, 0));
+        animation: shimmer 3s infinite;
+        content: '';
+    }
+
+    /* Skeleton/Content loader - dark */
+    .skeleton-box-dark {
+        position: relative;
+        overflow: hidden;
+        background-color: #71717A;
+    }
+    .skeleton-box-dark::after {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+        background-image: linear-gradient(90deg, rgba(63, 63, 70, 0) 0, rgba(63, 63, 70, 0.2) 20%, rgba(63, 63, 70, 0.5) 60%, rgba(63, 63, 70, 0));
+        animation: shimmer 3s infinite;
+        content: '';
+    }
+
+    @keyframes shimmer {
+        100% {
+            transform: translateX(100%);
+        }
+    }
 }

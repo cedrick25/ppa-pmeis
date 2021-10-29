@@ -2,6 +2,7 @@
 import NextAuth from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import jwt_decode from 'jwt-decode';
+import axios from 'axios';
 
 // For more information on each option (and a full list of options) go to
 // https://next-auth.js.org/configuration/options
@@ -117,22 +118,30 @@ export default NextAuth({
         // async session(session, user) { return session },
         // async jwt(token, user, account, profile, isNewUser) { return token }
 
+        // async redirect(url, baseUrl) {
+        //     // delete axios.defaults.headers.common['Authorization'];
+            
+        //     return baseUrl
+        // }
+        
+        async session(session, token) {
+            session.accessToken = token.accessToken
+            session.user = token.user
+            
+            return session
+        },
+
         // Getting the JWT token from API response
         async jwt(token, user) {
             if (user) {
+                // token.user = jwt_decode(user.payload.token)
+                // token.accessToken = user.payload.token
                 token.user = jwt_decode(user.token)
                 token.accessToken = user.token
             }
 
             return token
         },
-
-        async session(session, token) {
-            session.accessToken = token.accessToken
-            session.user = token.user
-
-            return session
-        }
     },
 
     // Events are useful for logging
