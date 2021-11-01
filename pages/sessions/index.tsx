@@ -78,7 +78,7 @@ export default function Sessions(props) {
                 {
                     isLoading
                         ? <TableLoader headers={['Activity Title', 'Treatment Category', 'Date and Venue', '']} rowCount={limit} />
-                        : isError || response.data.data.length <= 0
+                        : isError || !response?.data?.data || response?.data?.data?.length <= 0 <= 0
                             ? <Block />
                             : (
                                 <>
@@ -94,7 +94,7 @@ export default function Sessions(props) {
                                             </thead>
                                             <tbody>
                                                 {
-                                                    response.data.data.map(meeting => {
+                                                    response.data?.data?.map(meeting => {
                                                         const {
                                                             sessionId,
                                                             name,

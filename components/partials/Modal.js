@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import classnames from 'classnames';
+import cn from 'classnames';
 
 const Modal = ({ visible = false, onClose, title, children, className }) => {
     const [isModalVisible, setIsModalVisible] = useState(visible);
@@ -11,7 +11,7 @@ const Modal = ({ visible = false, onClose, title, children, className }) => {
     }, [visible])
 
     return (
-        <div className={classnames('items-center justify-center fixed left-0 bottom-0 w-full h-full bg-gray-600 bg-opacity-70 z-50', {
+        <div className={cn('items-center justify-center fixed left-0 bottom-0 w-full h-full bg-gray-600 bg-opacity-70 z-50', {
             'flex': isModalVisible,
             'hidden': !isModalVisible,
             ...className

@@ -31,7 +31,7 @@ export default function ProtectedRoute({ children, allowedRoles = ['FIELD_OFFICE
         }
     }, [session, loading])
 
-    console.log(axios.defaults.headers.common)
+    // console.log(axios.defaults.headers.common)
 
     return (
         <PageContainer title={title}>

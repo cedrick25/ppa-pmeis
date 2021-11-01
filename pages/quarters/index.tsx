@@ -1,53 +1,29 @@
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import { useState } from 'react';
 import axios from 'axios';
-import { useQuery } from 'react-query';
-import { GetServerSideProps } from 'next';
+import { useQuery, useMutation } from 'react-query';
+// import { GetServerSideProps } from 'next';
 import Link from 'next/link';
-import { getSession } from 'next-auth/client'
 import dayjs from 'dayjs'
 
 import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
-import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
-import { alertIcon } from '../../components/partials/Alert';
-import Modal from '../../components/partials/Modal';
+import ConfirmationModal from '../../components/partials/ConfirmationModal';
 
 export default function Quarters(props) {
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [modalState, setModalState] = useState('CONFIRM');
+    const [id, setId] = useState();
+    const [errors, setErrors] = useState('');
+
     const quarters = {
         'FIRST' : '1st',
         'SECOND': '2nd',
         'THIRD' : '3rd',
         'FOURTH': '4th',
-    };
-
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-
-    const states = {
-        'CONFIRM': <>
-            <div className="mx-auto mb-5 transform scale-150">
-                {alertIcon('warning')}
-            </div>
-            <div className="text-center">
-                <div className="text-3xl font-semibold">Are you sure?</div>
-                <div className="mt-3">Are you sure you want to delete this Quarter?</div>
-            </div>
-            <div className="flex justify-center space-x-5 mt-8">
-                <button className="px-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none">Delete</button>
-                <button onClick={() => setIsModalVisible(false)} className="px-4 py-2 text-sm font-medium text-white shadow bg-gray-500 focus:outline-none focus:ring rounded hover:bg-gray-600 hover:shadow-none">Cancel</button>
-            </div>
-        </>,
-    };
-
-    
-    const showConfirmation = id => {
-        setModalState('CONFIRM');
-
-        setIsModalVisible(true);
     };
 
     const limit = 10;
@@ -63,6 +39,32 @@ export default function Quarters(props) {
         //     initialData: props.quarters
         // }
     );
+
+    const showConfirmation = id => {
+        setId(id);
+        setModalState('CONFIRM');
+        setIsModalVisible(true);
+    };
+
+    const deleteQuarter = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/quarter/delete/${id}`), {
+        onSuccess: res => {
+            if (!res.data.errors) {
+                setModalState('SUCCESS');
+                refetch();
+            } else {
+                setModalState('ERROR');
+                setErrors(res.data.message);
+            }
+        },
+        onError: error => {
+            const { message } = error.response.data;
+
+            setModalState('ERROR');
+            setErrors(message);
+        },
+    });
+
+    console.log(isModalVisible)
 
     return (
         // <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR']}>
@@ -85,7 +87,7 @@ export default function Quarters(props) {
                 {
                     isLoading
                         ? <TableLoader headers={['Name', 'Year', 'Date Created', '']} rowCount={limit} />
-                        : isError || response.data.data.length <= 0
+                        : isError || !response?.data?.data || response?.data?.data?.length <= 0
                             ? <Block />
                             : (
                                 <>
@@ -101,25 +103,22 @@ export default function Quarters(props) {
                                             </thead>
                                             <tbody>
                                                 {
-                                                    response.data.data.map(meeting => {
+                                                    response.data.data.map(quarter => {
                                                         const {
-                                                            quarterId,
+                                                            quarterId: id,
                                                             name,
                                                             year,
                                                             createdAt,
-                                                        } = meeting;
+                                                        } = quarter;
 
                                                         return (
-                                                            <tr key={quarterId} className="">
+                                                            <tr key={id} className="">
                                                                 <td className="table-data">{`${quarters[name]} Quarter`}</td>
                                                                 <td className="table-data">{year}</td>
                                                                 <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
                                                                 <td className="table-data table-controls">
-                                                                    {/* <Link href={`/quarters/update/${quarterId}`}>
-                                                                        <EditLink className="text-xs uppercase"/>
-                                                                    </Link> */}
                                                                     <DeleteLink 
-                                                                        onClick={() => showConfirmation(quarterId)} 
+                                                                        onClick={() => showConfirmation(id)} 
                                                                         className="text-xs uppercase"
                                                                     />
                                                                 </td>
@@ -166,11 +165,15 @@ export default function Quarters(props) {
                             )
                 }
 
-            <Modal visible={isModalVisible} onClose={() => setIsModalVisible(false)} title="">
-                <div className="flex flex-col w-full pt-3">
-                    {states[modalState]}
-                </div>
-            </Modal>
+            <ConfirmationModal 
+                modalState={modalState}
+                visible={isModalVisible} 
+                onConfirm={() => deleteQuarter.mutate()}
+                onClose={() => setIsModalVisible(false)}
+                confirmationContent="Are you sure you want to delete this Quarter?"
+                successContent="Quarter has been deleted."
+                errorContent={errors}
+            />
             </div >
         </ProtectedRoute>
     );

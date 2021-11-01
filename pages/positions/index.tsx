@@ -78,7 +78,7 @@ export default function Positions(props) {
                 {
                     isLoading
                         ? <TableLoader headers={['Name', 'Date Updated', 'Date Created', '']} rowCount={limit} />
-                        : isError || response.data.data.length <= 0
+                        : isError || !response?.data?.data || response?.data?.data?.length <= 0
                             ? <Block />
                             : (
                                 <>
