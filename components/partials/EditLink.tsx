@@ -1,11 +1,12 @@
-import { ReactNode } from 'react';
+import { ReactNode, MouseEventHandler } from 'react';
 import cn from 'classnames';
 import Link from './Link';
 import PencilAltIcon from './icons/PencilAlt';
 
 interface Props {
-    className: string,
-    children: ReactNode,
+    className?: string,
+    children?: ReactNode,
+    onClick?: MouseEventHandler<HTMLButtonElement>,
 }
 
 export default ({ 
@@ -17,6 +18,8 @@ export default ({
         className={cn('text-emerald-600', className)}
         onClick={onClick}
     >
-        <PencilAltIcon className="link-icon" />
-        {children}
+        <div className="flex">
+            <PencilAltIcon className="link-icon" />
+            {children}
+        </div>
     </Link>

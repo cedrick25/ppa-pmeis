@@ -1,22 +1,25 @@
-import { ReactNode } from 'react';
+import { ReactNode, MouseEventHandler } from 'react';
 import cn from 'classnames';
 import Link from './Link';
 import TrashIcon from './icons/Trash';
 
 interface Props {
-    className: string,
-    children: ReactNode,
+    className?: string,
+    children?: ReactNode,
+    onClick?: MouseEventHandler<HTMLButtonElement>,
 }
 
-export default ({ 
-    className = '', 
+export default ({
+    className = '',
     children = 'Delete',
     onClick = () => void 0,
 }: Props) =>
-    <Link 
+    <Link
         className={cn('text-red-600', className)}
         onClick={onClick}
     >
-        <TrashIcon className="link-icon" />
-        {children}
+        <div className="flex">
+            <TrashIcon className="link-icon" />
+            {children}
+        </div>
     </Link>

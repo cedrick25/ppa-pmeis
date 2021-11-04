@@ -114,7 +114,7 @@ export default function SignIn() {
                                             className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
                                             id="email"
                                             name="email"
-                                            placeholder="user@probation.gov.ph"
+                                            placeholder="fo@probation.gov.ph"
                                             autoComplete="off"
                                             autoCapitalize="off"
                                             onChange={e => onChange(e, setEmail)}

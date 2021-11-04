@@ -1,9 +1,11 @@
-import { ReactNode } from 'react';
+import { ReactNode, MouseEventHandler } from 'react';
 import cn from 'classnames';
 
 interface Props {
-    className: string,
-    children: ReactNode,
+    className?: string,
+    children?: ReactNode,
+    onClick?: MouseEventHandler<HTMLButtonElement>,
+    type?: 'button' | 'submit' | 'reset' | undefined,
 }
 
 export default ({

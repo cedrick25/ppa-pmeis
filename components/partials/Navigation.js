@@ -6,6 +6,7 @@ import cn from 'classnames';
 const Navigation = () => {
     const [session] = useSession()
     const router = useRouter();
+    const paths = router.pathname.split('/');
 
     const navItems = [
         {
@@ -28,6 +29,7 @@ const Navigation = () => {
             </svg>,
             link: '/personnel',
             title: 'Personnel',
+            roles: ['FIELD_OFFICER', 'REGIONAL_DIRECTOR'],
         },
         {
             icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -57,7 +59,7 @@ const Navigation = () => {
                     </svg>,
                     link: '/quarters',
                     title: 'Quarters',
-                    // roles: ['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'],
+                    roles: ['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'],
                 },
                 {
                     icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -107,12 +109,16 @@ const Navigation = () => {
     ];
 
     var mapItems = items => items.map(item =>
-        (item.roles ? Object.values(item.roles).every(x => session?.user?.roles.includes(x)) : true)
-        && <Link href={item.link} key={item.link}>
+        // (item.roles ? Object.values(item.roles).every(x => session?.user?.roles.includes(x)) : true)
+        (item.roles ? Object.values(item.roles).every(x => session?.user?.roles && Object.values(session.user.roles).indexOf(x) > -1) : true)
+        && <Link 
+            href={!item.children ? item.link : '#'} 
+            key={item.link}
+        >
             <div>
-                <div className={cn('flex items-center mx-3 px-3 py-3 mb-1 rounded-lg text-sm font-semibold  focus:outline-none transition-colors duration-150 -rounded-md', {
-                    'bg-cool-gray-50 text-emerald-500': router.pathname === item.link,
-                    'bg-white text-gray-500': router.pathname !== item.link,
+                <div className={cn('flex items-center mx-3 px-3 py-3 mb-1 rounded-lg text-sm font-semibold focus:outline-none transition-colors duration-150 -rounded-md', {
+                    'bg-cool-gray-50 text-emerald-500': `/${paths[1]}` === item.link,
+                    'bg-white text-gray-500': `/${paths[1]}` !== item.link,
                     'hover:bg-gray-50 cursor-pointer': !item.children || item.children.length <= 0,
                 })}
                 >

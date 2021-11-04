@@ -21,7 +21,8 @@ export default function ProtectedRoute({ children, allowedRoles = ['FIELD_OFFICE
                 !session
                 || (
                     allowedRoles
-                    && !Object.values(allowedRoles).every(x => session?.user?.roles.includes(x))
+                    // && !Object.values(allowedRoles).every(x => session?.user?.roles.includes(x))
+                    && !Object.values(allowedRoles).every(x => session?.user?.roles && Object.values(session.user.roles).indexOf(x) > -1)
                 )
             ) {
                 router.push('/');

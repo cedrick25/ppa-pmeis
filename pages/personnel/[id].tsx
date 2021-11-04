@@ -95,6 +95,24 @@ export default function Quarters(props) {
                         </div>
                         <div className="md:flex md:space-x-5">
                             <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="first_name" className="font-semibold text-gray-500">Region</label>
+                                <select name="" id="" className="form-input">
+                                    <option value="2022">NCR</option>
+                                    <option value="2021">Female</option>
+                                </select>
+                                {/* <p className="text-red-500 text-xs font-semibold">{errors.firstName}</p> */}
+                            </div>
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="first_name" className="font-semibold text-gray-500">Field Office</label>
+                                <select name="" id="" className="form-input">
+                                    <option value="2022">Field Office I</option>
+                                    <option value="2021">Female</option>
+                                </select>
+                                {/* <p className="text-red-500 text-xs font-semibold">{errors.firstName}</p> */}
+                            </div>
+                        </div>
+                        <div className="md:flex md:space-x-5">
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                 <label htmlFor="first_name" className="font-semibold text-gray-500">User Type</label>
                                 <select name="" id="" className="form-input">
                                     <option value="2022">Field Director</option>

@@ -1,17 +1,18 @@
-import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import { useState } from 'react';
-import axios from 'axios';
 import { useQuery, useMutation } from 'react-query';
+import axios from 'axios';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
-import dayjs from 'dayjs'
+import dayjs from 'dayjs';
 
+import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
 import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
+import Pagination from '../../components/partials/Pagination';
 
 export default function Quarters(props) {
     const [isModalVisible, setIsModalVisible] = useState(false);
@@ -20,33 +21,44 @@ export default function Quarters(props) {
     const [errors, setErrors] = useState('');
 
     const quarters = {
-        'FIRST' : '1st',
+        'FIRST': '1st',
         'SECOND': '2nd',
-        'THIRD' : '3rd',
+        'THIRD': '3rd',
         'FOURTH': '4th',
     };
 
-    const limit = 10;
-    const getQuarters = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/quarter/list`);
+    // Table settings
+    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH || 10;
+    const [pageNo, setPageNo] = useState(1);
+    const changePage = data => setPageNo(Math.ceil(data.selected + 1));
+    
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const getQuarters = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/quarter/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
         data: response,
         refetch,
-    } = useQuery('quarters',
-        getQuarters,
-        // {
-        //     initialData: props.quarters
-        // }
+    } = useQuery(
+        ['quarters', pageNo, searchQuery],
+        () => getQuarters(pageNo, searchQuery),
+        {
+            // initialData: props.quarters,
+            // retry: false,
+            keepPreviousData: true,
+            staleTime: 'Infinity',
+        }
     );
 
+    // Delete confirmation modal
     const showConfirmation = id => {
         setId(id);
         setModalState('CONFIRM');
         setIsModalVisible(true);
     };
 
-    const deleteQuarter = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/quarter/delete/${id}`), {
+    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/quarter/delete/${id}`), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setModalState('SUCCESS');
@@ -64,11 +76,8 @@ export default function Quarters(props) {
         },
     });
 
-    console.log(isModalVisible)
-
     return (
-        // <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR']}>
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR']}>
             <div>
                 <h1 className="page-title">Quarters</h1>
                 <div className="flex justify-between py-5">
@@ -86,8 +95,8 @@ export default function Quarters(props) {
 
                 {
                     isLoading
-                        ? <TableLoader headers={['Name', 'Year', 'Date Created', '']} rowCount={limit} />
-                        : isError || !response?.data?.data || response?.data?.data?.length <= 0
+                        ? <TableLoader headers={['Name', 'Year', 'Date Created', '']} rowCount={pageLength} />
+                        : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
                             ? <Block />
                             : (
                                 <>
@@ -103,13 +112,13 @@ export default function Quarters(props) {
                                             </thead>
                                             <tbody>
                                                 {
-                                                    response.data.data.map(quarter => {
+                                                    response.data.data.items.map(row => {
                                                         const {
                                                             quarterId: id,
                                                             name,
                                                             year,
                                                             createdAt,
-                                                        } = quarter;
+                                                        } = row;
 
                                                         return (
                                                             <tr key={id} className="">
@@ -117,8 +126,8 @@ export default function Quarters(props) {
                                                                 <td className="table-data">{year}</td>
                                                                 <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
                                                                 <td className="table-data table-controls">
-                                                                    <DeleteLink 
-                                                                        onClick={() => showConfirmation(id)} 
+                                                                    <DeleteLink
+                                                                        onClick={() => showConfirmation(id)}
                                                                         className="text-xs uppercase"
                                                                     />
                                                                 </td>
@@ -129,51 +138,28 @@ export default function Quarters(props) {
                                             </tbody>
                                         </table>
                                     </div>
-
-                                    {/* <div className="w-full flex justify-end overflow-x-auto md:overflow-visible">
-                                            <div className="text-xs ml-2 mr-auto font-semibold text-gray-700 flex items-center">{response.data.total > 1 && `${start} - ${end} of ${response.data.total} items`}</div>
-                                            <ReactPaginate
-                                                containerClassName={'flex text-xs font-semibold shadow bg-white rounded-md'}
-                                                pageClassName={'flex items-stretch text-gray-500 hover:text-gray-700'}
-                                                pageLinkClassName={'px-3 py-2 mw-14 cursor-pointer hover:bg-gray-200 select-none'}
-                                                activeClassName={'flex items-stretch'}
-                                                activeLinkClassName={'px-3 py-2 text-white bg-emerald-500 mw-14 cursor-pointer hover:bg-emerald-500'}
-                                                previousLabel={
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-                                                    </svg>
-                                                }
-                                                previousClassName={'flex items-stretch text-gray-500'}
-                                                previousLinkClassName={'px-3 py-2 mw-14 cursor-pointer rounded-l hover:bg-gray-200 hover:text-gray-700 select-none'}
-                                                nextLabel={
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                                                    </svg>
-                                                }
-                                                nextClassName={'flex items-stretch text-gray-500'}
-                                                nextLinkClassName={'px-3 py-2 mw-14 cursor-pointer rounded-r hover:bg-gray-200 hover:text-gray-700 select-none'}
-                                                breakLabel={'...'}
-                                                breakClassName={'text-gray-500 px-3 py-2 mw-14 cursor-pointer'}
-                                                marginPagesDisplayed={2}
-                                                forcePage={offset / limit}
-                                                pageRangeDisplayed={5}
-                                                pageCount={response.data.totalPages}
-                                                onPageChange={handlePageClick}
-                                            />
-                                        </div> */}
+                                    
+                                    <Pagination
+                                        itemCount={response?.data?.data?.itemCount}
+                                        itemLength={response?.data?.data?.items?.length}
+                                        pageNo={pageNo}
+                                        pageLength={pageLength}
+                                        pageCount={response?.data?.data?.pageCount}
+                                        onPageChange={changePage}
+                                    />
                                 </>
                             )
                 }
 
-            <ConfirmationModal 
-                modalState={modalState}
-                visible={isModalVisible} 
-                onConfirm={() => deleteQuarter.mutate()}
-                onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Quarter?"
-                successContent="Quarter has been deleted."
-                errorContent={errors}
-            />
+                <ConfirmationModal
+                    modalState={modalState}
+                    visible={isModalVisible}
+                    onConfirm={() => deleteRow.mutate()}
+                    onClose={() => setIsModalVisible(false)}
+                    confirmationContent="Are you sure you want to delete this Quarter?"
+                    successContent="Quarter has been deleted."
+                    errorContent={errors}
+                />
             </div >
         </ProtectedRoute>
     );
