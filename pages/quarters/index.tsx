@@ -13,27 +13,18 @@ import CreateButton from '../../components/partials/CreateButton';
 import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
+import { quarters } from '../../utils/date';
 
 export default function Quarters(props) {
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
-    const [errors, setErrors] = useState('');
-
-    const quarters = {
-        'FIRST': '1st',
-        'SECOND': '2nd',
-        'THIRD': '3rd',
-        'FOURTH': '4th',
-    };
-
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH || 10;
     const [pageNo, setPageNo] = useState(1);
-    const changePage = data => setPageNo(Math.ceil(data.selected + 1));
-    
     const [searchQuery, setSearchQuery] = useState('');
 
+    // On page change callback
+    const changePage = data => setPageNo(Math.ceil(data.selected + 1));
+
+    // Fetch data
     const getQuarters = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/quarter/${pageNo}/${pageLength}`);
     const {
         isLoading,
@@ -48,10 +39,15 @@ export default function Quarters(props) {
             // retry: false,
             keepPreviousData: true,
             staleTime: 'Infinity',
-        }
+        },
     );
 
     // Delete confirmation modal
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [modalState, setModalState] = useState('CONFIRM');
+    const [id, setId] = useState();
+    const [errors, setErrors] = useState('');
+
     const showConfirmation = id => {
         setId(id);
         setModalState('CONFIRM');
@@ -68,99 +64,99 @@ export default function Quarters(props) {
                 setErrors(res.data.message);
             }
         },
-        onError: error => {
-            const { message } = error.response.data;
+        // onError: error => {
+        //     const { message } = error.response.data;
 
-            setModalState('ERROR');
-            setErrors(message);
-        },
+        //     setModalState('ERROR');
+        //     setErrors(message);
+        // },
     });
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR']}>
-            <div>
-                <h1 className="page-title">Quarters</h1>
-                <div className="flex justify-between py-5">
-                    <SearchBox
-                        className="w-full md:w-4/12 xl:w-3/12 text-sm"
-                        // value={query}
-                        // onChange={e => handleSearchInput(e, setQuery)}
-                        placeholder="Search Quarters"
-                    />
-
-                    <Link href="/quarters/create">
-                        <CreateButton>New Quarter</CreateButton>
-                    </Link>
-                </div>
-
-                {
-                    isLoading
-                        ? <TableLoader headers={['Name', 'Year', 'Date Created', '']} rowCount={pageLength} />
-                        : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
-                            ? <Block />
-                            : (
-                                <>
-                                    <div className="table-container">
-                                        <table className="table">
-                                            <thead className="table-head">
-                                                <tr>
-                                                    <th className="table-header w-72">Name</th>
-                                                    <th className="table-header">Year</th>
-                                                    <th className="table-header w-72">Date Created</th>
-                                                    <th className="table-header w-auto"></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {
-                                                    response.data.data.items.map(row => {
-                                                        const {
-                                                            quarterId: id,
-                                                            name,
-                                                            year,
-                                                            createdAt,
-                                                        } = row;
-
-                                                        return (
-                                                            <tr key={id} className="">
-                                                                <td className="table-data">{`${quarters[name]} Quarter`}</td>
-                                                                <td className="table-data">{year}</td>
-                                                                <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
-                                                                <td className="table-data table-controls">
-                                                                    <DeleteLink
-                                                                        onClick={() => showConfirmation(id)}
-                                                                        className="text-xs uppercase"
-                                                                    />
-                                                                </td>
-                                                            </tr>
-                                                        );
-                                                    })
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    
-                                    <Pagination
-                                        itemCount={response?.data?.data?.itemCount}
-                                        itemLength={response?.data?.data?.items?.length}
-                                        pageNo={pageNo}
-                                        pageLength={pageLength}
-                                        pageCount={response?.data?.data?.pageCount}
-                                        onPageChange={changePage}
-                                    />
-                                </>
-                            )
-                }
-
-                <ConfirmationModal
-                    modalState={modalState}
-                    visible={isModalVisible}
-                    onConfirm={() => deleteRow.mutate()}
-                    onClose={() => setIsModalVisible(false)}
-                    confirmationContent="Are you sure you want to delete this Quarter?"
-                    successContent="Quarter has been deleted."
-                    errorContent={errors}
+            <h1 className="page-title">Quarters</h1>
+            <div className="flex justify-between py-5">
+                <SearchBox
+                    className="w-full md:w-4/12 xl:w-3/12 text-sm"
+                    // value={query}
+                    // onChange={e => handleSearchInput(e, setQuery)}
+                    placeholder="Search Quarters"
                 />
-            </div >
+
+                <Link href="/quarters/create">
+                    <CreateButton>New Quarter</CreateButton>
+                </Link>
+            </div>
+
+            {
+                isLoading
+                    ? <TableLoader headers={['Name', 'Year', 'Date Created', '']} rowCount={pageLength} />
+                    : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
+                        ? <Block />
+                        : (
+                            <>
+                                <div className="table-container">
+                                    <table className="table">
+                                        <thead className="table-head">
+                                            <tr>
+                                                <th className="table-header w-72">Name</th>
+                                                <th className="table-header">Year</th>
+                                                <th className="table-header w-72">Date Created</th>
+                                                <th className="table-header w-auto"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {
+                                                response.data.data.items.map(row => {
+                                                    const {
+                                                        quarterId: id,
+                                                        name,
+                                                        year,
+                                                        createdAt,
+                                                    } = row;
+
+                                                    const quarter = quarters.find(q => q.value === name);
+
+                                                    return (
+                                                        <tr key={id} className="">
+                                                            <td className="table-data">{quarter?.label}</td>
+                                                            <td className="table-data">{year}</td>
+                                                            <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
+                                                            <td className="table-data table-controls">
+                                                                <DeleteLink
+                                                                    onClick={() => showConfirmation(id)}
+                                                                    className="text-xs uppercase"
+                                                                />
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <Pagination
+                                    itemCount={response?.data?.data?.itemCount}
+                                    itemLength={response?.data?.data?.items?.length}
+                                    pageNo={pageNo}
+                                    pageLength={pageLength}
+                                    pageCount={response?.data?.data?.pageCount}
+                                    onPageChange={changePage}
+                                />
+                            </>
+                        )
+            }
+
+            <ConfirmationModal
+                modalState={modalState}
+                visible={isModalVisible}
+                onConfirm={() => deleteRow.mutate()}
+                onClose={() => setIsModalVisible(false)}
+                confirmationContent="Are you sure you want to delete this Quarter?"
+                successContent="Quarter has been deleted."
+                errorContent={errors}
+            />
         </ProtectedRoute>
     );
 }

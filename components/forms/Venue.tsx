@@ -130,7 +130,7 @@ export default function Venue({ id = null }) {
                         <Button
                             type="submit"
                             className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                            // onClick={() => setMessage('')}
+                            onClick={() => setMessage('')}
                         >
                             {id ? 'Update' : 'Create'}
                         </Button>

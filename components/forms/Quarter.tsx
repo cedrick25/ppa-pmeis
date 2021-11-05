@@ -2,30 +2,12 @@ import axios from 'axios';
 import { useState } from 'react';
 import { useMutation } from 'react-query';
 import { useInput } from '../../hooks/input-hook';
-import { generateYears } from '../../utils/date';
+import { generateYears, quarters } from '../../utils/date';
 import Button from '../../components/partials/Button';
 import Alert from '../../components/partials/Alert';
 
 export default function Quarter() {
     const years = generateYears();
-    const quarters = [
-        {
-            'label': '1st Quarter',
-            'value': 'FIRST',
-        },
-        {
-            'label': '2nd Quarter',
-            'value': 'SECOND',
-        },
-        {
-            'label': '3rd Quarter',
-            'value': 'THIRD',
-        },
-        {
-            'label': '4th Quarter',
-            'value': 'FOURTH',
-        },
-    ];
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
@@ -142,7 +124,7 @@ export default function Quarter() {
                         <Button
                             type="submit"
                             className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                        // onClick={() => setMessage('')}
+                            onClick={() => setMessage('')}
                         >
                             Create
                         </Button>

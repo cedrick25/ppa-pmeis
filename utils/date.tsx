@@ -9,3 +9,22 @@ export function generateYears(
 
     return years;
 }
+
+export const quarters = [
+    {
+        'label': '1st Quarter',
+        'value': 'FIRST',
+    },
+    {
+        'label': '2nd Quarter',
+        'value': 'SECOND',
+    },
+    {
+        'label': '3rd Quarter',
+        'value': 'THIRD',
+    },
+    {
+        'label': '4th Quarter',
+        'value': 'FOURTH',
+    },
+];

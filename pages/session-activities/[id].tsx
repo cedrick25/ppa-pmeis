@@ -4,7 +4,7 @@ import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 
-export default function CreateSessionActivity() {
+export default function UpdateSessionActivity() {
     const router = useRouter();
     const { id } = router.query
     

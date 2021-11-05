@@ -4,9 +4,9 @@ import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 
-export default function CreateVenue() {
+export default function UpdateVenue() {
     const router = useRouter();
-    const { id } = router.query
+    const { id } = router.query;
     
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>

@@ -2,7 +2,7 @@ import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import cn from 'classnames';
 import Button from '../../components/partials/Button';
 
-export default function Quarters(props) {
+export default function EditSession(props) {
 
     const onFormSubmit = () => void 0;
 
