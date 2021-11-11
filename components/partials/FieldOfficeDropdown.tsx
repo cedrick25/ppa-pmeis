@@ -4,23 +4,14 @@ import axios from 'axios';
 
 interface Props {
     region: number,
-    className?: string,
-    onChange?: Function,
-    options?: object,
-    value?: object,
-    hasError?: boolean,
-    isRequired?: boolean,
-    isDisabled?: boolean,
+    isDisabled?: boolean, 
+    rest?: any,
 }
 
 export default ({
     region,
-    className = '',
-    onChange = () => void 0,
-    value,
-    hasError,
-    isRequired = true,
-    isDisabled = false,
+    isDisabled = false, 
+    ...rest
 }: Props) => {
     // Fetch data
     const getFieldOffices = (region: number) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/field-office/by/region/${region}`);
@@ -42,17 +33,13 @@ export default ({
 
     return (
         <SelectBox
-            className={className}
             options={response?.data?.data?.map(data => ({ 
                 label: data.name,
                 value: data.fieldOfficeId,
             }))}
-            value={value}
-            onChange={onChange}
-            hasError={hasError}
-            isRequired={isRequired}
             isDisabled={isDisabled || isLoading || isError}
+            placeholder={isLoading ? 'Loading...' : 'Select...'}
+            {...rest}
         />
     );
 }
-

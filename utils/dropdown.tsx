@@ -18,8 +18,8 @@ export const userTypes = [
         'label': 'Regional Director',
         'value': 'RD',
     },
-    {
-        'label': 'National Director',
-        'value': 'ND',
-    },
+    // {
+    //     'label': 'National Director',
+    //     'value': 'ND',
+    // },
 ];

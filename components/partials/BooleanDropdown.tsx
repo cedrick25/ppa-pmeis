@@ -1,38 +1,24 @@
-import SelectBox from './SelectBox';
+import SelectBox from '../../components/partials/SelectBox';
 
 interface Props {
-    className?: string,
-    onChange?: Function,
-    options?: object,
-    value?: object,
-    hasError?: boolean,
-    isRequired?: boolean, 
-    isDisabled?: boolean, 
+    rest?: any,
 }
 
+const options = [
+    {
+        label: 'Yes',
+        value: true,
+    },
+    {
+        label: 'No',
+        value: false,
+    },
+];
+
 export default ({
-    className = '',
-    onChange = () => void 0,
-    value,
-    hasError,
-    isRequired = true,
-    isDisabled = false,
-}: Props) => 
+    ...rest
+}: Props) =>
     <SelectBox
-        className={className}
-        options={[
-            {
-                label: 'Yes',
-                value: true,
-            },
-            {
-                label: 'No',
-                value: false,
-            },
-        ]}
-        value={value}
-        onChange={onChange}
-        hasError={hasError}
-        isRequired={isRequired}
-        isDisabled={isDisabled}
+        options={options}
+        {...rest}
     />

@@ -4,7 +4,10 @@ export function generateYears(
 ) {
     const diff  = (++endYear) - startYear;
     const years = Array
-        .from({ length: diff }, (x, i) => startYear + i)
+        .from({ length: diff }, (x, i) => ({
+            'label': startYear + i,
+            'value': startYear + i,
+        }))
         .reverse();
 
     return years;

@@ -2,29 +2,24 @@ import axios from 'axios';
 import { useState } from 'react';
 import { useMutation } from 'react-query';
 import { useInput } from '../../hooks/input-hook';
-import { generateYears, quarters } from '../../utils/date';
 import Button from '../../components/partials/Button';
 import Alert from '../../components/partials/Alert';
+import QuarterDropdown from '../../components/partials/QuarterDropdown';
+import YearDropdown from '../../components/partials/YearDropdown';
+import { validate } from '../../utils/validation';
 
 export default function Quarter() {
-    const years = generateYears();
-
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
 
-    const { value: name, bind: bindQuarter, reset: resetQuarter } = useInput('');
-    const { value: year, bind: bindYear, reset: resetYear } = useInput('');
+    const { value: name, setValue: setQuarter, reset: resetQuarter } = useInput('');
+    const { value: year, setValue: setYear, reset: resetYear } = useInput('');
 
-    const validateForm = callback => {
-        const validationErrors = {};
-
-        if (!name) validationErrors.name = 'Quarter is required.';
-        if (!year && !year) validationErrors.year = 'Year is required.';
+    const validateForm = (config, callback) => {
+        const validationErrors = validate(config);
 
         setErrors(validationErrors);
-
-        console.log(validationErrors)
 
         if (Object.keys(validationErrors).length === 0 && callback !== undefined) {
             callback();
@@ -63,12 +58,20 @@ export default function Quarter() {
         e.preventDefault();
 
         const fields = {
-            name,
-            year,
+            name: name.value,
+            year: year.value,
         };
 
+        const validationConfig = [
+            ['name', fields.name, 'required', 'Quarter'],
+            ['year', fields.year, 'required', 'Year'],
+        ];
+
         // Send request to API
-        validateForm(() => createRow.mutate({ ...fields }));
+        validateForm(
+            validationConfig,
+            () => createRow.mutate({ ...fields })
+        );
     };
 
     return (
@@ -87,34 +90,22 @@ export default function Quarter() {
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
-                        <select
-                            name="quarter"
+                        <QuarterDropdown
                             id="quarter"
-                            className="form-input"
-                            {...bindQuarter}
-                            required
-                        >
-                            <option value="" disabled selected>Select Quarter</option>
-                            {
-                                quarters?.map(q => <option key={q.value} value={q.value}>{q.label}</option>)
-                            }
-                        </select>
+                            value={name}
+                            onChange={setQuarter}
+                            hasError={errors.name}
+                        />
                         <p className="text-red-500 text-xs font-semibold">{errors.name}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
-                        <select
-                            name="year"
+                        <YearDropdown
                             id="year"
-                            className="form-input"
-                            {...bindYear}
-                            required
-                        >
-                            <option value="" disabled selected>Select Year</option>
-                            {
-                                years?.map(y => <option key={y} value={y}>{y}</option>)
-                            }
-                        </select>
+                            value={year}
+                            onChange={setYear}
+                            hasError={errors.year}
+                        />
                         <p className="text-red-500 text-xs font-semibold">{errors.year}</p>
                     </div>
                 </div>

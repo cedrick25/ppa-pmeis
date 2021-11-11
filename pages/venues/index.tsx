@@ -4,7 +4,6 @@ import axios from 'axios';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
 import dayjs from 'dayjs';
-import ReactPaginate from 'react-paginate';
 
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import SearchBox from '../../components/partials/SearchBox';
@@ -14,26 +13,40 @@ import CreateButton from '../../components/partials/CreateButton';
 import DeleteLink from '../../components/partials/DeleteLink';
 import EditLink from '../../components/partials/EditLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
+import Pagination from '../../components/partials/Pagination';
 
 export default function Venues(props) {
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
-    const [errors, setErrors] = useState('');
+    // Table settings
+    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH || 10;
+    const [pageNo, setPageNo] = useState(1);
+    const [searchQuery, setSearchQuery] = useState('');
 
-    const limit = 10;
-    const getQuarters = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/venue/list`);
+    // On page change callback
+    const changePage = data => setPageNo(Math.ceil(data.selected + 1));
+
+    // Fetch data
+    const getVenues = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/venue/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
         data: response,
         refetch,
-    } = useQuery('quarters',
-        getQuarters,
-        // {
-        //     initialData: props.quarters
-        // }
+    } = useQuery(
+        ['venues', pageNo, searchQuery],
+        () => getVenues(pageNo, searchQuery),
+        {
+            // initialData: props.venues,
+            // retry: false,
+            keepPreviousData: true,
+            staleTime: 'Infinity',
+        },
     );
+
+    // Delete confirmation modal
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [modalState, setModalState] = useState('CONFIRM');
+    const [id, setId] = useState();
+    const [errors, setErrors] = useState('');
 
     const showConfirmation = id => {
         setId(id);
@@ -51,130 +64,105 @@ export default function Venues(props) {
                 setErrors(res.data.message);
             }
         },
-        onError: error => {
-            const { message } = error.response.data;
+        // onError: error => {
+        //     const { message } = error.response.data;
 
-            setModalState('ERROR');
-            setErrors(message);
-        },
+        //     setModalState('ERROR');
+        //     setErrors(message);
+        // },
     });
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
-            <div>
-                <h1 className="page-title">Venues</h1>
-                <div className="flex justify-between py-5">
-                    <SearchBox
-                        className="w-full md:w-4/12 xl:w-3/12 text-sm"
-                        // value={query}
-                        // onChange={e => handleSearchInput(e, setQuery)}
-                        placeholder="Search Venues"
-                    />
-
-                    <Link href="/venues/create">
-                        <CreateButton>New Venue</CreateButton>
-                    </Link>
-                </div>
-
-                {
-                    isLoading
-                        ? <TableLoader headers={['Name', 'Date Updated', 'Date Created', '']} rowCount={limit} />
-                        : isError || !response?.data?.data || response?.data?.data?.length <= 0
-                            ? <Block />
-                            : (
-                                <>
-                                    <div className="table-container">
-                                        <table className="table">
-                                            <thead className="table-head">
-                                                <tr>
-                                                    <th className="table-header w-72">Name</th>
-                                                    <th className="table-header w-72">Date Updated</th>
-                                                    <th className="table-header w-72">Date Created</th>
-                                                    <th className="table-header w-auto"></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {
-                                                    response.data.data.map(row => {
-                                                        const {
-                                                            venueId,
-                                                            name,
-                                                            updatedAt,
-                                                            createdAt,
-                                                        } = row;
-
-                                                        return (
-                                                            <tr key={venueId} className="">
-                                                                <td className="table-data">{name}</td>
-                                                                <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td>
-                                                                <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
-                                                                <td className="table-data table-controls">
-                                                                    <Link
-                                                                        href={{
-                                                                            pathname: '/venues/[id]',
-                                                                            query: { id: venueId },
-                                                                        }}
-                                                                    >
-                                                                        <EditLink className="text-xs uppercase" />
-                                                                    </Link>
-                                                                    <DeleteLink
-                                                                        onClick={() => showConfirmation(venueId)}
-                                                                        className="text-xs uppercase"
-                                                                    />
-                                                                </td>
-                                                            </tr>
-                                                        );
-                                                    })
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                    <div className="w-full flex justify-end overflow-x-auto md:overflow-visible">
-                                        <div className="text-xs ml-2 mr-auto font-semibold text-gray-700 flex items-center">{response?.data?.data?.itemCount > 1 && `${start} - ${end} of ${response?.data?.data?.itemCount} items`}</div>
-                                        <ReactPaginate
-                                            containerClassName={'flex text-xs font-semibold shadow bg-white rounded-md'}
-                                            pageClassName={'flex items-stretch text-gray-500 hover:text-gray-700'}
-                                            pageLinkClassName={'px-3 py-2 mw-14 cursor-pointer hover:bg-gray-200 select-none'}
-                                            activeClassName={'flex items-stretch'}
-                                            activeLinkClassName={'px-3 py-2 text-white bg-emerald-500 mw-14 cursor-pointer hover:bg-emerald-500'}
-                                            previousLabel={
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-                                                </svg>
-                                            }
-                                            previousClassName={'flex items-stretch text-gray-500'}
-                                            previousLinkClassName={'px-3 py-2 mw-14 cursor-pointer rounded-l hover:bg-gray-200 hover:text-gray-700 select-none'}
-                                            nextLabel={
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                                                </svg>
-                                            }
-                                            nextClassName={'flex items-stretch text-gray-500'}
-                                            nextLinkClassName={'px-3 py-2 mw-14 cursor-pointer rounded-r hover:bg-gray-200 hover:text-gray-700 select-none'}
-                                            breakLabel={'...'}
-                                            breakClassName={'text-gray-500 px-3 py-2 mw-14 cursor-pointer'}
-                                            marginPagesDisplayed={2}
-                                            // forcePage={offset / limit}
-                                            pageRangeDisplayed={5}
-                                            pageCount={response?.data?.data?.pageCount}
-                                        // onPageChange={handlePageClick}
-                                        />
-                                    </div>
-                                </>
-                            )
-                }
-
-                <ConfirmationModal
-                    modalState={modalState}
-                    visible={isModalVisible}
-                    onConfirm={() => deleteRow.mutate()}
-                    onClose={() => setIsModalVisible(false)}
-                    confirmationContent="Are you sure you want to delete this Venue?"
-                    successContent="Venue has been deleted."
-                    errorContent={errors}
+            <h1 className="page-title">Venues</h1>
+            <div className="flex justify-between py-5">
+                <SearchBox
+                    className="w-full md:w-4/12 xl:w-3/12 text-sm"
+                    // value={query}
+                    // onChange={e => handleSearchInput(e, setQuery)}
+                    placeholder="Search Venues"
                 />
-            </div >
+
+                <Link href="/venues/create">
+                    <CreateButton>New Venue</CreateButton>
+                </Link>
+            </div>
+
+            {
+                isLoading
+                    ? <TableLoader headers={['Name', 'Date Updated', 'Date Created', '']} rowCount={pageLength} />
+                    : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
+                        ? <Block />
+                        : (
+                            <>
+                                <div className="table-container">
+                                    <table className="table">
+                                        <thead className="table-head">
+                                            <tr>
+                                                <th className="table-header w-72">Name</th>
+                                                <th className="table-header w-72">Date Updated</th>
+                                                <th className="table-header w-72">Date Created</th>
+                                                <th className="table-header w-auto"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {
+                                                response.data.data.items.map(row => {
+                                                    const {
+                                                        venueId,
+                                                        name,
+                                                        updatedAt,
+                                                        createdAt,
+                                                    } = row;
+
+                                                    return (
+                                                        <tr key={venueId} className="">
+                                                            <td className="table-data">{name}</td>
+                                                            <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td>
+                                                            <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
+                                                            <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/venues/[id]',
+                                                                        query: { id: venueId },
+                                                                    }}
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
+                                                                <DeleteLink
+                                                                    onClick={() => showConfirmation(venueId)}
+                                                                    className="text-xs uppercase"
+                                                                />
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <Pagination
+                                    itemCount={response?.data?.data?.itemCount}
+                                    itemLength={response?.data?.data?.items?.length}
+                                    pageNo={pageNo}
+                                    pageLength={pageLength}
+                                    pageCount={response?.data?.data?.pageCount}
+                                    onPageChange={changePage}
+                                />
+                            </>
+                        )
+            }
+
+            <ConfirmationModal
+                modalState={modalState}
+                visible={isModalVisible}
+                onConfirm={() => deleteRow.mutate()}
+                onClose={() => setIsModalVisible(false)}
+                confirmationContent="Are you sure you want to delete this Venue?"
+                successContent="Venue has been deleted."
+                errorContent={errors}
+            />
         </ProtectedRoute>
     );
 }

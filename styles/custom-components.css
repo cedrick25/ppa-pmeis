@@ -31,7 +31,11 @@
     }
 
     .form-input {
-        @apply text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2 shadow focus:outline-none focus:border-emerald-400 focus:shadow-none
+        @apply text-gray-800 bg-white relative w-full border-2 border-white placeholder-gray-400 rounded-md px-3 py-2 shadow focus:outline-none focus:border-emerald-400 focus:shadow-none;
+    }
+
+    .form-error-message {
+        @apply text-red-500 text-xs font-semibold;
     }
 
     .table-container {

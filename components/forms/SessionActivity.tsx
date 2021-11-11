@@ -1,25 +1,41 @@
 import axios from 'axios';
 import { useState } from 'react';
-import { useMutation } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import { useInput } from '../../hooks/input-hook';
+import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
 import Alert from '../../components/partials/Alert';
+import { validate } from '../../utils/validation';
+import { useRouter } from 'next/router';
 
 export default function SessionActivity({ id = null }) {
+    const router = useRouter();
+
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
 
-    const { value: name, bind: bindName, reset: resetName } = useInput('');
+    const { value: name, bind: bindName, setValue: setName, reset: resetName } = useInput('');
 
-    const validateForm = callback => {
-        const validationErrors = {};
+    const {
+        isLoading,
+    } = useQuery('session-activity', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session-activity/by/id/${id}`), {
+        enabled: !!id,
+        retry: false,
+        onSuccess: response => {
+            const {
+                name,
+            } = response.data.data;
 
-        if (!name) validationErrors.name = 'Name is required.';
+            setName(name);
+        },
+        onError: () => router.push('/session-activities'),
+    });
+
+    const validateForm = (config, callback) => {
+        const validationErrors = validate(config);
 
         setErrors(validationErrors);
-
-        console.log(validationErrors)
 
         if (Object.keys(validationErrors).length === 0 && callback !== undefined) {
             callback();
@@ -32,7 +48,6 @@ export default function SessionActivity({ id = null }) {
                 setStatus('Success');
                 setMessage('Session Activity has been Created.');
                 resetName();
-                resetYear();
             } else {
                 setStatus('Error');
 
@@ -43,15 +58,15 @@ export default function SessionActivity({ id = null }) {
                 }
             }
         },
-        onError: error => {
-            const { errors, message } = error.response.data;
+        // onError: error => {
+        //     const { errors, message } = error.response.data;
 
-            setStatus('Error');
-            setMessage(errors
-                ? Object.values(errors)
-                : [message]
-            );
-        },
+        //     setStatus('Error');
+        //     setMessage(errors
+        //         ? Object.values(errors)
+        //         : [message]
+        //     );
+        // },
     });
 
     const updateRow = useMutation(data => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session-activity/update/${data.id}/${data.name}`), {
@@ -59,8 +74,6 @@ export default function SessionActivity({ id = null }) {
             if (!res.data.errors) {
                 setStatus('Success');
                 setMessage('Session Activity has been Updated.');
-                resetName();
-                resetYear();
             } else {
                 setStatus('Error');
 
@@ -71,15 +84,15 @@ export default function SessionActivity({ id = null }) {
                 }
             }
         },
-        onError: error => {
-            const { errors, message } = error.response.data;
+        // onError: error => {
+        //     const { errors, message } = error.response.data;
 
-            setStatus('Error');
-            setMessage(errors
-                ? Object.values(errors)
-                : [message]
-            );
-        },
+        //     setStatus('Error');
+        //     setMessage(errors
+        //         ? Object.values(errors)
+        //         : [message]
+        //     );
+        // },
     });
 
     const onFormSubmit = e => {
@@ -89,10 +102,16 @@ export default function SessionActivity({ id = null }) {
             name,
         };
 
+        const validationConfig = [
+            ['name', fields.name, 'required', 'Venue Name'],
+        ];
+
         // Send request to API
-        validateForm(() => id
-            ? updateRow.mutate({ id, ...fields })
-            : createRow.mutate({ ...fields })
+        validateForm(
+            validationConfig,
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -120,14 +139,14 @@ export default function SessionActivity({ id = null }) {
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="activity_name" className="font-semibold text-gray-500">Session / Activity Name</label>
-                        <input
+                        <Input 
                             type="text"
-                            placeholder={placeholders[Math.floor(Math.random() * placeholders.length)]}
-                            name="activity_name"
                             id="activity_name"
-                            className="form-input"
                             {...bindName}
-                            required
+                            hasError={errors.name}
+                            placeholder={placeholders[Math.floor(Math.random() * placeholders.length)]}
+                            isLoading={isLoading}
+                            required                            
                         />
                         <p className="text-red-500 text-xs font-semibold">{errors.name}</p>
                     </div>

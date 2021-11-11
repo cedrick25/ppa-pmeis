@@ -2,6 +2,7 @@ import axios from 'axios';
 import { useState } from 'react';
 import { useMutation } from 'react-query';
 import { useInput } from '../../hooks/input-hook';
+import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
 import GenderDropdown from '../../components/partials/GenderDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
@@ -10,7 +11,7 @@ import PositionDropdown from '../../components/partials/PositionDropdown';
 import UserTypeDropdown from '../../components/partials/UserTypeDropdown';
 import BooleanDropdown from '../../components/partials/BooleanDropdown';
 import Alert from '../../components/partials/Alert';
-import cn from 'classnames';
+import { validate } from '../../utils/validation';
 
 export default function Personnel({ id = null }) {
 
@@ -35,29 +36,10 @@ export default function Personnel({ id = null }) {
     const { value: password, bind: bindPassword, reset: resetPassword } = useInput('');
     const { value: passwordConfirmation, bind: bindPasswordConfirmation, reset: resetPasswordConfirmation } = useInput('');
 
-    const validateForm = callback => {
-        const validationErrors = {};
-
-        // if (!firstName) validationErrors.firstName = 'is '
-        // if (!lastName) validationErrors.lastName = 'is '
-        // if (!middleName) validationErrors.middleName = 'is required'
-        // if (!suffix) validationErrors.suffix = 'is required'
-        // if (!dateOfBirth) validationErrors.dateOfBirth = 'is required'
-        // if (!gender) validationErrors.gender = 'is required'
-        // if (!region) validationErrors.region = 'is required'
-        // if (!fieldOffice) validationErrors.fieldOffice = 'is required'
-        // if (!userType) validationErrors.userType = 'is required'
-        // if (!position) validationErrors.position = 'is required'
-        // if (!seniorCitizen) validationErrors.seniorCitizen = 'is required'
-        // if (!pwd) validationErrors.pwd = 'is required'
-        // if (!emailAddress) validationErrors.emailAddress = 'is required'
-        // if (!contactNumber) validationErrors.contactNumber = 'is required'
-        // if (!password) validationErrors.password = 'Password is required'
-        // if (!passwordConfirmation) validationErrors.passwordConfirmation = 'Password Confirmation is required'
+    const validateForm = (config, callback) => {
+        const validationErrors = validate(config);
 
         setErrors(validationErrors);
-
-        console.log(validationErrors)
 
         if (Object.keys(validationErrors).length === 0 && callback !== undefined) {
             callback();
@@ -69,8 +51,8 @@ export default function Personnel({ id = null }) {
             if (!res.data.errors) {
                 setStatus('Success');
                 setMessage('Personnel has been Created.');
-                resetName();
-                resetYear();
+                // resetName();
+                // resetYear();
             } else {
                 setStatus('Error');
 
@@ -130,9 +112,9 @@ export default function Personnel({ id = null }) {
             suffix,
             dateOfBirth,
             gender: gender.value,
-            fieldOffice: parseInt(fieldOffice),
-            userType,
-            positionId: parseInt(0),
+            fieldOffice: fieldOffice && fieldOffice.value,
+            userType: userType.value,
+            positionId: position.value,
             isSeniorCitizen: !!seniorCitizen.value,
             isPwd: !!pwd.value,
             emailAddress,
@@ -142,10 +124,31 @@ export default function Personnel({ id = null }) {
             status: 1,
         };
 
+        const validationConfig = [
+            ['firstName', fields.firstName, 'required', 'First Name'],
+            ['lastName', fields.lastName, 'required', 'Last Name'],
+            ['middleName', fields.middleName, null, 'Middle Name'],
+            ['suffix', fields.suffix, null, 'Suffix'],
+            ['dateOfBirth', fields.dateOfBirth, 'required', 'Date of Birth'],
+            ['gender', fields.gender, 'required', 'Gender'],
+            ['region', region, 'required', 'Region'],
+            ['fieldOffice', fields.fieldOffice, 'required', 'Field Office'],
+            ['userType', fields.userType, 'required', 'User Type'],
+            ['position', fields.positionId, 'required', 'Position'],
+            ['seniorCitizen', seniorCitizen, 'required', 'Senior Citizen'],
+            ['pwd', pwd, 'required', 'PWD'],
+            ['emailAddress', fields.emailAddress, 'required', 'Email Address'],
+            ['contactNumber', fields.contactNumber, 'required', 'Contact Number'],
+            ['password', fields.password, 'required', 'Password'],
+            ['passwordConfirmation', passwordConfirmation, 'required|matches[password]', 'Password Confirmation'],
+        ];
+
         // Send request to API
-        validateForm(() => id
-            ? updateRow.mutate({ id, ...fields })
-            : createRow.mutate({ ...fields })
+        validateForm(
+            validationConfig,
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -165,163 +168,203 @@ export default function Personnel({ id = null }) {
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="first_name" className="font-semibold text-gray-500">First Name</label>
-                        <input type="text"
-                            name="first_name"
-                            className={cn('form-input', {
-                                'border-red-400 outline-none shadow-none': errors.firstName
-                            })}
+                        <Input 
+                            type="text"
+                            id="first_name"
                             {...bindFirstName}
-                            placeholder=""
-                            autoComplete="off"
-                            autoCapitalize="off"
-                        // required                            
+                            hasError={errors.firstName}
+                            placeholder="Juan"
+                            // required                            
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.firstName}</p>
+                        <p className="form-error-message">{errors.firstName}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="last_name" className="font-semibold text-gray-500">Last Name</label>
-                        <input type="text"
-                            name="last_name"
-                            className={cn('form-input', {
-                                'border-red-400 outline-none shadow-none': errors.lastName
-                            })}
+                        <Input 
+                            type="text"
+                            id="last_name"
                             {...bindLastName}
-                            placeholder=""
-                            autoComplete="off"
-                            autoCapitalize="off"
-                        // required                            
+                            hasError={errors.lastName}
+                            placeholder="Cruz"
+                            // required                            
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.lastName}</p>
+                        <p className="form-error-message">{errors.lastName}</p>
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="middle_name" className="font-semibold text-gray-500">Middle Name</label>
-                        <input type="text"
-                            name="middle_name"
-                            className={cn('form-input', {
-                                'border-red-400 outline-none shadow-none': errors.middleName
-                            })}
+                        <Input 
+                            type="text"
+                            id="middle_name"
                             {...bindMiddleName}
-                            placeholder=""
-                            autoComplete="off"
-                            autoCapitalize="off"
-                        // required                            
+                            hasError={errors.middleName}
+                            placeholder="Dela"
+                            // required                            
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.middleName}</p>
+                        <p className="form-error-message">{errors.middleName}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="suffix" className="font-semibold text-gray-500">Suffix</label>
-                        <input type="text"
-                            name="suffix"
-                            className={cn('form-input', {
-                                'border-red-400 outline-none shadow-none': errors.suffix
-                            })}
+                        <Input 
+                            type="text"
+                            id="suffix"
                             {...bindSuffix}
-                            placeholder=""
-                            autoComplete="off"
-                            autoCapitalize="off"
-                        // required                            
+                            hasError={errors.suffix}
+                            placeholder="Sr."
+                            // required                            
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.suffix}</p>
+                        <p className="form-error-message">{errors.suffix}</p>
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="date_of_birth" className="font-semibold text-gray-500">Date of Birth</label>
-                        <input type="date"
-                            name="date_of_birth"
-                            className={cn('form-input', {
-                                'border-red-400 outline-none shadow-none': errors.dateOfBirth
-                            })}
+                        <Input 
+                            type="date"
+                            id="date_of_birth"
                             {...bindDateOfBirth}
-                            placeholder=""
-                            autoComplete="off"
-                            autoCapitalize="off"
-                        // required                            
+                            hasError={errors.dateOfBirth}
+                            // required                            
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.dateOfBirth}</p>
+                        <p className="form-error-message">{errors.dateOfBirth}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="gender" className="font-semibold text-gray-500">Gender</label>
                         <GenderDropdown
+                            id="gender"
                             value={gender}
                             onChange={setGender}
                             hasError={errors.gender}
-                            isRequired={true}
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.gender}</p>
+                        <p className="form-error-message">{errors.gender}</p>
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                         <RegionDropdown
+                            id="region"
                             value={region}
                             onChange={e => {
                                 setRegion(e);
                                 setFieldOffice(null);
                             }}
                             hasError={errors.region}
-                            isRequired={true}
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.region}</p>
+                        <p className="form-error-message">{errors.region}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="first_name" className="font-semibold text-gray-500">Field Office</label>
+                        <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                         <FieldOfficeDropdown
+                            id="field_office"
                             region={region && region.value}
                             value={fieldOffice}
                             onChange={setFieldOffice}
                             hasError={errors.fieldOffice}
                             isDisabled={!region}
-                            isRequired={true}
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.fieldOffice}</p>
+                        <p className="form-error-message">{errors.fieldOffice}</p>
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="user_type" className="font-semibold text-gray-500">User Type</label>
                         <UserTypeDropdown
+                            id="user_type"
                             value={userType}
                             onChange={setUserType}
                             hasError={errors.userType}
-                            isRequired={true}
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.userType}</p>
+                        <p className="form-error-message">{errors.userType}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="position" className="font-semibold text-gray-500">Position</label>
                         <PositionDropdown
+                            id="position"
                             value={position}
                             onChange={setPosition}
                             hasError={errors.position}
-                            isRequired={true}
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.position}</p>
+                        <p className="form-error-message">{errors.position}</p>
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="senior_citizen" className="font-semibold text-gray-500">Senior Citizen</label>
                         <BooleanDropdown
+                            id="senior_citizen"
                             value={seniorCitizen}
                             onChange={setSeniorCitizen}
                             hasError={errors.seniorCitizen}
-                            isRequired={true}
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.seniorCitizen}</p>
+                        <p className="form-error-message">{errors.seniorCitizen}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="pwd" className="font-semibold text-gray-500">PWD</label>
                         <BooleanDropdown
+                            id="pwd"
                             value={pwd}
                             onChange={setPwd}
                             hasError={errors.pwd}
-                            isRequired={true}
                         />
-                        <p className="text-red-500 text-xs font-semibold">{errors.pwd}</p>
+                        <p className="form-error-message">{errors.pwd}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="email_address" className="font-semibold text-gray-500">Email Address</label>
+                        <Input 
+                            type="email"
+                            id="email_address"
+                            {...bindEmailAddress}
+                            hasError={errors.emailAddress}
+                            placeholder="user@probation.gov.ph"
+                            // required                            
+                        />
+                        <p className="form-error-message">{errors.emailAddress}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="contact_number" className="font-semibold text-gray-500">Contact Number</label>
+                        <Input 
+                            type="text"
+                            id="contact_number"
+                            {...bindContactNumber}
+                            hasError={errors.contactNumber}
+                            placeholder="09123456789"
+                            minLength="11"
+                            maxLength="11"
+                            pattern="[0][9][0-9]{9}" 
+                            title="Please enter a valid mobile number e.g. 09123456789"
+                            // required                            
+                        />
+                        <p className="form-error-message">{errors.contactNumber}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="password" className="font-semibold text-gray-500">Password</label>
+                        <Input 
+                            type="password"
+                            id="password"
+                            {...bindPassword}
+                            hasError={errors.password}
+                            placeholder="********"
+                            // required                            
+                        />
+                        <p className="form-error-message">{errors.password}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="password_confirmation" className="font-semibold text-gray-500">Confirm Password</label>
+                        <Input 
+                            type="password"
+                            id="password_confirmation"
+                            {...bindPasswordConfirmation}
+                            hasError={errors.passwordConfirmation}
+                            placeholder="********"
+                            // required                            
+                        />
+                        <p className="form-error-message">{errors.passwordConfirmation}</p>
                     </div>
                 </div>
 
