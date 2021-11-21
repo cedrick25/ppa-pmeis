@@ -4,7 +4,7 @@ import { useSession } from 'next-auth/client'
 import cn from 'classnames';
 
 const Navigation = () => {
-    const [session] = useSession()
+    const [session] = useSession();
     const router = useRouter();
     const paths = router.pathname.split('/');
 

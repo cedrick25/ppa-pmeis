@@ -1,0 +1,352 @@
+import axios from 'axios';
+import { useState, useEffect } from 'react';
+import { useMutation, useQuery } from 'react-query';
+import { useSession } from 'next-auth/client';
+import { useRouter } from 'next/router';
+import { useInput } from '../../hooks/input-hook';
+import Input from '../../components/partials/Input';
+import Button from '../../components/partials/Button';
+import GenderDropdown from '../../components/partials/GenderDropdown';
+import RegionDropdown from '../../components/partials/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
+import BooleanDropdown from '../../components/partials/BooleanDropdown';
+import Alert from '../../components/partials/Alert';
+import { validate } from '../../utils/validation';
+
+export default function Volunteer({ id = null }) {
+    const router = useRouter();
+    const [session] = useSession();
+
+    const [errors, setErrors] = useState({});
+    const [message, setMessage] = useState('');
+    const [status, setStatus] = useState('Error');
+
+    const { value: firstName, setValue: setFirstName, bind: bindFirstName, reset: resetFirstName } = useInput('');
+    const { value: lastName, setValue: setLastName, bind: bindLastName, reset: resetLastName } = useInput('');
+    const { value: middleName, setValue: setMiddleName, bind: bindMiddleName, reset: resetMiddleName } = useInput('');
+    const { value: suffix, setValue: setSuffix, bind: bindSuffix, reset: resetSuffix } = useInput('');
+    const { value: dateOfBirth, setValue: setDateOfBirth, bind: bindDateOfBirth, reset: resetDateOfBirth } = useInput('');
+    const { value: gender, setValue: setGender, reset: resetGender } = useInput('');
+    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
+    const { value: seniorCitizen, setValue: setSeniorCitizen, reset: resetSeniorCitizen } = useInput('');
+    const { value: pwd, setValue: setPwd, reset: resetPwd } = useInput('');
+
+    useEffect(() => {
+        if (session?.user?.roles && !Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+            setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+        }
+    }, [session]);
+
+    const {
+        isLoading,
+    } = useQuery('volunteer', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                first_name,
+                middle_name,
+                last_name,
+                suffix,
+                gender,
+                date_of_birth,
+                is_senior_citizen,
+                is_pwd,
+                field_office_id,
+                region_id,
+            } = response.data.data;
+
+            setFirstName(first_name);
+            setMiddleName(middle_name);
+            setLastName(last_name);
+            setSuffix(suffix);
+            setDateOfBirth(date_of_birth);
+            setGender(gender);
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setSeniorCitizen(!!parseInt(is_senior_citizen));
+            setPwd(!!parseInt(is_pwd));
+        },
+        onError: () => router.push('/volunteers'),
+    });
+
+    const validateForm = (config, callback) => {
+        const validationErrors = validate(config);
+
+        setErrors(validationErrors);
+
+        if (Object.keys(validationErrors).length === 0 && callback !== undefined) {
+            callback();
+        }
+    };
+
+    const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/create`, data), {
+        onSuccess: res => {
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Volunteer has been Created.');
+
+                resetFirstName();
+                resetLastName();
+                resetMiddleName();
+                resetSuffix();
+                resetDateOfBirth();
+                resetGender();
+                resetRegion();
+                resetFieldOffice();
+                resetSeniorCitizen();
+                resetPwd();
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app);
+                } else {
+                    setErrors(res.data.errors);
+                }
+            }
+        },
+        // onError: error => {
+        //     const { errors, message } = error.response.data;
+
+        //     setStatus('Error');
+        //     setMessage(errors
+        //         ? Object.values(errors)
+        //         : [message]
+        //     );
+        // },
+    });
+
+    const updateRow = useMutation(({id, ...payload} = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/update/${id}`, payload), {
+        onSuccess: res => {
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Volunteer has been Updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
+                }
+            }
+        },
+        // onError: error => {
+        //     const { errors, message } = error.response.data;
+
+        //     setStatus('Error');
+        //     setMessage(errors
+        //         ? Object.values(errors)
+        //         : [message]
+        //     );
+        // },
+    });
+
+    const onFormSubmit = e => {
+        e.preventDefault();
+
+        const fields = {
+            firstName,
+            lastName,
+            middleName,
+            suffix,
+            dateOfBirth,
+            gender: gender && (typeof gender === 'object' ? gender.value : gender),
+            // region: region && (typeof region === 'object' ? region.value : region),
+            fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
+            isSeniorCitizen: seniorCitizen && (typeof seniorCitizen === 'object' ? !!(seniorCitizen.value) : seniorCitizen),
+            isPwd: pwd && (typeof pwd === 'object' ? !!(pwd.value) : pwd),
+        };
+
+        console.log(fields);
+
+        const validationConfig = [
+            ['firstName', fields.firstName, 'required', 'First Name'],
+            ['lastName', fields.lastName, 'required', 'Last Name'],
+            ['middleName', fields.middleName, null, 'Middle Name'],
+            ['suffix', fields.suffix, null, 'Suffix'],
+            ['dateOfBirth', fields.dateOfBirth, 'required', 'Date of Birth'],
+            ['gender', fields.gender, 'required', 'Gender'],
+            ['region', region, 'required', 'Region'],
+            ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
+            ['seniorCitizen', seniorCitizen, 'required', 'Senior Citizen'],
+            ['pwd', pwd, 'required', 'PWD'],
+        ];
+
+        console.log(fields)
+
+        // Send request to API
+        validateForm(
+            validationConfig,
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
+        );
+    };
+
+    return (
+        <form action="" onSubmit={onFormSubmit}>
+            <div className="w-full md:w-9/12 lg:w-7/12 flex flex-col text-sm">
+                {
+                    message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
+                        {
+                            message instanceof Array
+                                ? message.map(m => <p>{m}</p>)
+                                : message
+                        }
+                    </Alert>
+                }
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="first_name" className="font-semibold text-gray-500">First Name</label>
+                        <Input
+                            type="text"
+                            id="first_name"
+                            {...bindFirstName}
+                            hasError={errors.firstName}
+                            placeholder="Juan"
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.firstName}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="last_name" className="font-semibold text-gray-500">Last Name</label>
+                        <Input
+                            type="text"
+                            id="last_name"
+                            {...bindLastName}
+                            hasError={errors.lastName}
+                            placeholder="Cruz"
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.lastName}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="middle_name" className="font-semibold text-gray-500">Middle Name</label>
+                        <Input
+                            type="text"
+                            id="middle_name"
+                            {...bindMiddleName}
+                            hasError={errors.middleName}
+                            placeholder="Dela"
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.middleName}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="suffix" className="font-semibold text-gray-500">Suffix</label>
+                        <Input
+                            type="text"
+                            id="suffix"
+                            {...bindSuffix}
+                            hasError={errors.suffix}
+                            placeholder="Sr."
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.suffix}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="date_of_birth" className="font-semibold text-gray-500">Date of Birth</label>
+                        <Input
+                            type="date"
+                            id="date_of_birth"
+                            {...bindDateOfBirth}
+                            hasError={errors.dateOfBirth}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.dateOfBirth}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="gender" className="font-semibold text-gray-500">Gender</label>
+                        <GenderDropdown
+                            id="gender"
+                            value={gender}
+                            onChange={setGender}
+                            hasError={errors.gender}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.gender}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
+                            <RegionDropdown
+                                id="region"
+                                value={region}
+                                onChange={e => {
+                                    setRegion(e);
+                                    setFieldOffice(null);
+                                }}
+                                hasError={errors.region}
+                                isLoading={isLoading}
+                            />
+                            <p className="form-error-message">{errors.region}</p>
+                        </div>
+                    }
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
+                        <FieldOfficeDropdown
+                            id="field_office"
+                            region={region}
+                            value={fieldOffice}
+                            onChange={setFieldOffice}
+                            hasError={errors.fieldOffice}
+                            isDisabled={!region}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.fieldOffice}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="senior_citizen" className="font-semibold text-gray-500">Senior Citizen</label>
+                        <BooleanDropdown
+                            id="senior_citizen"
+                            value={seniorCitizen}
+                            onChange={setSeniorCitizen}
+                            hasError={errors.seniorCitizen}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.seniorCitizen}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="pwd" className="font-semibold text-gray-500">PWD</label>
+                        <BooleanDropdown
+                            id="pwd"
+                            value={pwd}
+                            onChange={setPwd}
+                            hasError={errors.pwd}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.pwd}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 justify-end">
+                    <div className="w-full md:w-4/12 lg:w-3/12">
+                        <Button
+                            type="submit"
+                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                            onClick={() => setMessage('')}
+                        >
+                            {id ? 'Update' : 'Create'}
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    );
+}

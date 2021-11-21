@@ -4,24 +4,28 @@ import axios from 'axios';
 
 interface Props {
     region: number,
-    isDisabled?: boolean, 
+    isDisabled?: boolean,
+    isLoading?: boolean,
+    value?: number | object | null,
     rest?: any,
 }
 
-export default ({
+const FieldOfficeDropdown = ({
     region,
     isDisabled = false, 
+    isLoading = false, 
+    value = null, 
     ...rest
 }: Props) => {
     // Fetch data
-    const getFieldOffices = (region: number) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/field-office/by/region/${region}`);
+    const getFieldOffices = (region: number | object) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/field-office/by/region/${region}`);
     const {
-        isLoading,
+        isLoading: isFetching,
         isError,
         data: response,
     } = useQuery(
         ['fieldOffices', region],
-        () => getFieldOffices(region),
+        () => getFieldOffices(typeof region === 'object' ? region.value : region),
         {
             // initialData: props.quarters,
             // retry: false,
@@ -35,11 +39,23 @@ export default ({
         <SelectBox
             options={response?.data?.data?.map(data => ({ 
                 label: data.name,
-                value: data.fieldOfficeId,
+                value: data.field_office_id,
+                // value: data.fieldOfficeId,
             }))}
-            isDisabled={isDisabled || isLoading || isError}
-            placeholder={isLoading ? 'Loading...' : 'Select...'}
+            value={
+                typeof value === 'object' 
+                ? value
+                : response?.data?.data?.map(data => ({ 
+                    label: data.name,
+                    value: data.field_office_id,
+                    // value: data.fieldOfficeId,
+                }))?.find(obj => obj.value == value)
+            }
+            isDisabled={isDisabled || isError}
+            isLoading={isLoading || isFetching}
             {...rest}
         />
     );
 }
+
+export default FieldOfficeDropdown;

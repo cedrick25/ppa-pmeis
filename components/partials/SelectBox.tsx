@@ -10,11 +10,12 @@ interface Props {
     options?: object,
     value?: object,
     hasError?: boolean,
+    isLoading?: boolean,
     isDisabled?: boolean, 
     rest?: any,
 }
 
-export default ({
+const SelectBox = ({
     id,
     className = '',
     onChange = () => void 0,
@@ -22,6 +23,7 @@ export default ({
     options,
     value,
     hasError,
+    isLoading = false,
     isDisabled = false, 
     ...rest
 }: Props) => {
@@ -37,10 +39,10 @@ export default ({
                 'rounded-md shadow', 
                 className,
             )}
-            isDisabled={isDisabled}
             value={value}
             onChange={onChange}
-            placeholder={placeholder}
+            isDisabled={isDisabled || isLoading}
+            placeholder={isLoading ? 'Loading...' : placeholder}
             styles={{
                 control: (styles, state) => ({
                     ...styles,
@@ -52,12 +54,12 @@ export default ({
                             hasError 
                                 ? '#F87171' 
                                 : (
-                                    isDisabled 
+                                    (isDisabled || isLoading) 
                                         ? '#F9FAFB' 
                                         : 'white'
                                 )
                         ),
-                    backgroundColor: isDisabled 
+                    backgroundColor: (isDisabled || isLoading) 
                         ? '#F9FAFB' 
                         : 'white',
                     borderRadius: '0.375rem',
@@ -70,12 +72,12 @@ export default ({
                                 hasError 
                                     ? '#F87171' 
                                     : (
-                                        isDisabled 
+                                        (isDisabled || isLoading) 
                                             ? '#F9FAFB' 
                                             : 'white'
                                     )
                             ),
-                        backgroundColor: isDisabled 
+                        backgroundColor: (isDisabled || isLoading) 
                             ? '#F9FAFB' 
                             : 'white',
                     },
@@ -85,3 +87,5 @@ export default ({
         />
     );
 }
+
+export default SelectBox;

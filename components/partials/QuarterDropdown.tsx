@@ -5,10 +5,12 @@ interface Props {
     rest?: any,
 }
 
-export default ({
+const QuarterDropdown = ({
     ...rest
 }: Props) => 
     <SelectBox
         options={quarters}
         {...rest}
     />
+
+export default QuarterDropdown;

@@ -5,10 +5,12 @@ interface Props {
     rest?: any,
 }
 
-export default ({
+const YearDropdown = ({
     ...rest
 }: Props) => 
     <SelectBox
         options={generateYears()}
         {...rest}
     />
+
+export default YearDropdown;

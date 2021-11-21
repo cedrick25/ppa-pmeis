@@ -21,7 +21,7 @@ export default function Venue({ id = null }) {
         isLoading,
     } = useQuery('venue', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/venue/by/id/${id}`), {
         enabled: !!id,
-        retry: false,
+        // retry: false,
         onSuccess: response => {
             const {
                 name,

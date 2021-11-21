@@ -12,7 +12,7 @@ interface Props {
     rest?: any,
 }
 
-export default ({
+const Input = ({
     type = 'text',
     className = '',
     hasError = false,
@@ -33,5 +33,8 @@ export default ({
         autoComplete={autoComplete}
         autoCapitalize={autoCapitalize}
         placeholder={isLoading ? 'Loading...' : placeholder}
+        disabled={disabled || isLoading}
         {...rest}
     />
+
+export default Input;

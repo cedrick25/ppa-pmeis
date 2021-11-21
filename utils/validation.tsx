@@ -31,7 +31,11 @@ export const validate = (params: ValidationItems | Array<Array<any>>) => {
 
                 switch (ruleName) {
                     case 'required':
-                        if (!value) {
+                        if (
+                            value === null 
+                            || value === undefined 
+                            || value === ''
+                        ) {
                             result[key] = `${fieldName} is required`;
                         }
 

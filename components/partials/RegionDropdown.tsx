@@ -3,18 +3,22 @@ import { useQuery } from 'react-query';
 import axios from 'axios';
 
 interface Props {
-    isDisabled?: boolean, 
+    isDisabled?: boolean,
+    isLoading?: boolean,
+    value?: number | object | null,
     rest?: any,
 }
 
-export default ({
+const RegionDropdown = ({
     isDisabled = false, 
+    isLoading = false, 
+    value = null, 
     ...rest
 }: Props) => {
     // Fetch data
     const getRegions = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/region/list`);
     const {
-        isLoading,
+        isLoading: isFetching,
         isError,
         data: response,
     } = useQuery(
@@ -33,10 +37,22 @@ export default ({
             options={response?.data?.data?.map(data => ({ 
                 label: data.name,
                 value: data.regionId,
+                // value: data.fieldOfficeId,
             }))}
-            isDisabled={isDisabled || isLoading || isError}
-            placeholder={isLoading ? 'Loading...' : 'Select...'}
+            value={
+                typeof value === 'object' 
+                ? value
+                : response?.data?.data?.map(data => ({ 
+                    label: data.name,
+                    value: data.regionId,
+                    // value: data.fieldOfficeId,
+                }))?.find(obj => obj.value == value)
+            }
+            isDisabled={isDisabled || isError}
+            isLoading={isLoading || isFetching}
             {...rest}
         />
     );
 }
+
+export default RegionDropdown;

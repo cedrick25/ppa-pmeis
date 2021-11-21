@@ -21,7 +21,7 @@ export default function SessionActivity({ id = null }) {
         isLoading,
     } = useQuery('session-activity', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session-activity/by/id/${id}`), {
         enabled: !!id,
-        retry: false,
+        // retry: false,
         onSuccess: response => {
             const {
                 name,
