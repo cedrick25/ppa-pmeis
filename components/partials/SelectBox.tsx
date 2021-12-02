@@ -82,6 +82,24 @@ const SelectBox = ({
                             : 'white',
                     },
                 }),
+                multiValue: (styles) => ({
+                    ...styles,
+                    backgroundColor: '#10B981',
+                    borderRadius: '0.375rem',
+                }),
+                multiValueLabel: (styles) => ({
+                    ...styles,
+                    color: 'white',
+                }),
+                multiValueRemove: (styles, { data }) => ({
+                    ...styles,
+                    borderRadius: '0.375rem',
+                    color: 'white',
+                    ':hover': {
+                        backgroundColor: '#059669',
+                        cursor: 'pointer'
+                    },
+                }),
             }}
             {...rest}
         />

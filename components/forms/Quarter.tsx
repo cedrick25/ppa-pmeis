@@ -4,7 +4,7 @@ import { useMutation } from 'react-query';
 import { useInput } from '../../hooks/input-hook';
 import Button from '../../components/partials/Button';
 import Alert from '../../components/partials/Alert';
-import QuarterDropdown from '../../components/partials/QuarterDropdown';
+import QuarterDropdown from '../partials/QuarterNameDropdown';
 import YearDropdown from '../../components/partials/YearDropdown';
 import { validate } from '../../utils/validation';
 

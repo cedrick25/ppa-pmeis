@@ -9,6 +9,17 @@ export const genders = [
     },
 ];
 
+export const periods = [
+    {
+        'label': 'Morning (AM)',
+        'value': 'AM',
+    },
+    {
+        'label': 'Afternoon (PM)',
+        'value': 'PM',
+    },
+];
+
 export const userTypes = [
     {
         'label': 'Field Officer',

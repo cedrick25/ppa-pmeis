@@ -1,225 +1,175 @@
-import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import { useState } from 'react';
+import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
-import { useQuery } from 'react-query';
-import { GetServerSideProps } from 'next';
+// import { GetServerSideProps } from 'next';
 import Link from 'next/link';
-import { getSession } from 'next-auth/client'
-import dayjs from 'dayjs'
+import dayjs from 'dayjs';
 
+import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
-import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
-import { alertIcon } from '../../components/partials/Alert';
-import Modal from '../../components/partials/Modal';
+import EditLink from '../../components/partials/EditLink';
+import ConfirmationModal from '../../components/partials/ConfirmationModal';
+import Pagination from '../../components/partials/Pagination';
 
 export default function Sessions(props) {
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
+    // Table settings
+    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH || 10;
+    const [pageNo, setPageNo] = useState(1);
+    const [searchQuery, setSearchQuery] = useState('');
 
-    const states = {
-        'CONFIRM': <>
-            <div className="mx-auto mb-5 transform scale-150">
-                {alertIcon('warning')}
-            </div>
-            <div className="text-center">
-                <div className="text-3xl font-semibold">Are you sure?</div>
-                <div className="mt-3">Are you sure you want to delete this Session?</div>
-            </div>
-            <div className="flex justify-center space-x-5 mt-8">
-                <button className="px-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none">Delete</button>
-                <button onClick={() => setIsModalVisible(false)} className="px-4 py-2 text-sm font-medium text-white shadow bg-gray-500 focus:outline-none focus:ring rounded hover:bg-gray-600 hover:shadow-none">Cancel</button>
-            </div>
-        </>,
-    };
+    // On page change callback
+    const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
-    
-    const showConfirmation = id => {
-        setModalState('CONFIRM');
-
-        setIsModalVisible(true);
-    };
-
-    const limit = 10;
-    const getSessions = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/list`);
+    // Fetch data
+    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
         data: response,
         refetch,
-    } = useQuery('quarters',
-        getSessions,
-        // {
-        //     initialData: props.quarters
-        // }
+    } = useQuery(
+        ['sessions', pageNo, searchQuery],
+        () => getSessions(pageNo, searchQuery),
+        {
+            // initialData: props.quarters,
+            // retry: false,
+            keepPreviousData: true,
+            staleTime: 'Infinity',
+        },
     );
 
+    // Delete confirmation modal
+    const [isModalVisible, setIsModalVisible] = useState(false);
+    const [modalState, setModalState] = useState('CONFIRM');
+    const [id, setId] = useState();
+    const [errors, setErrors] = useState('');
+
+    const showConfirmation = id => {
+        setId(id);
+        setModalState('CONFIRM');
+        setIsModalVisible(true);
+    };
+
+    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/delete/${id}`), {
+        onSuccess: res => {
+            if (!res.data.errors) {
+                setModalState('SUCCESS');
+                refetch();
+            } else {
+                setModalState('ERROR');
+                setErrors(res.data.message);
+            }
+        },
+        // onError: error => {
+        //     const { message } = error.response.data;
+
+        //     setModalState('ERROR');
+        //     setErrors(message);
+        // },
+    });
+
     return (
-        // <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR']}>
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
-            <div>
-                <h1 className="page-title">Sessions</h1>
-                <div className="flex justify-between py-5">
-                    <SearchBox
-                        className="w-full md:w-4/12 xl:w-3/12 text-sm"
-                        // value={query}
-                        // onChange={e => handleSearchInput(e, setQuery)}
-                        placeholder="Search Sessions"
-                    />
+            <h1 className="page-title">Sessions</h1>
+            <div className="flex justify-between py-5">
+                <SearchBox
+                    className="w-full md:w-4/12 xl:w-3/12 text-sm"
+                    // value={query}
+                    // onChange={e => handleSearchInput(e, setQuery)}
+                    placeholder="Search Sessions"
+                />
 
-                    <Link href="/sessions/create">
-                        <CreateButton>New Session</CreateButton>
-                    </Link>
-                </div>
+                <Link href="/sessions/create">
+                    <CreateButton>New Session</CreateButton>
+                </Link>
+            </div>
 
-                {
-                    isLoading
-                        ? <TableLoader headers={['Activity Title', 'Treatment Category', 'Date and Venue', '']} rowCount={limit} />
-                        : isError || !response?.data?.data || response?.data?.data?.length <= 0 <= 0
-                            ? <Block />
-                            : (
-                                <>
-                                    <div className="table-container">
-                                        <table className="table">
-                                            <thead className="table-head">
-                                                <tr>
-                                                    <th className="table-header w-72">Activity Title</th>
-                                                    <th className="table-header w-72">Treatment Category</th>
-                                                    <th className="table-header w-72">Date and Venue</th>
-                                                    <th className="table-header w-auto"></th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {
-                                                    response.data?.data?.map(meeting => {
-                                                        const {
-                                                            sessionId,
-                                                            name,
-                                                            updatedAt,
-                                                            createdAt,
-                                                        } = meeting;
+            {
+                isLoading
+                    ? <TableLoader headers={['Activity Title', 'Treatment Category', 'Date and Venue', '']} rowCount={pageLength} />
+                    : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
+                        ? <Block />
+                        : (
+                            <>
+                                <div className="table-container">
+                                    <table className="table">
+                                        <thead className="table-head">
+                                            <tr>
+                                                <th className="table-header w-72 whitespace-nowrap">Activity Title</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Treatment Category</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Date and Venue</th>
+                                                <th className="table-header w-auto"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {
+                                                response.data.data.items.map(row => {
+                                                    const {
+                                                        session_id,
+                                                        session_activity_name,
+                                                        treatment_category_name,
+                                                        venue_name,
+                                                    } = row;
 
-                                                        return (
-                                                            <>
-                                                            <tr key={sessionId} className="">
-                                                                <td className="table-data">Pre-morning meeting</td>
-                                                                <td className="table-data">MTCS - RBM</td>
-                                                                <td className="table-data">Gabaldon Hall, Santa Rosa Elementary School, Sta. Rosa City/ March 9, 2020/  AM Session</td>
-                                                                {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
-                                                                <td className="table-data table-controls">
-                                                                    <Link 
-                                                                        href={{
-                                                                            pathname: '/sessions/[id]',
-                                                                            query: { id: sessionId },
-                                                                        }}
-                                                                    >
-                                                                        <EditLink className="text-xs uppercase"/>
-                                                                    </Link>
-                                                                    <DeleteLink 
-                                                                        onClick={() => showConfirmation(sessionId)} 
-                                                                        className="text-xs uppercase"
-                                                                    />
-                                                                </td>
-                                                            </tr>
-                                                            <tr key={sessionId} className="">
-                                                                <td className="table-data">Morning Meeting</td>
-                                                                <td className="table-data">MTCS - RBM</td>
-                                                                <td className="table-data">Gabaldon Hall, Santa Rosa Elementary School, Sta. Rosa City/ March 9, 2020/  AM Session</td>
-                                                                {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
-                                                                <td className="table-data table-controls">
-                                                                    <Link 
-                                                                        href={{
-                                                                            pathname: '/sessions/[id]',
-                                                                            query: { id: sessionId },
-                                                                        }}
-                                                                    >
-                                                                        <EditLink className="text-xs uppercase"/>
-                                                                    </Link>
-                                                                    <DeleteLink 
-                                                                        onClick={() => showConfirmation(sessionId)} 
-                                                                        className="text-xs uppercase"
-                                                                    />
-                                                                </td>
-                                                            </tr>
-                                                            <tr key={sessionId} className="">
-                                                                <td className="table-data">Job Functions</td>
-                                                                <td className="table-data">MTCS - PVS</td>
-                                                                <td className="table-data">Gabaldon Hall, Santa Rosa Elementary School, Sta. Rosa City/ March 9, 2020/  AM Session</td>
-                                                                {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
-                                                                <td className="table-data table-controls">
-                                                                    <Link 
-                                                                        href={{
-                                                                            pathname: '/sessions/[id]',
-                                                                            query: { id: sessionId },
-                                                                        }}
-                                                                    >
-                                                                        <EditLink className="text-xs uppercase"/>
-                                                                    </Link>
-                                                                    <DeleteLink 
-                                                                        onClick={() => showConfirmation(sessionId)} 
-                                                                        className="text-xs uppercase"
-                                                                    />
-                                                                </td>
-                                                            </tr>
-                                                            </>
-                                                        );
-                                                    })
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                                    return (
+                                                        <tr key={session_id} className="">
+                                                            <td className="table-data">{session_activity_name}</td>
+                                                            <td className="table-data">{treatment_category_name}</td>
+                                                            <td className="table-data">{venue_name}</td>
+                                                            <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/sessions/[id]',
+                                                                        query: { id: session_id },
+                                                                    }}
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
+                                                                <DeleteLink
+                                                                    onClick={() => showConfirmation(session_id)}
+                                                                    className="text-xs uppercase"
+                                                                />
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
 
-                                    {/* <div className="w-full flex justify-end overflow-x-auto md:overflow-visible">
-                                            <div className="text-xs ml-2 mr-auto font-semibold text-gray-700 flex items-center">{response.data.total > 1 && `${start} - ${end} of ${response.data.total} items`}</div>
-                                            <ReactPaginate
-                                                containerClassName={'flex text-xs font-semibold shadow bg-white rounded-md'}
-                                                pageClassName={'flex items-stretch text-gray-500 hover:text-gray-700'}
-                                                pageLinkClassName={'px-3 py-2 mw-14 cursor-pointer hover:bg-gray-200 select-none'}
-                                                activeClassName={'flex items-stretch'}
-                                                activeLinkClassName={'px-3 py-2 text-white bg-emerald-500 mw-14 cursor-pointer hover:bg-emerald-500'}
-                                                previousLabel={
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-                                                    </svg>
-                                                }
-                                                previousClassName={'flex items-stretch text-gray-500'}
-                                                previousLinkClassName={'px-3 py-2 mw-14 cursor-pointer rounded-l hover:bg-gray-200 hover:text-gray-700 select-none'}
-                                                nextLabel={
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                                                    </svg>
-                                                }
-                                                nextClassName={'flex items-stretch text-gray-500'}
-                                                nextLinkClassName={'px-3 py-2 mw-14 cursor-pointer rounded-r hover:bg-gray-200 hover:text-gray-700 select-none'}
-                                                breakLabel={'...'}
-                                                breakClassName={'text-gray-500 px-3 py-2 mw-14 cursor-pointer'}
-                                                marginPagesDisplayed={2}
-                                                forcePage={offset / limit}
-                                                pageRangeDisplayed={5}
-                                                pageCount={response.data.totalPages}
-                                                onPageChange={handlePageClick}
-                                            />
-                                        </div> */}
-                                </>
-                            )
-                }
+                                <Pagination
+                                    itemCount={response?.data?.data?.itemCount}
+                                    itemLength={response?.data?.data?.items?.length}
+                                    pageNo={pageNo}
+                                    pageLength={pageLength}
+                                    pageCount={response?.data?.data?.pageCount}
+                                    onPageChange={changePage}
+                                />
+                            </>
+                        )
+            }
 
-            <Modal visible={isModalVisible} onClose={() => setIsModalVisible(false)} title="">
-                <div className="flex flex-col w-full pt-3">
-                    {states[modalState]}
-                </div>
-            </Modal>
-            </div >
+            <ConfirmationModal
+                modalState={modalState}
+                visible={isModalVisible}
+                onConfirm={() => deleteRow.mutate()}
+                onClose={() => setIsModalVisible(false)}
+                confirmationContent="Are you sure you want to delete this Session?"
+                successContent="Session has been deleted."
+                errorContent={errors}
+            />
         </ProtectedRoute>
     );
 }
 
 // export const getServerSideProps: GetServerSideProps = async (context) => {
 //     const session  = await getSession(context);
-//     const quarters = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/quarter/list`, {
+//     const quarters = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/quarter/list`, {
 //         headers: {
 //             Authorization: 'Bearer ' + session.accessToken,
 //         }

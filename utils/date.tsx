@@ -13,7 +13,7 @@ export function generateYears(
     return years;
 }
 
-export const quarters = [
+export const quarterNames = [
     {
         'label': '1st Quarter',
         'value': 'FIRST',
