@@ -9,7 +9,7 @@ export default function UpdateVolunteer() {
     const { id } = router.query
     
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR']}>
+        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/volunteers">

@@ -90,7 +90,7 @@ export default function Personnel(props) {
 
             {
                 isLoading
-                    ? <TableLoader headers={['Name', 'Date Updated', 'Date Created', '']} rowCount={pageLength} />
+                    ? <TableLoader headers={['Name', 'Region', 'Field Office', 'Sex', 'PWD', 'SC', 'DOB', '']} rowCount={pageLength} />
                     : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
                         ? <Block />
                         : (

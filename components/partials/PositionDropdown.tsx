@@ -5,12 +5,14 @@ import axios from 'axios';
 interface Props {
     isDisabled?: boolean,
     isLoading?: boolean, 
+    value?: number | object | null,
     rest?: any,
 }
 
 const PositionDropdown = ({
     isDisabled = false, 
     isLoading = false, 
+    value = null, 
     ...rest
 }: Props) => {
     // Fetch data
@@ -36,6 +38,15 @@ const PositionDropdown = ({
                 label: data.name,
                 value: data.positionId,
             }))}
+            value={
+                typeof value === 'object' 
+                ? value
+                : response?.data?.data?.map(data => ({ 
+                    label: data.name,
+                    value: data.positionId,
+                    // value: data.fieldOfficeId,
+                }))?.find(obj => obj.value == value)
+            }
             isDisabled={isDisabled || isError}
             isLoading={isLoading || isFetching}
             {...rest}

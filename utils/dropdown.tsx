@@ -23,3 +23,14 @@ export const userTypes = [
     //     'value': 'ND',
     // },
 ];
+
+export const offenseCategories = [
+    {
+        'label': 'Drug Offense (DO)',
+        'value': 'DO',
+    },
+    {
+        'label': 'Non-Drug Offense (NDO)',
+        'value': 'NDO',
+    },
+];

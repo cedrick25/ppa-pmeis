@@ -35,8 +35,8 @@ export default function Personnel({ id = null }) {
     const { value: position, setValue: setPosition, reset: resetPosition } = useInput('');
     const { value: seniorCitizen, setValue: setSeniorCitizen, reset: resetSeniorCitizen } = useInput('');
     const { value: pwd, setValue: setPwd, reset: resetPwd } = useInput('');
-    const { value: emailAddress, bind: bindEmailAddress, reset: resetEmailAddress } = useInput('');
-    const { value: contactNumber, bind: bindContactNumber, reset: resetContactNumber } = useInput('');
+    const { value: emailAddress, bind: bindEmailAddress, setValue: setEmailAddress, reset: resetEmailAddress } = useInput('');
+    const { value: contactNumber, bind: bindContactNumber, setValue: setContactNumber, reset: resetContactNumber } = useInput('');
     const { value: password, bind: bindPassword, reset: resetPassword } = useInput('');
     const { value: passwordConfirmation, bind: bindPasswordConfirmation, reset: resetPasswordConfirmation } = useInput('');
 
@@ -53,11 +53,37 @@ export default function Personnel({ id = null }) {
         enabled: !!id,
         // retry: false,
         onSuccess: response => {
-            // const {
-            //     name,
-            // } = response.data.data;
+            const {
+                first_name,
+                middle_name,
+                last_name,
+                user_type,
+                email_address,
+                contact_number,
+                position_id,
+                suffix,
+                gender,
+                date_of_birth,
+                is_senior_citizen,
+                is_pwd,
+                field_office_id,
+                region_id,
+            } = response.data.data;
 
-            // setName(name);
+            setFirstName(first_name);
+            setMiddleName(middle_name);
+            setLastName(last_name);
+            setUserType(user_type);
+            setEmailAddress(email_address);
+            setContactNumber(contact_number);
+            setPosition(position_id);
+            setSuffix(suffix);
+            setDateOfBirth(date_of_birth);
+            setGender(gender);
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setSeniorCitizen(!!parseInt(is_senior_citizen));
+            setPwd(!!parseInt(is_pwd));
         },
         onError: () => router.push('/personnel'),
     });
@@ -115,7 +141,7 @@ export default function Personnel({ id = null }) {
         // },
     });
 
-    const updateRow = useMutation(data => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/update/${data.id}`), {
+    const updateRow = useMutation(({id, ...payload} = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/update/${id}`, payload), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
@@ -166,6 +192,8 @@ export default function Personnel({ id = null }) {
 
         console.log(fields);
 
+        const isEditing = !id ? 'required': '';
+
         const validationConfig = [
             ['firstName', fields.firstName, 'required', 'First Name'],
             ['lastName', fields.lastName, 'required', 'Last Name'],
@@ -181,8 +209,8 @@ export default function Personnel({ id = null }) {
             ['pwd', pwd, 'required', 'PWD'],
             ['emailAddress', fields.emailAddress, 'required', 'Email Address'],
             ['contactNumber', fields.contactNumber, 'required', 'Contact Number'],
-            ['password', fields.password, 'required', 'Password'],
-            ['passwordConfirmation', passwordConfirmation, 'required|matches[password]', 'Password Confirmation'],
+            ['password', fields.password, isEditing, 'Password'],
+            ['passwordConfirmation', passwordConfirmation, `${isEditing}|matches[password]`, 'Password Confirmation'],
         ];
 
         // Send request to API
@@ -217,7 +245,7 @@ export default function Personnel({ id = null }) {
                             hasError={errors.firstName}
                             placeholder="Juan"
                             isLoading={isLoading}
-                            required                            
+                            required
                         />
                         <p className="form-error-message">{errors.firstName}</p>
                     </div>
@@ -230,7 +258,7 @@ export default function Personnel({ id = null }) {
                             hasError={errors.lastName}
                             placeholder="Cruz"
                             isLoading={isLoading}
-                            required                            
+                            required
                         />
                         <p className="form-error-message">{errors.lastName}</p>
                     </div>
@@ -245,7 +273,6 @@ export default function Personnel({ id = null }) {
                             hasError={errors.middleName}
                             placeholder="Dela"
                             isLoading={isLoading}
-                            required                            
                         />
                         <p className="form-error-message">{errors.middleName}</p>
                     </div>
@@ -258,7 +285,6 @@ export default function Personnel({ id = null }) {
                             hasError={errors.suffix}
                             placeholder="Sr."
                             isLoading={isLoading}
-                            required                            
                         />
                         <p className="form-error-message">{errors.suffix}</p>
                     </div>
@@ -272,7 +298,7 @@ export default function Personnel({ id = null }) {
                             {...bindDateOfBirth}
                             hasError={errors.dateOfBirth}
                             isLoading={isLoading}
-                            required                            
+                            required
                         />
                         <p className="form-error-message">{errors.dateOfBirth}</p>
                     </div>
@@ -323,7 +349,7 @@ export default function Personnel({ id = null }) {
                         <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                         <FieldOfficeDropdown
                             id="field_office"
-                            region={region && region.value}
+                            region={region}
                             value={fieldOffice}
                             onChange={setFieldOffice}
                             hasError={errors.fieldOffice}
@@ -378,7 +404,7 @@ export default function Personnel({ id = null }) {
                             hasError={errors.emailAddress}
                             placeholder="user@probation.gov.ph"
                             isLoading={isLoading}
-                            required                            
+                            required
                         />
                         <p className="form-error-message">{errors.emailAddress}</p>
                     </div>
@@ -395,7 +421,7 @@ export default function Personnel({ id = null }) {
                             pattern="[0][9][0-9]{9}"
                             title="Please enter a valid mobile number e.g. 09123456789"
                             isLoading={isLoading}
-                            required                            
+                            required
                         />
                         <p className="form-error-message">{errors.contactNumber}</p>
                     </div>
@@ -410,7 +436,7 @@ export default function Personnel({ id = null }) {
                             hasError={errors.password}
                             placeholder="********"
                             isLoading={isLoading}
-                            required                            
+                            required={!id}
                         />
                         <p className="form-error-message">{errors.password}</p>
                     </div>
@@ -423,7 +449,7 @@ export default function Personnel({ id = null }) {
                             hasError={errors.passwordConfirmation}
                             placeholder="********"
                             isLoading={isLoading}
-                            required                            
+                            required={!id}
                         />
                         <p className="form-error-message">{errors.passwordConfirmation}</p>
                     </div>
