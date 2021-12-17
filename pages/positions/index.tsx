@@ -44,7 +44,7 @@ export default function Positions(props) {
     };
 
     const limit = 10;
-    const getPositions = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tcposition/list`);
+    const getPositions = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/position/list`);
     const {
         isLoading,
         isError,

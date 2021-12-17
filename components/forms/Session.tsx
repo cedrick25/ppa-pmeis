@@ -420,7 +420,7 @@ export default function Session({ id = null }) {
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="resourcePersons" className="font-semibold text-gray-500">Resource Persons</label>
+                        <label htmlFor="resourcePersons" className="font-semibold text-gray-500">Resource Person / Facilitator</label>
                         <PersonnelDropdown
                             id="resourcePersons"
                             value={resourcePersons}
@@ -429,19 +429,6 @@ export default function Session({ id = null }) {
                             isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.resourcePersons}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="facilitators" className="font-semibold text-gray-500">Facilitators</label>
-                        <PersonnelDropdown
-                            id="facilitators"
-                            value={facilitators}
-                            onChange={setFacilitators}
-                            hasError={errors.facilitators}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.facilitators}</p>
                     </div>
                 </div>
 

@@ -112,14 +112,16 @@ export default function Sessions(props) {
                                                         session_id,
                                                         session_activity_name,
                                                         treatment_category_name,
+                                                        date,
                                                         venue_name,
+                                                        period,
                                                     } = row;
 
                                                     return (
                                                         <tr key={session_id} className="">
                                                             <td className="table-data">{session_activity_name}</td>
                                                             <td className="table-data">{treatment_category_name}</td>
-                                                            <td className="table-data">{venue_name}</td>
+                                                            <td className="table-data whitespace-normal">{`${venue_name} / ${dayjs(date).format('MMM DD, YYYY')} / ${period} Session`}</td>
                                                             <td className="table-data table-controls">
                                                                 <Link
                                                                     href={{
