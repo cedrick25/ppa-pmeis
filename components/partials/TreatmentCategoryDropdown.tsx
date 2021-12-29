@@ -22,10 +22,10 @@ const TreatmentCategoryDropdown = ({
         isError,
         data: response,
     } = useQuery(
-        'treamentCategories',
+        'treatmentCategories',
         getTreatmentCategories,
         {
-            // initialData: props.treamentCategories,
+            // initialData: props.treatmentCategories,
             // retry: false,
             keepPreviousData: true,
             staleTime: 'Infinity',
@@ -36,7 +36,7 @@ const TreatmentCategoryDropdown = ({
         <SelectBox
             options={response?.data?.data?.map(data => ({ 
                 label: data.name,
-                value: data.treamentCategoryId,
+                value: data.treatmentCategoryId,
                 // value: data.fieldOfficeId,
             }))}
             value={
@@ -44,7 +44,7 @@ const TreatmentCategoryDropdown = ({
                 ? value
                 : response?.data?.data?.map(data => ({ 
                     label: data.name,
-                    value: data.treamentCategoryId,
+                    value: data.treatmentCategoryId,
                     // value: data.fieldOfficeId,
                 }))?.find(obj => obj.value == value)
             }

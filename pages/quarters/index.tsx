@@ -13,7 +13,7 @@ import CreateButton from '../../components/partials/CreateButton';
 import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
-import { quarters } from '../../utils/date';
+import { quarterNames } from '../../utils/date';
 
 export default function Quarters(props) {
     // Table settings
@@ -115,7 +115,7 @@ export default function Quarters(props) {
                                                         createdAt,
                                                     } = row;
 
-                                                    const quarter = quarters.find(q => q.value === name);
+                                                    const quarter = quarterNames.find(q => q.value === name);
 
                                                     return (
                                                         <tr key={id} className="">

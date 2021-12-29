@@ -8,11 +8,14 @@ import Input from '../../components/partials/Input';
 import TextArea from '../../components/partials/TextArea';
 import Button from '../../components/partials/Button';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
+import RegionDropdown from '../../components/partials/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import PhaseDropdown from '../../components/partials/PhaseDropdown';
 import SessionActivityDropdown from '../../components/partials/SessionActivityDropdown';
 import TreatmentCategoryDropdown from '../../components/partials/TreatmentCategoryDropdown';
 import VenueDropdown from '../../components/partials/VenueDropdown';
 import PeriodDropdown from '../../components/partials/PeriodDropdown';
+import SessionTypeDropdown from '../../components/partials/SessionTypeDropdown';
 import ClientDropdown from '../../components/partials/ClientDropdown';
 import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
 import Alert from '../../components/partials/Alert';
@@ -27,12 +30,17 @@ export default function Session({ id = null }) {
     const [status, setStatus] = useState('Error');
 
     const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
+    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
     const { value: phase, setValue: setPhase, reset: resetPhase } = useInput('');
+    const { value: batch, setValue: setBatch, bind: bindBatch, reset: resetBatch } = useInput('');
     const { value: sessionActivity, setValue: setSessionActivity, reset: resetSessionActivity } = useInput('');
     const { value: treatmentCategory, setValue: setTreatmentCategory, reset: resetTreatmentCategory } = useInput('');
     const { value: venue, setValue: setVenue, reset: resetVenue } = useInput('');
     const { value: date, setValue: setDate, bind: bindDate, reset: resetDate } = useInput('');
     const { value: period, setValue: setPeriod, reset: resetPeriod } = useInput('');
+    const { value: fsgParticipants, setValue: setFsgParticipants, bind: bindFsgParticipants, reset: resetFsgParticipants } = useInput('');
+    const { value: sessionType, setValue: setSessionType, reset: resetSessionType } = useInput('');
     const { value: remarks, setValue: setRemarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
     const { value: probationers, setValue: setProbationers, reset: resetProbationers } = useInput('');
     const { value: parolees, setValue: setParolees, reset: resetParolees } = useInput('');
@@ -166,51 +174,61 @@ export default function Session({ id = null }) {
         e.preventDefault();
 
         const fields = {
-            firstName,
-            lastName,
-            middleName,
-            suffix,
-            dateOfBirth,
-            gender: gender && (typeof gender === 'object' ? gender.value : gender),
-            // region: region && (typeof region === 'object' ? region.value : region),
+            quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
-            isSeniorCitizen: seniorCitizen && (typeof seniorCitizen === 'object' ? !!(seniorCitizen.value) : seniorCitizen),
-            isPwd: pwd && (typeof pwd === 'object' ? !!(pwd.value) : pwd),
-            sessionTypeId: sessionType && (typeof sessionType === 'object' ? sessionType.value : sessionType),
-            offenseCategory: offenseCategory && (typeof offenseCategory === 'object' ? offenseCategory.value : offenseCategory),
-            supervisionStart,
-            supervisionEnd,
-            cmisId: 1,
+            phaseId: phase && (typeof phase === 'object' ? phase.value : phase),
+            batch,
+            sessionActivityId: sessionActivity && (typeof sessionActivity === 'object' ? sessionActivity.value : sessionActivity),
+            treatmentCategoryId: treatmentCategory && (typeof treatmentCategory === 'object' ? treatmentCategory.value : treatmentCategory),
+            date,
+            venueId: venue && (typeof venue === 'object' ? venue.value : venue),
+            period: period && (typeof period === 'object' ? period.value : period),
+            remarks,
+            fsg: fsgParticipants,
+            liLo: sessionType && (typeof sessionType === 'object' ? sessionType.value : sessionType),
+            clientSession: {
+                PS: probationers,
+                PR: parolees,
+                PD: pardonees,
+                JICL: jicl,
+                FTMDO: ftmdo,
+                Pet: petitioners,
+                Term: terminatedClients,
+            },
+            resourceFacilitator: {
+                VPA: resourcePersons,
+                PPO: facilitators,
+            },
         };
 
         console.log(fields);
 
-        const validationConfig = [
-            ['firstName', fields.firstName, 'required', 'First Name'],
-            ['lastName', fields.lastName, 'required', 'Last Name'],
-            ['middleName', fields.middleName, null, 'Middle Name'],
-            ['suffix', fields.suffix, null, 'Suffix'],
-            ['dateOfBirth', fields.dateOfBirth, 'required', 'Date of Birth'],
-            ['gender', fields.gender, 'required', 'Gender'],
-            ['region', region, 'required', 'Region'],
-            ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
-            ['seniorCitizen', seniorCitizen, 'required', 'Senior Citizen'],
-            ['pwd', pwd, 'required', 'PWD'],
-            ['sessionType', fields.sessionTypeId, 'required', 'Session Type'],
-            ['offenseCategory', fields.offenseCategory, 'required', 'Offense Category'],
-            ['supervisionStart', fields.supervisionStart, 'required', 'Supervision Start'],
-            ['supervisionEnd', fields.supervisionEnd, 'required', 'Supervision End'],
-        ];
+        // const validationConfig = [
+        //     ['firstName', fields.firstName, 'required', 'First Name'],
+        //     ['lastName', fields.lastName, 'required', 'Last Name'],
+        //     ['middleName', fields.middleName, null, 'Middle Name'],
+        //     ['suffix', fields.suffix, null, 'Suffix'],
+        //     ['dateOfBirth', fields.dateOfBirth, 'required', 'Date of Birth'],
+        //     ['gender', fields.gender, 'required', 'Gender'],
+        //     ['region', region, 'required', 'Region'],
+        //     ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
+        //     ['seniorCitizen', seniorCitizen, 'required', 'Senior Citizen'],
+        //     ['pwd', pwd, 'required', 'PWD'],
+        //     ['sessionType', fields.sessionTypeId, 'required', 'Session Type'],
+        //     ['offenseCategory', fields.offenseCategory, 'required', 'Offense Category'],
+        //     ['supervisionStart', fields.supervisionStart, 'required', 'Supervision Start'],
+        //     ['supervisionEnd', fields.supervisionEnd, 'required', 'Supervision End'],
+        // ];
 
-        console.log(fields)
+        // console.log(fields)
 
-        // Send request to API
-        validateForm(
-            validationConfig,
-            () => id
-                ? updateRow.mutate({ id, ...fields })
-                : createRow.mutate({ ...fields })
-        );
+        // // Send request to API
+        // validateForm(
+        //     validationConfig,
+        //     () => id
+        //         ? updateRow.mutate({ id, ...fields })
+        //         : createRow.mutate({ ...fields })
+        // );
     };
 
     return (
@@ -238,6 +256,38 @@ export default function Session({ id = null }) {
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
+                            <RegionDropdown
+                                id="region"
+                                value={region}
+                                onChange={e => {
+                                    setRegion(e);
+                                    setFieldOffice(null);
+                                }}
+                                hasError={errors.region}
+                                isLoading={isLoading}
+                            />
+                            <p className="form-error-message">{errors.region}</p>
+                        </div>
+                    }
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
+                        <FieldOfficeDropdown
+                            id="field_office"
+                            region={region}
+                            value={fieldOffice}
+                            onChange={setFieldOffice}
+                            hasError={errors.fieldOffice}
+                            isDisabled={!region}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.fieldOffice}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="phase" className="font-semibold text-gray-500">Phase</label>
                         <PhaseDropdown
@@ -248,6 +298,18 @@ export default function Session({ id = null }) {
                             isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.phase}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="batch" className="font-semibold text-gray-500">Batch</label>
+                        <Input
+                            type="text"
+                            id="batch"
+                            {...bindBatch}
+                            hasError={errors.batch}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.batch}</p>
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
@@ -310,6 +372,31 @@ export default function Session({ id = null }) {
                             isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.period}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="session_activity" className="font-semibold text-gray-500">No. of <abbr title="Family Support Group">FSG</abbr> Participants</label>
+                        <Input
+                            type="number"
+                            id="fsgParticipants"
+                            {...bindFsgParticipants}
+                            hasError={errors.fsgParticipants}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.fsgParticipants}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="sessionType" className="font-semibold text-gray-500">Session</label>
+                        <SessionTypeDropdown
+                            id="sessionType"
+                            value={sessionType}
+                            onChange={setSessionType}
+                            hasError={errors.sessionType}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.sessionType}</p>
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
@@ -420,7 +507,7 @@ export default function Session({ id = null }) {
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="resourcePersons" className="font-semibold text-gray-500">Resource Person / Facilitator</label>
+                        <label htmlFor="resourcePersons" className="font-semibold text-gray-500">Resource Person/s</label>
                         <PersonnelDropdown
                             id="resourcePersons"
                             value={resourcePersons}
@@ -429,6 +516,19 @@ export default function Session({ id = null }) {
                             isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.resourcePersons}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="facilitators" className="font-semibold text-gray-500">Facilitator/s</label>
+                        <PersonnelDropdown
+                            id="facilitators"
+                            value={facilitators}
+                            onChange={setFacilitators}
+                            hasError={errors.facilitators}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.facilitators}</p>
                     </div>
                 </div>
 

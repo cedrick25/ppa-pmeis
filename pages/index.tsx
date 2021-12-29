@@ -95,8 +95,8 @@ export default function SignIn() {
                 </div>
             </header>
             <main className="min-h-screen bg-gradient-to-tr from-green-200 to-gray-200 flex flex-col justify-center items-center py-5">
-                <div className="mt-32 mb-10 mx-5">
-                    <div className="w-full sm:w-120 mx-auto md:mx-40 bg-split-emerald-white shadow-md rounded-md px-0 md:px-7 py-7 flex flex-col items-stretch">
+                <div className="mt-32 mb-10 mx-0 md:mx-5">
+                    <div className="w-full sm:w-120 mx-auto md:mx-40 bg-split-emerald-white shadow-md rounded-md px-4 md:px-7 py-7 flex flex-col items-stretch">
                         <div className="flex-grow flex flex-col justify-center text-center">
                             <h1 className="text-7xl font-semibold mb-2 text-white">PMEIS</h1>
                             <h1 className="font-semibold text-gray-100">Performance Monitoring and<br /> Evaluation Information System</h1>

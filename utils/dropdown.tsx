@@ -20,6 +20,17 @@ export const periods = [
     },
 ];
 
+export const sessionTypes = [
+    {
+        'label': 'Live-in',
+        'value': 'LI',
+    },
+    {
+        'label': 'Live-out',
+        'value': 'LO',
+    },
+];
+
 export const userTypes = [
     {
         'label': 'Field Officer',
