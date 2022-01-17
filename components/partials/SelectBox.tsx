@@ -32,6 +32,7 @@ const SelectBox = ({
     return (
         <Select
             inputId={id}
+            instanceId={id}
             isClearable={true}
             components={animatedComponents}
             options={options}

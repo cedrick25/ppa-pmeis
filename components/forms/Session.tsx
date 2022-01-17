@@ -103,26 +103,34 @@ export default function Session({ id = null }) {
         }
     };
 
-    const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/create`, data), {
+    const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/create-with-clients-and-facilitators`, data), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
                 setMessage('Session has been Created.');
 
-                // resetFirstName();
-                // resetLastName();
-                // resetMiddleName();
-                // resetSuffix();
-                // resetDateOfBirth();
-                // resetGender();
-                // resetRegion();
-                // resetFieldOffice();
-                // resetSeniorCitizen();
-                // resetPwd();
-                // resetSessionType();
-                // resetOffenseCategory();
-                // resetSupervisionStart();
-                // resetSupervisionEnd();
+                resetQuarter();
+                resetRegion();
+                resetFieldOffice();
+                resetPhase();
+                resetBatch();
+                resetSessionActivity();
+                resetTreatmentCategory();
+                resetVenue();
+                resetDate();
+                resetPeriod();
+                resetFsgParticipants();
+                resetSessionType();
+                resetRemarks();
+                resetProbationers();
+                resetParolees();
+                resetPardonees();
+                resetJicl();
+                resetFtmdo();
+                resetPetitioners();
+                resetTerminatedClients();
+                resetResourcePersons();
+                resetFacilitators();
             } else {
                 setStatus('Error');
 
@@ -183,52 +191,60 @@ export default function Session({ id = null }) {
             date,
             venueId: venue && (typeof venue === 'object' ? venue.value : venue),
             period: period && (typeof period === 'object' ? period.value : period),
-            remarks,
             fsg: fsgParticipants,
             liLo: sessionType && (typeof sessionType === 'object' ? sessionType.value : sessionType),
+            remarks,
             clientSession: {
-                PS: probationers,
-                PR: parolees,
-                PD: pardonees,
-                JICL: jicl,
-                FTMDO: ftmdo,
-                Pet: petitioners,
-                Term: terminatedClients,
+                PS: probationers && (typeof probationers === 'object' ? probationers.map(x => parseInt(x.value)) : probationers),
+                PR: parolees && (typeof parolees === 'object' ? parolees.map(x => parseInt(x.value)) : parolees),
+                PD: pardonees && (typeof pardonees === 'object' ? pardonees.map(x => parseInt(x.value)) : pardonees),
+                JICL: jicl && (typeof jicl === 'object' ? jicl.map(x => parseInt(x.value)) : jicl),
+                FTMDO: ftmdo && (typeof ftmdo === 'object' ? ftmdo.map(x => parseInt(x.value)) : ftmdo),
+                Pet: petitioners && (typeof petitioners === 'object' ? petitioners.map(x => parseInt(x.value)) : petitioners),
+                Term: terminatedClients && (typeof terminatedClients === 'object' ? terminatedClients.map(x => parseInt(x.value)) : terminatedClients),
             },
             resourceFacilitator: {
-                VPA: resourcePersons,
-                PPO: facilitators,
+                VPA: resourcePersons && (typeof resourcePersons === 'object' ? resourcePersons.map(x => parseInt(x.value)) : resourcePersons),
+                PPO: facilitators && (typeof facilitators === 'object' ? facilitators.map(x => parseInt(x.value)) : facilitators),
             },
+            createdBy: 1
         };
 
         console.log(fields);
 
-        // const validationConfig = [
-        //     ['firstName', fields.firstName, 'required', 'First Name'],
-        //     ['lastName', fields.lastName, 'required', 'Last Name'],
-        //     ['middleName', fields.middleName, null, 'Middle Name'],
-        //     ['suffix', fields.suffix, null, 'Suffix'],
-        //     ['dateOfBirth', fields.dateOfBirth, 'required', 'Date of Birth'],
-        //     ['gender', fields.gender, 'required', 'Gender'],
-        //     ['region', region, 'required', 'Region'],
-        //     ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
-        //     ['seniorCitizen', seniorCitizen, 'required', 'Senior Citizen'],
-        //     ['pwd', pwd, 'required', 'PWD'],
-        //     ['sessionType', fields.sessionTypeId, 'required', 'Session Type'],
-        //     ['offenseCategory', fields.offenseCategory, 'required', 'Offense Category'],
-        //     ['supervisionStart', fields.supervisionStart, 'required', 'Supervision Start'],
-        //     ['supervisionEnd', fields.supervisionEnd, 'required', 'Supervision End'],
-        // ];
+        const validationConfig = [
+            ['quarter', fields.quarterId, 'required', 'Quarter'],
+            ['region', region, 'required', 'Region'],
+            ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
+            ['phase', fields.phaseId, 'required', 'Phase'],
+            ['batch', fields.batch, 'required', 'Batch'],
+            ['sessionActivity', fields.sessionActivityId, 'required', 'Session / Activity Title'],
+            ['treatmentCategory', fields.treatmentCategoryId, 'required', 'Treatment Category'],
+            ['venue', fields.venueId, 'required', 'Venue'],
+            ['date', fields.date, 'required', 'Date'],
+            ['period', fields.period, 'required', 'Period'],
+            ['fsgParticipants', fields.fsg, 'required', 'No. of FSG Participants'],
+            ['sessionType', fields.liLo, 'required', 'Session'],
+            ['remarks', fields.remarks, 'required', 'Remarks'],
+            ['probationers', fields.clientSession.PS, 'required', 'Probationers'],
+            ['parolees', fields.clientSession.PR, 'required', 'Parolees'],
+            ['pardonees', fields.clientSession.PD, 'required', 'Pardonees'],
+            ['jicl', fields.clientSession.JICL, 'required', 'Juveniles in Conflict with the Law (JICL)'],
+            ['ftmdo', fields.clientSession.FTMDO, 'required', 'First-Time Minor Drug Offenders on Suspended Sentence (FTMDO/SS)'],
+            ['petitioners', fields.clientSession.Pet, 'required', 'Petitioners'],
+            ['terminatedClients', fields.clientSession.Term, 'required', 'Terminated Clients'],
+            ['resourcePersons', fields.resourceFacilitator.VPA, 'required', 'Resource Person/s'],
+            ['facilitators', fields.resourceFacilitator.PPO, 'required', 'Facilitator/s'],
 
-        // console.log(fields)
+        ];
 
-        // // Send request to API
-        // validateForm(
-        //     validationConfig,
-        //     () => id
-        //         ? updateRow.mutate({ id, ...fields })
-        //         : createRow.mutate({ ...fields })
-        // );
+        // Send request to API
+        validateForm(
+            validationConfig,
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
+        );
     };
 
     return (

@@ -107,7 +107,7 @@ export default function Client({ id = null }) {
                 resetSuffix();
                 resetDateOfBirth();
                 resetGender();
-                resetRegion();
+                setRegion(null);
                 resetFieldOffice();
                 resetSeniorCitizen();
                 resetPwd();
