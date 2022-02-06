@@ -1,7 +1,7 @@
 import Head from 'next/head'
 import packageJson from '../../package.json';
 
-function PageContainer({ children, title = packageJson.title }) {
+const PageContainer = ({ children, title = packageJson.title }) => {
     return (
         <>
             <Head>
@@ -39,6 +39,6 @@ function PageContainer({ children, title = packageJson.title }) {
             <main>{children}</main>
         </>
     )
-}
+};
 
 export default PageContainer;

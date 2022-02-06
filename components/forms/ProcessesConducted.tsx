@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from 'react-query';
-import { useSession } from 'next-auth/client';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
@@ -21,7 +21,7 @@ import { validate } from '../../utils/validation';
 
 export default function ProcessesConducted({ id = null }) {
     const router = useRouter();
-    const [session] = useSession();
+    const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');

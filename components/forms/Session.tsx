@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from 'react-query';
-import { useSession } from 'next-auth/client';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
@@ -23,7 +23,7 @@ import { validate } from '../../utils/validation';
 
 export default function Session({ id = null }) {
     const router = useRouter();
-    const [session] = useSession();
+    const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
@@ -216,17 +216,17 @@ export default function Session({ id = null }) {
             liLo: sessionType && (typeof sessionType === 'object' ? sessionType.value : sessionType),
             remarks,
             clientSession: {
-                PS: probationers && (typeof probationers === 'object' ? probationers.map(x => parseInt(typeof x === 'object' ? x.value : x)) : probationers),
-                PR: parolees && (typeof parolees === 'object' ? parolees.map(x => parseInt(typeof x === 'object' ? x.value : x)) : parolees),
-                PD: pardonees && (typeof pardonees === 'object' ? pardonees.map(x => parseInt(typeof x === 'object' ? x.value : x)) : pardonees),
-                JICL: jicl && (typeof jicl === 'object' ? jicl.map(x => parseInt(typeof x === 'object' ? x.value : x)) : jicl),
-                FTMDO: ftmdo && (typeof ftmdo === 'object' ? ftmdo.map(x => parseInt(typeof x === 'object' ? x.value : x)) : ftmdo),
-                Pet: petitioners && (typeof petitioners === 'object' ? petitioners.map(x => parseInt(typeof x === 'object' ? x.value : x)) : petitioners),
-                Term: terminatedClients && (typeof terminatedClients === 'object' ? terminatedClients.map(x => parseInt(typeof x === 'object' ? x.value : x)) : terminatedClients),
+                PS: probationers && (typeof probationers === 'object' ? probationers.map(x => parseInt(typeof x === 'object' ? x.value : x)) : probationers) || [],
+                PR: parolees && (typeof parolees === 'object' ? parolees.map(x => parseInt(typeof x === 'object' ? x.value : x)) : parolees) || [],
+                PD: pardonees && (typeof pardonees === 'object' ? pardonees.map(x => parseInt(typeof x === 'object' ? x.value : x)) : pardonees) || [],
+                JICL: jicl && (typeof jicl === 'object' ? jicl.map(x => parseInt(typeof x === 'object' ? x.value : x)) : jicl) || [],
+                FTMDO: ftmdo && (typeof ftmdo === 'object' ? ftmdo.map(x => parseInt(typeof x === 'object' ? x.value : x)) : ftmdo) || [],
+                Pet: petitioners && (typeof petitioners === 'object' ? petitioners.map(x => parseInt(typeof x === 'object' ? x.value : x)) : petitioners) || [],
+                Term: terminatedClients && (typeof terminatedClients === 'object' ? terminatedClients.map(x => parseInt(typeof x === 'object' ? x.value : x)) : terminatedClients) || [],
             },
             resourceFacilitator: {
-                VPA: resourcePersons && (typeof resourcePersons === 'object' ? resourcePersons.map(x => parseInt(typeof x === 'object' ? x.value : x)) : resourcePersons),
-                PPO: facilitators && (typeof facilitators === 'object' ? facilitators.map(x => parseInt(typeof x === 'object' ? x.value : x)) : facilitators),
+                VPA: resourcePersons && (typeof resourcePersons === 'object' ? resourcePersons.map(x => parseInt(typeof x === 'object' ? x.value : x)) : resourcePersons) || [],
+                PPO: facilitators && (typeof facilitators === 'object' ? facilitators.map(x => parseInt(typeof x === 'object' ? x.value : x)) : facilitators) || [],
             },
             createdBy: 1
         };
@@ -245,15 +245,15 @@ export default function Session({ id = null }) {
             ['fsgParticipants', fields.fsg, 'required', 'No. of FSG Participants'],
             ['sessionType', fields.liLo, 'required', 'Session'],
             ['remarks', fields.remarks, 'required', 'Remarks'],
-            ['probationers', fields.clientSession.PS, 'required', 'Probationers'],
-            ['parolees', fields.clientSession.PR, 'required', 'Parolees'],
-            ['pardonees', fields.clientSession.PD, 'required', 'Pardonees'],
-            ['jicl', fields.clientSession.JICL, 'required', 'Juveniles in Conflict with the Law (JICL)'],
-            ['ftmdo', fields.clientSession.FTMDO, 'required', 'First-Time Minor Drug Offenders on Suspended Sentence (FTMDO/SS)'],
-            ['petitioners', fields.clientSession.Pet, 'required', 'Petitioners'],
-            ['terminatedClients', fields.clientSession.Term, 'required', 'Terminated Clients'],
-            ['resourcePersons', fields.resourceFacilitator.VPA, 'required', 'Resource Person/s'],
-            ['facilitators', fields.resourceFacilitator.PPO, 'required', 'Facilitator/s'],
+            ['probationers', fields.clientSession.PS, null, 'Probationers'],
+            ['parolees', fields.clientSession.PR, null, 'Parolees'],
+            ['pardonees', fields.clientSession.PD, null, 'Pardonees'],
+            ['jicl', fields.clientSession.JICL, null, 'Juveniles in Conflict with the Law (JICL)'],
+            ['ftmdo', fields.clientSession.FTMDO, null, 'First-Time Minor Drug Offenders on Suspended Sentence (FTMDO/SS)'],
+            ['petitioners', fields.clientSession.Pet, null, 'Petitioners'],
+            ['terminatedClients', fields.clientSession.Term, null, 'Terminated Clients'],
+            ['resourcePersons', fields.resourceFacilitator.VPA, null, 'Resource Person/s'],
+            ['facilitators', fields.resourceFacilitator.PPO, null, 'Facilitator/s'],
 
         ];
 
@@ -547,7 +547,8 @@ export default function Session({ id = null }) {
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="resourcePersons" className="font-semibold text-gray-500">Resource Person/s</label>
+                        <label className="font-semibold text-gray-500">Resource Person/s / Facilitator/s</label>
+                        <label htmlFor="resourcePersons" className="font-semibold text-gray-500">VPA</label>
                         <PersonnelDropdown
                             id="resourcePersons"
                             value={resourcePersons}
@@ -560,7 +561,7 @@ export default function Session({ id = null }) {
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="facilitators" className="font-semibold text-gray-500">Facilitator/s</label>
+                        <label htmlFor="facilitators" className="font-semibold text-gray-500">PPO</label>
                         <PersonnelDropdown
                             id="facilitators"
                             value={facilitators}

@@ -3,7 +3,7 @@ import { useEffect } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import type { NextPage } from 'next'
 import type { AppProps } from 'next/app'
-import { Provider } from 'next-auth/client'
+import { SessionProvider } from 'next-auth/react'
 import { ReactQueryDevtools } from 'react-query/devtools';
 import { QueryClient, QueryClientProvider } from 'react-query';
 
@@ -35,7 +35,7 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
 
     return getLayout(
         <QueryClientProvider client={queryClient}>
-            <Provider
+            <SessionProvider
                 // Provider options are not required but can be useful in situations where
                 // you have a short session maxAge time. Shown here with default values.
                 options={{
@@ -56,7 +56,7 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
                 session={pageProps.session}
             >
                 <Component {...pageProps} />
-            </Provider>
+            </SessionProvider>
             <ReactQueryDevtools initialIsOpen={false} />
         </QueryClientProvider>
     )

@@ -3,7 +3,7 @@ import PageContainer from '../components/layouts/PageContainer'
 import { GetServerSideProps } from 'next'
 import Image from 'next/image'
 
-import { signIn, getSession } from 'next-auth/client'
+import { signIn, getSession } from 'next-auth/react'
 import { useState } from 'react';
 import { useRouter } from "next/router";
 

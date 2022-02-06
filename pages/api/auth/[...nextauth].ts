@@ -2,7 +2,6 @@
 import NextAuth from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import jwt_decode from 'jwt-decode';
-import axios from 'axios';
 
 // For more information on each option (and a full list of options) go to
 // https://next-auth.js.org/configuration/options
@@ -35,6 +34,7 @@ export default NextAuth({
                     }),
                     headers: { "Content-Type": "application/json" }
                 })
+                console.log(res)
                 const user = await res.json()
 
                 // If no error and we have user data, return it
@@ -124,7 +124,7 @@ export default NextAuth({
         //     return baseUrl
         // }
         
-        async session(session, token) {
+        async session({session, user, token}) {
             session.accessToken = token.accessToken
             session.user = token.user
             
@@ -132,7 +132,7 @@ export default NextAuth({
         },
 
         // Getting the JWT token from API response
-        async jwt(token, user) {
+        async jwt({token, user}) {
             if (user) {
                 // token.user = jwt_decode(user.payload.token)
                 // token.accessToken = user.payload.token

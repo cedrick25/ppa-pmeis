@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
-import { useSession } from 'next-auth/client'
+import { useSession } from 'next-auth/react'
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Modal from '../../components/partials/Modal';
@@ -16,7 +16,7 @@ import { validate } from '../../utils/validation';
 import dayjs from 'dayjs';
 
 export default function TableIA1(props) {
-    const [session] = useSession();
+    const { data: session } = useSession();
     const [errors, setErrors] = useState({});
     const [enabled, setEnabled] = useState(false);
 
@@ -264,7 +264,13 @@ export default function TableIA1(props) {
                                                 <th className="table-header-pointed" rowSpan={2} colSpan={2}>Session</th>
                                                 <th className="table-header-pointed" colSpan={8}>Number of Cases Involved</th>
                                                 <th className="table-header-pointed" colSpan={2}>Resource Person / Facilitator</th>
-                                                <th className="table-header-pointed" rowSpan={4}>Remarks</th>
+                                                <th className="table-header-pointed w-96" rowSpan={4}>
+                                                    Remarks
+                                                    {/* <br/>No. of trees planted /
+                                                    <br/>Community Services and 
+                                                    <br/>Other Related Activities /
+                                                    <br/>Coop./ Self-Help Asso. */}
+                                                </th>
                                             </tr>
                                             <tr>
                                                 <th className="table-header-pointed" colSpan={6}>Active</th>

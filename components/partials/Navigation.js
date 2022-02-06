@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useSession } from 'next-auth/client'
+import { useSession } from 'next-auth/react'
 import cn from 'classnames';
 
 const Navigation = () => {
-    const [session] = useSession();
+    const { data: session } = useSession();
     const router = useRouter();
     const paths = router.pathname.split('/');
 

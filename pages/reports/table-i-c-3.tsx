@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
-import { useSession } from 'next-auth/client'
+import { useSession } from 'next-auth/react'
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 
@@ -14,7 +14,7 @@ import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import { validate } from '../../utils/validation';
 
 export default function TableIC3(props) {
-    const [session] = useSession();
+    const { data: session } = useSession();
     const [errors, setErrors] = useState({});
     const [enabled, setEnabled] = useState(false);
 

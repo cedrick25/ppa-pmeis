@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from 'react-query';
-import { useSession } from 'next-auth/client';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
@@ -19,7 +19,7 @@ import { validate } from '../../utils/validation';
 
 export default function ProcessesConducted({ id = null }) {
     const router = useRouter();
-    const [session] = useSession();
+    const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
@@ -37,9 +37,9 @@ export default function ProcessesConducted({ id = null }) {
     const { value: paymentMode, setValue: setPaymentMode, reset: resetPaymentMode } = useInput('');
 
     const { value: originalAmount, bind: bindOriginalAmount , reset: resetOriginalAmount} = useInput('');
-    const { value: startOfQuarter, bind: bindStartOfQuarter , reset: resetStartOfQuarter} = useInput('');
-    const { value: amountPaid, bind: bindAmountPaid , reset: resetAmountPaid} = useInput('');
-    const { value: balance, bind: bindBalance , reset: resetBalance} = useInput('');
+    const { value: startOfQuarter, setValue: setStartOfQuarter , reset: resetStartOfQuarter} = useInput('');
+    const { value: amountPaid, setValue: setAmountPaid , reset: resetAmountPaid} = useInput('');
+    const { value: balance, setValue: setBalance , reset: resetBalance} = useInput('');
     const { value: paymentDate, bind: bindPaymentDate , reset: resetPaymentDate} = useInput('');
     const { value: paymentAmount, bind: bindPaymentAmount , reset: resetPaymentAmount} = useInput('');
     const { value: paymentRecipient, bind: bindPaymentRecipient , reset: resetPaymentRecipient} = useInput('');
@@ -142,7 +142,7 @@ export default function ProcessesConducted({ id = null }) {
             ['balance', fields.balance, 'required'],
             ['paymentFormId', fields.paymentFormId, 'required'],
             ['paymentModeId', fields.paymentModeId, 'required'],
-            ['paymentDate', fields.paymentDate, 'required'],
+            ['paymentDate', fields.paymentDate],
             ['paymentAmount', fields.paymentAmount, 'required'],
             ['paymentRecipient', fields.paymentRecipient, 'required'],
             ['remittedTo', fields.remittedTo, 'required'],
@@ -256,7 +256,13 @@ export default function ProcessesConducted({ id = null }) {
                         <Input
                             type="number"
                             id="startOfQuarter"
-                            {...bindStartOfQuarter}
+                            value={startOfQuarter}
+                            onChange={e => {
+                                const { value } = e.target;
+
+                                setStartOfQuarter(value);
+                                setBalance(parseInt(value) - parseInt(amountPaid));
+                            }}
                             hasError={errors.startOfQuarter}
                             required
                         />
@@ -270,7 +276,13 @@ export default function ProcessesConducted({ id = null }) {
                         <Input
                             type="number"
                             id="amountPaid"
-                            {...bindAmountPaid}
+                            value={amountPaid}
+                            onChange={e => {
+                                const { value } = e.target;
+
+                                setAmountPaid(value);
+                                setBalance(parseInt(startOfQuarter) - parseInt(value));
+                            }}
                             hasError={errors.amountPaid}
                             required
                         />
@@ -281,9 +293,10 @@ export default function ProcessesConducted({ id = null }) {
                         <Input
                             type="number"
                             id="balance"
-                            {...bindBalance}
+                            value={balance}
                             hasError={errors.balance}
                             required
+                            disabled
                         />
                         <p className="form-error-message">{errors.balance}</p>
                     </div>

@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 export default function CreateOffense() {
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR']}>
+        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/offenses">

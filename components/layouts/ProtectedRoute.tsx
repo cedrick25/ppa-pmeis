@@ -6,17 +6,21 @@ import PageContainer from './PageContainer';
 import Link from 'next/link';
 
 import { useEffect } from 'react';
-import { useSession } from 'next-auth/client';
+import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
 import axios from 'axios';
 
-export default function ProtectedRoute({ children, allowedRoles = ['FIELD_OFFICER'], title = packageJson.title }) {
-    const [session, loading] = useSession();
+export default function ProtectedRoute({ 
+    children, 
+    allowedRoles = ['FIELD_OFFICER'], 
+    title = packageJson.title 
+}) {
+    const { data: session, status } = useSession();
     const router = useRouter();
 
     useEffect(() => {
-        if (!loading) {
+        if (status !== 'loading') {
             if (
                 !session
                 || (
@@ -26,11 +30,14 @@ export default function ProtectedRoute({ children, allowedRoles = ['FIELD_OFFICE
                 )
             ) {
                 router.push('/');
+                console.log(session)
+                console.log(status)
+                console.log('logged out')
             } else {
                 axios.defaults.headers.common['Authorization'] = 'Bearer ' + session?.accessToken;
             }
         }
-    }, [session, loading])
+    }, [session, status])
 
     // console.log(axios.defaults.headers.common)
 
@@ -67,7 +74,6 @@ export default function ProtectedRoute({ children, allowedRoles = ['FIELD_OFFICE
                     </main>
                 </div>
             </div>
-
         </PageContainer>
-    )
+    );
 }

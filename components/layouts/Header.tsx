@@ -1,7 +1,7 @@
 import cn from 'classnames'
 import { useRouter } from 'next/router'
 import { useState, useEffect } from 'react'
-import { signOut, useSession } from 'next-auth/client'
+import { signOut, useSession } from 'next-auth/react'
 import Link from 'next/link'
 import Dropdown from '../partials/Dropdown';
 
@@ -9,7 +9,7 @@ import Dropdown from '../partials/Dropdown';
 // component that works on pages which support both client and server side
 // rendering, and avoids any flash incorrect content on initial page load.
 export default function Header({ title, children }) {
-    const [session] = useSession()
+    const { data: session } = useSession()
     const router = useRouter();
     const [isOpen, setIsOpen] = useState(false);
 
