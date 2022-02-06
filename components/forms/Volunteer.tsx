@@ -32,6 +32,29 @@ export default function Volunteer({ id = null }) {
     const { value: seniorCitizen, setValue: setSeniorCitizen, reset: resetSeniorCitizen } = useInput('');
     const { value: pwd, setValue: setPwd, reset: resetPwd } = useInput('');
 
+    const { value: dateRecruited, setValue: setDateRecruited, bind: bindDateRecruited, reset: resetDateRecruited } = useInput('');
+    const { value: recruitingOfficer, setValue: setRecruitingOfficer, bind: bindRecruitingOfficer, reset: resetRecruitingOfficer } = useInput('');
+    const { value: age, setValue: setAge, bind: bindAge, reset: resetAge } = useInput('');
+    const { value: birthPlace, setValue: setBirthPlace, bind: bindBirthPlace, reset: resetBirthPlace } = useInput('');
+    const { value: civilStatus, setValue: setCivilStatus, bind: bindCivilStatus, reset: resetCivilStatus } = useInput('');
+    const { value: religion, setValue: setReligion, bind: bindReligion, reset: resetReligion } = useInput('');
+    const { value: presentAddress, setValue: setPresentAddress, bind: bindPresentAddress, reset: resetPresentAddress } = useInput('');
+    const { value: height, setValue: setHeight, bind: bindHeight, reset: resetHeight } = useInput('');
+    const { value: weight, setValue: setWeight, bind: bindWeight, reset: resetWeight } = useInput('');
+    const { value: bloodType, setValue: setBloodType, bind: bindBloodType, reset: resetBloodType } = useInput('');
+    const { value: occupation, setValue: setOccupation, bind: bindOccupation, reset: resetOccupation } = useInput('');
+    const { value: educationAttainment, setValue: setEducationAttainment, bind: bindEducationAttainment, reset: resetEducationAttainment } = useInput('');
+    const { value: contactNumber, setValue: setContactNumber, bind: bindContactNumber, reset: resetContactNumber } = useInput('');
+    const { value: emailAddress, setValue: setEmailAddress, bind: bindEmailAddress, reset: resetEmailAddress } = useInput('');
+    const { value: specialSkill, setValue: setSpecialSkill, bind: bindSpecialSkill, reset: resetSpecialSkill } = useInput('');
+    const { value: emergencyName, setValue: setEmergencyName, bind: bindEmergencyName, reset: resetEmergencyName } = useInput('');
+    const { value: emergencyNumber, setValue: setEmergencyNumber, bind: bindEmergencyNumber, reset: resetEmergencyNumber } = useInput('');
+    const { value: image, setValue: setImage, bind: bindImage, reset: resetImage } = useInput('');
+    const { value: applicantSignature, setValue: setApplicantSignature, bind: bindApplicantSignature, reset: resetApplicantSignature } = useInput('');
+    const { value: dateAccomplished, setValue: setDateAccomplished, bind: bindDateAccomplished, reset: resetDateAccomplished } = useInput('');
+    const { value: officerSignature, setValue: setOfficerSignature, bind: bindOfficerSignature, reset: resetOfficerSignature } = useInput('');
+    const { value: dateSigned, setValue: setDateSigned, bind: bindDateSigned, reset: resetDateSigned } = useInput('');
+
     useEffect(() => {
         if (session?.user?.roles && !Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
             setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
@@ -45,6 +68,7 @@ export default function Volunteer({ id = null }) {
         // retry: false,
         onSuccess: response => {
             const {
+                volunteer_id,
                 first_name,
                 middle_name,
                 last_name,
@@ -54,6 +78,29 @@ export default function Volunteer({ id = null }) {
                 is_senior_citizen,
                 is_pwd,
                 field_office_id,
+                date_recruited,
+                recruiting_officer,
+                age,
+                birth_place,
+                civil_status,
+                religion,
+                present_address,
+                height,
+                weight,
+                blood_type,
+                occupation,
+                education_attainment,
+                contact_number,
+                email_address,
+                domestic_partner,
+                special_skill,
+                emergency_name,
+                emergency_number,
+                image,
+                applicant_signature,
+                date_accomplished,
+                officer_signature,
+                date_signed,
                 region_id,
             } = response.data.data;
 
@@ -67,6 +114,29 @@ export default function Volunteer({ id = null }) {
             setFieldOffice(field_office_id);
             setSeniorCitizen(!!parseInt(is_senior_citizen));
             setPwd(!!parseInt(is_pwd));
+
+            setDateRecruited(date_recruited);
+            setRecruitingOfficer(recruiting_officer);
+            setAge(age);
+            setBirthPlace(birth_place);
+            setCivilStatus(civil_status);
+            setReligion(religion);
+            setPresentAddress(present_address);
+            setHeight(height);
+            setWeight(weight);
+            setBloodType(blood_type);
+            setOccupation(occupation);
+            setEducationAttainment(education_attainment);
+            setContactNumber(contact_number);
+            setEmailAddress(email_address);
+            setSpecialSkill(special_skill);
+            setEmergencyName(emergency_name);
+            setEmergencyNumber(emergency_number);
+            setImage(image);
+            setApplicantSignature(applicant_signature);
+            setDateAccomplished(date_accomplished);
+            setOfficerSignature(officer_signature);
+            setDateSigned(date_signed);
         },
         onError: () => router.push('/volunteers'),
     });
@@ -93,10 +163,33 @@ export default function Volunteer({ id = null }) {
                 resetSuffix();
                 resetDateOfBirth();
                 resetGender();
-                resetRegion();
-                resetFieldOffice();
+                setRegion(null);
+                setFieldOffice(null);
                 resetSeniorCitizen();
                 resetPwd();
+
+                resetDateRecruited();
+                resetRecruitingOfficer();
+                resetAge();
+                resetBirthPlace();
+                resetCivilStatus();
+                resetReligion();
+                resetPresentAddress();
+                resetHeight();
+                resetWeight();
+                resetBloodType();
+                resetOccupation();
+                resetEducationAttainment();
+                resetContactNumber();
+                resetEmailAddress();
+                resetSpecialSkill();
+                resetEmergencyName();
+                resetEmergencyNumber();
+                resetImage();
+                resetApplicantSignature();
+                resetDateAccomplished();
+                resetOfficerSignature();
+                resetDateSigned();
             } else {
                 setStatus('Error');
 
@@ -107,15 +200,6 @@ export default function Volunteer({ id = null }) {
                 }
             }
         },
-        // onError: error => {
-        //     const { errors, message } = error.response.data;
-
-        //     setStatus('Error');
-        //     setMessage(errors
-        //         ? Object.values(errors)
-        //         : [message]
-        //     );
-        // },
     });
 
     const updateRow = useMutation(({id, ...payload} = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/update/${id}`, payload), {
@@ -133,15 +217,6 @@ export default function Volunteer({ id = null }) {
                 }
             }
         },
-        // onError: error => {
-        //     const { errors, message } = error.response.data;
-
-        //     setStatus('Error');
-        //     setMessage(errors
-        //         ? Object.values(errors)
-        //         : [message]
-        //     );
-        // },
     });
 
     const onFormSubmit = e => {
@@ -158,6 +233,29 @@ export default function Volunteer({ id = null }) {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             isSeniorCitizen: seniorCitizen && (typeof seniorCitizen === 'object' ? !!(seniorCitizen.value) : seniorCitizen),
             isPwd: pwd && (typeof pwd === 'object' ? !!(pwd.value) : pwd),
+
+            dateRecruited,
+            recruitingOfficer,
+            age,
+            birthPlace,
+            civilStatus,
+            religion,
+            presentAddress,
+            height,
+            weight,
+            bloodType,
+            occupation,
+            educationAttainment,
+            contactNumber,
+            emailAddress,
+            specialSkill,
+            emergencyName,
+            emergencyNumber,
+            image,
+            applicantSignature,
+            dateAccomplished,
+            officerSignature,
+            dateSigned,
         };
 
         console.log(fields);
@@ -173,9 +271,30 @@ export default function Volunteer({ id = null }) {
             ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
             ['seniorCitizen', seniorCitizen, 'required', 'Senior Citizen'],
             ['pwd', pwd, 'required', 'PWD'],
-        ];
 
-        console.log(fields)
+            ['dateRecruited', fields.dateRecruited, 'required'],
+            ['recruitingOfficer', fields.recruitingOfficer, 'required'],
+            ['age', fields.age, 'required'],
+            ['birthPlace', fields.birthPlace, 'required'],
+            ['civilStatus', fields.civilStatus, 'required'],
+            ['religion', fields.religion, 'required'],
+            ['presentAddress', fields.presentAddress, 'required'],
+            ['height', fields.height, 'required'],
+            ['weight', fields.weight, 'required'],
+            ['bloodType', fields.bloodType, 'required'],
+            ['occupation', fields.occupation, 'required'],
+            ['educationAttainment', fields.educationAttainment, 'required'],
+            ['contactNumber', fields.contactNumber, 'required'],
+            ['emailAddress', fields.emailAddress, 'required'],
+            ['specialSkill', fields.specialSkill, 'required'],
+            ['emergencyName', fields.emergencyName, 'required'],
+            ['emergencyNumber', fields.emergencyNumber, 'required'],
+            ['image', fields.image, id ? null : 'required'],
+            ['applicantSignature', fields.applicantSignature, id ? null : 'required'],
+            ['dateAccomplished', fields.dateAccomplished, 'required'],
+            ['officerSignature', fields.officerSignature, id ? null : 'required'],
+            ['dateSigned', fields.dateSigned, 'required'],
+        ];
 
         // Send request to API
         validateForm(
@@ -254,31 +373,6 @@ export default function Volunteer({ id = null }) {
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="date_of_birth" className="font-semibold text-gray-500">Date of Birth</label>
-                        <Input
-                            type="date"
-                            id="date_of_birth"
-                            {...bindDateOfBirth}
-                            hasError={errors.dateOfBirth}
-                            isLoading={isLoading}
-                            required
-                        />
-                        <p className="form-error-message">{errors.dateOfBirth}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="gender" className="font-semibold text-gray-500">Gender</label>
-                        <GenderDropdown
-                            id="gender"
-                            value={gender}
-                            onChange={setGender}
-                            hasError={errors.gender}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.gender}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
                     {
                         session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
@@ -312,6 +406,57 @@ export default function Volunteer({ id = null }) {
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="date_of_birth" className="font-semibold text-gray-500">Date of Birth</label>
+                        <Input
+                            type="date"
+                            id="date_of_birth"
+                            {...bindDateOfBirth}
+                            hasError={errors.dateOfBirth}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.dateOfBirth}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="gender" className="font-semibold text-gray-500">Gender</label>
+                        <GenderDropdown
+                            id="gender"
+                            value={gender}
+                            onChange={setGender}
+                            hasError={errors.gender}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.gender}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="place_of_birth" className="font-semibold text-gray-500">Place of Birth</label>
+                        <Input
+                            type="text"
+                            id="place_of_birth"
+                            {...bindBirthPlace}
+                            hasError={errors.birthPlace}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.birthPlace}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="age" className="font-semibold text-gray-500">Age</label>
+                        <Input
+                            type="number"
+                            id="age"
+                            {...bindAge}
+                            hasError={errors.age}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.age}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="senior_citizen" className="font-semibold text-gray-500">Senior Citizen</label>
                         <BooleanDropdown
                             id="senior_citizen"
@@ -332,6 +477,285 @@ export default function Volunteer({ id = null }) {
                             isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.pwd}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="civil_status" className="font-semibold text-gray-500">Civil Status</label>
+                        <Input
+                            type="text"
+                            id="civil_status"
+                            {...bindCivilStatus}
+                            hasError={errors.civilStatus}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.civilStatus}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="religion" className="font-semibold text-gray-500">Religion</label>
+                        <Input
+                            type="text"
+                            id="religion"
+                            {...bindReligion}
+                            hasError={errors.religion}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.religion}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="present_address" className="font-semibold text-gray-500">Present Address</label>
+                        <Input
+                            type="text"
+                            id="present_address"
+                            {...bindPresentAddress}
+                            hasError={errors.presentAddress}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.presentAddress}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/3 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="blood_type" className="font-semibold text-gray-500">Blood Type</label>
+                        <Input
+                            type="text"
+                            id="blood_type"
+                            {...bindBloodType}
+                            hasError={errors.bloodType}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.bloodType}</p>
+                    </div>
+                    <div className="w-full md:w-1/3 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="weight" className="font-semibold text-gray-500">Weight</label>
+                        <Input
+                            type="number"
+                            id="weight"
+                            {...bindWeight}
+                            hasError={errors.weight}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.weight}</p>
+                    </div>
+                    <div className="w-full md:w-1/3 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="height" className="font-semibold text-gray-500">Height</label>
+                        <Input
+                            type="number"
+                            id="height"
+                            {...bindHeight}
+                            hasError={errors.height}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.height}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="occupation" className="font-semibold text-gray-500">Occupation</label>
+                        <Input
+                            type="text"
+                            id="occupation"
+                            {...bindOccupation}
+                            hasError={errors.occupation}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.occupation}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="educationAttainment" className="font-semibold text-gray-500">Educational Attainment</label>
+                        <Input
+                            type="text"
+                            id="educationAttainment"
+                            {...bindEducationAttainment}
+                            hasError={errors.educationAttainment}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.educationAttainment}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="contact_number" className="font-semibold text-gray-500">Contact Number</label>
+                        <Input
+                            type="number"
+                            id="contact_number"
+                            {...bindContactNumber}
+                            hasError={errors.contactNumber}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.contactNumber}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="emailAddress" className="font-semibold text-gray-500">Email Address</label>
+                        <Input
+                            type="email"
+                            id="emailAddress"
+                            {...bindEmailAddress}
+                            hasError={errors.emailAddress}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.emailAddress}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="special_skills" className="font-semibold text-gray-500">Special Skills</label>
+                        <Input
+                            type="text"
+                            id="special_skills"
+                            {...bindSpecialSkill}
+                            hasError={errors.specialSkill}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.specialSkill}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="emergencyName" className="font-semibold text-gray-500">Emergency Person</label>
+                        <Input
+                            type="text"
+                            id="emergencyName"
+                            {...bindEmergencyName}
+                            hasError={errors.emergencyName}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.emergencyName}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="emergencyNumber" className="font-semibold text-gray-500">Emergency Contact</label>
+                        <Input
+                            type="number"
+                            id="emergencyNumber"
+                            {...bindEmergencyNumber}
+                            hasError={errors.emergencyNumber}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.emergencyNumber}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="image" className="font-semibold text-gray-500">ID Picture</label>
+                        <Input
+                            type="file"
+                            accept="image/*"
+                            id="image"
+                            // value={image}
+                            // onChange={setImage}
+                            onChange={e => setImage(e.target.value)}
+                            hasError={errors.image}
+                            isLoading={isLoading}
+                            // required
+                        />
+                        <p className="form-error-message">{errors.image}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="applicantSignature" className="font-semibold text-gray-500">Applicant's Signature</label>
+                        <Input
+                            type="file"
+                            accept="image/*"
+                            id="applicantSignature"
+                            // value={applicantSignature}
+                            // onChange={setApplicantSignature}
+                            onChange={e => setApplicantSignature(e.target.value)}
+                            hasError={errors.applicantSignature}
+                            isLoading={isLoading}
+                            // required
+                        />
+                        <p className="form-error-message">{errors.applicantSignature}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="date_accomplished" className="font-semibold text-gray-500">Date Accomplished</label>
+                        <Input
+                            type="date"
+                            id="date_accomplished"
+                            {...bindDateAccomplished}
+                            hasError={errors.dateAccomplished}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.dateAccomplished}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="date_recruited" className="font-semibold text-gray-500">Date Recruited</label>
+                        <Input
+                            type="date"
+                            id="date_recruited"
+                            {...bindDateRecruited}
+                            hasError={errors.dateRecruited}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.dateRecruited}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="recruitingOfficer" className="font-semibold text-gray-500">Recruiting Officer</label>
+                        <Input
+                            type="text"
+                            id="recruitingOfficer"
+                            {...bindRecruitingOfficer}
+                            hasError={errors.recruitingOfficer}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.recruitingOfficer}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="officerSignature" className="font-semibold text-gray-500">Officers Signature</label>
+                        <Input
+                            type="file"
+                            accept="image/*"
+                            id="officerSignature"
+                            // value={officerSignature}
+                            // onChange={setOfficerSignature}
+                            onChange={e => setOfficerSignature(e.target.value)}
+                            hasError={errors.officerSignature}
+                            isLoading={isLoading}
+                            // required
+                        />
+                        <p className="form-error-message">{errors.officerSignature}</p>
+                    </div>
+                </div>
+                
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="dateSigned" className="font-semibold text-gray-500">Date Signed</label>
+                        <Input
+                            type="date"
+                            id="dateSigned"
+                            {...bindDateSigned}
+                            hasError={errors.dateSigned}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.dateSigned}</p>
                     </div>
                 </div>
 

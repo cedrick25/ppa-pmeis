@@ -28,13 +28,13 @@ export default function Client({ id = null }) {
     const { value: middleName, setValue: setMiddleName, bind: bindMiddleName, reset: resetMiddleName } = useInput('');
     const { value: suffix, setValue: setSuffix, bind: bindSuffix, reset: resetSuffix } = useInput('');
     const { value: dateOfBirth, setValue: setDateOfBirth, bind: bindDateOfBirth, reset: resetDateOfBirth } = useInput('');
-    const { value: gender, setValue: setGender, reset: resetGender } = useInput('');
-    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
-    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
-    const { value: seniorCitizen, setValue: setSeniorCitizen, reset: resetSeniorCitizen } = useInput('');
-    const { value: pwd, setValue: setPwd, reset: resetPwd } = useInput('');
-    const { value: offenseCategory, setValue: setOffenseCategory, reset: resetOffenseCategory } = useInput('');
-    const { value: clientType, setValue: setClientType, reset: resetClientType } = useInput('');
+    const { value: gender, setValue: setGender } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
+    const { value: seniorCitizen, setValue: setSeniorCitizen } = useInput('');
+    const { value: pwd, setValue: setPwd } = useInput('');
+    const { value: offenseCategory, setValue: setOffenseCategory } = useInput('');
+    const { value: clientType, setValue: setClientType } = useInput('');
     const { value: supervisionStart, setValue: setSupervisionStart, bind: bindSupervisionStart, reset: resetSupervisionStart } = useInput('');
     const { value: supervisionEnd, setValue: setSupervisionEnd, bind: bindSupervisionEnd, reset: resetSupervisionEnd } = useInput('');
 
@@ -106,13 +106,13 @@ export default function Client({ id = null }) {
                 resetMiddleName();
                 resetSuffix();
                 resetDateOfBirth();
-                resetGender();
+                setGender(null);
                 setRegion(null);
-                resetFieldOffice();
-                resetSeniorCitizen();
-                resetPwd();
-                resetClientType();
-                resetOffenseCategory();
+                setFieldOffice(null);
+                setSeniorCitizen(null);
+                setPwd(null);
+                setClientType(null);
+                setOffenseCategory(null);
                 resetSupervisionStart();
                 resetSupervisionEnd();
             } else {

@@ -10,6 +10,7 @@ interface Props {
 }
 
 const ClientDropdown = ({
+    isMulti = true,
     isDisabled = false, 
     isLoading = false, 
     value = null, 
@@ -34,20 +35,22 @@ const ClientDropdown = ({
 
     return (
         <SelectBox
-            isMulti
+            isMulti={isMulti}
             options={response?.data?.data?.map(data => ({ 
                 label: `${data.last_name}, ${data.first_name} ${data.middle_name || ''}`,
                 value: data.client_id,
-                // value: data.fieldOfficeId,
             }))}
             value={
-                typeof value === 'object' 
-                ? value
-                : response?.data?.data?.map(data => ({ 
-                    label: `${data.last_name}, ${data.first_name} ${data.middle_name || ''}`,
-                    value: data.client_id,
-                    // value: data.fieldOfficeId,
-                }))?.find(obj => obj.value == value)
+                Array.isArray(value)
+                ? value.map(v =>
+                    typeof v === 'object' 
+                    ? v
+                    : response?.data?.data?.map(data => ({ 
+                        label: `${data.last_name}, ${data.first_name} ${data.middle_name || ''}`,
+                        value: data.client_id,
+                    }))?.find(obj => obj.value == v)
+                )
+                : value
             }
             isDisabled={isDisabled || isError}
             isLoading={isLoading || isFetching}

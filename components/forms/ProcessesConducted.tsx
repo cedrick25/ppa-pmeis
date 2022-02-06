@@ -1,0 +1,352 @@
+import axios from 'axios';
+import { useState, useEffect } from 'react';
+import { useMutation, useQuery } from 'react-query';
+import { useSession } from 'next-auth/client';
+import { useRouter } from 'next/router';
+import { useInput } from '../../hooks/input-hook';
+import Input from '../../components/partials/Input';
+import Button from '../../components/partials/Button';
+import QuarterDropdown from '../../components/partials/QuarterDropdown';
+import RegionDropdown from '../../components/partials/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
+import VenueDropdown from '../../components/partials/VenueDropdown';
+import OffenseDropdown from '../../components/partials/OffenseDropdown';
+import RJProcessDropdown from '../../components/partials/RJProcessDropdown';
+import RJStatusDropdown from '../../components/partials/RJStatusDropdown';
+import RJOutcomeDropdown from '../../components/partials/RJOutcomeDropdown';
+import ClientDropdown from '../../components/partials/ClientDropdown';
+import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
+import Alert from '../../components/partials/Alert';
+import { validate } from '../../utils/validation';
+
+export default function ProcessesConducted({ id = null }) {
+    const router = useRouter();
+    const [session] = useSession();
+
+    const [errors, setErrors] = useState({});
+    const [message, setMessage] = useState('');
+    const [status, setStatus] = useState('Error');
+
+    
+    const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
+    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
+    
+    const { value: client, setValue: setClient, reset: resetClient } = useInput('');
+    const { value: offense, setValue: setOffense, reset: resetOffense } = useInput('');
+    const { value: peDate, setValue: setPeDate, bind: bindPeDate, reset: resetPeDate } = useInput('');
+    const { value: peVenue, setValue: setPeVenue, reset: resetPeVenue } = useInput('');
+    const { value: peActivity, setValue: setPeActivity, bind: bindPeActivity, reset: resetPeActivity } = useInput('');
+
+    const { value: rjpDate, setValue: setRjpDate, bind: bindRjpDate, reset: resetRjpDate } = useInput('');
+    const { value: rjpVenue, setValue: setRjpVenue, reset: resetRjpVenue } = useInput('');
+    const { value: rjpId, setValue: setRjpId, bind: bindRjpId, reset: resetRjpId } = useInput('');
+    const { value: planner, setValue: setPlanner, reset: resetPlanner } = useInput('');
+    const { value: rjpsId, setValue: setRjpsId, bind: bindRjpsId, reset: resetRjpsId } = useInput('');
+    const { value: rjoId, setValue: setRjoId, bind: bindRjoId, reset: resetRjoId } = useInput('');
+
+
+    useEffect(() => {
+        if (session?.user?.roles) {
+            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+            }
+            
+            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
+                setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+            }
+        }
+    }, [session]);
+
+    const validateForm = (config, callback) => {
+        const validationErrors = validate(config);
+
+        setErrors(validationErrors);
+
+        if (Object.keys(validationErrors).length === 0 && callback !== undefined) {
+            callback();
+        }
+    };
+
+    const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/conduct-process/create`, data), {
+        onSuccess: res => {
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Process has been Created.');
+
+                setClient(null);
+                setQuarter(null);
+                setRegion(null);
+                setFieldOffice(null);
+                setOffense(null);
+                setPeVenue(null);
+                setRjpVenue(null);
+                setPlanner(null);
+                setRjoId(null);
+                setRjpsId(null);
+                setRjpId(null);
+                resetPeActivity();
+                resetPeDate();
+                resetRjpDate();
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app);
+                } else {
+                    setErrors(res.data.errors);
+                }
+            }
+        },
+    });
+
+    const onFormSubmit = e => {
+        e.preventDefault();
+
+        const fields = {
+            clientId: client && (typeof client === 'object' ? client.value : client),
+            quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
+            fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
+            offenseId: offense && (typeof offense === 'object' ? offense.value : offense),
+            peVenueId: peVenue && (typeof peVenue === 'object' ? peVenue.value : peVenue),
+            peActivity,
+            rjpId: rjpId && (typeof rjpId === 'object' ? rjpId.value : rjpId),
+            rjpVenueId: rjpVenue && (typeof rjpVenue === 'object' ? rjpVenue.value : rjpVenue),
+            rjpsId: rjpsId && (typeof rjpsId === 'object' ? rjpsId.value : rjpsId),
+            rjoId: rjoId && (typeof rjoId === 'object' ? rjoId.value : rjoId),
+            rjGroup: 'ACTIVE_SUPERVISION',
+            plannerId: planner && (typeof planner === 'object' ? planner.value : planner),
+            peDate,
+            rjpDate,
+        };
+
+        const validationConfig = [
+            ['region', region, 'required'],
+            ['clientId', fields.clientId, 'required'],
+            ['quarterId', fields.quarterId, 'required'],
+            ['fieldOfficeId', fields.fieldOfficeId, 'required'],
+            ['offenseId', fields.offenseId, 'required'],
+            ['peVenueId', fields.peVenueId, 'required'],
+            ['peActivity', fields.peActivity, 'required'],
+            ['rjpId', fields.rjpId, 'required'],
+            ['rjpVenueId', fields.rjpVenueId, 'required'],
+            ['rjpsId', fields.rjpsId, 'required'],
+            ['rjoId', fields.rjoId, 'required'],
+            ['rjGroup', fields.rjGroup, 'required'],
+            ['plannerId', fields.plannerId, 'required'],
+            ['peDate', fields.peDate, 'required'],
+            ['rjpDate', fields.rjpDate, 'required'],
+        ];
+
+        // Send request to API
+        validateForm(
+            validationConfig,
+            () => createRow.mutate({ ...fields })
+        );
+    };
+
+    return (
+        <form action="" onSubmit={onFormSubmit}>
+            <div className="w-full md:w-9/12 lg:w-7/12 flex flex-col text-sm">
+                {
+                    message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
+                        {
+                            message instanceof Array
+                                ? message.map(m => <p>{m}</p>)
+                                : message
+                        }
+                    </Alert>
+                }
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
+                        <QuarterDropdown
+                            id="quarter"
+                            value={quarter}
+                            onChange={setQuarter}
+                            hasError={errors.quarter}
+                        />
+                        <p className="form-error-message">{errors.quarter}</p>
+                    </div>
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
+                            <RegionDropdown
+                                id="region"
+                                value={region}
+                                onChange={e => {
+                                    setRegion(e);
+                                    setFieldOffice(null);
+                                }}
+                                hasError={errors.region}
+                            />
+                            <p className="form-error-message">{errors.region}</p>
+                        </div>
+                    }
+
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
+                            <FieldOfficeDropdown
+                                id="field_office"
+                                region={region}
+                                value={fieldOffice}
+                                onChange={setFieldOffice}
+                                hasError={errors.fieldOffice}
+                                isDisabled={!region}
+                            />
+                            <p className="form-error-message">{errors.fieldOffice}</p>
+                        </div>
+                    }
+                    
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="client" className="font-semibold text-gray-500">Client</label>
+                        <ClientDropdown
+                            isMulti={false}
+                            id="client"
+                            value={client}
+                            onChange={setClient}
+                            hasError={errors.client}
+                        />
+                        <p className="form-error-message">{errors.client}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="offense" className="font-semibold text-gray-500">Offense</label>
+                        <OffenseDropdown
+                            id="offense"
+                            value={offense}
+                            onChange={setOffense}
+                            hasError={errors.offense}
+                        />
+                        <p className="form-error-message">{errors.offense}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="peDate" className="font-semibold text-gray-500">Pre-encounter Date</label>
+                        <Input
+                            type="date"
+                            id="peDate"
+                            {...bindPeDate}
+                            hasError={errors.peDate}
+                            required
+                        />
+                        <p className="form-error-message">{errors.peDate}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="peVenue" className="font-semibold text-gray-500">Pre-encounter Venue</label>
+                        <VenueDropdown
+                            id="peVenue"
+                            value={peVenue}
+                            onChange={setPeVenue}
+                            hasError={errors.peVenue}
+                        />
+                        <p className="form-error-message">{errors.peVenue}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="peActivity" className="font-semibold text-gray-500">Pre-encounter Activity</label>
+                        <Input
+                            type="text"
+                            id="peActivity"
+                            {...bindPeActivity}
+                            hasError={errors.peActivity}
+                            required
+                        />
+                        <p className="form-error-message">{errors.peActivity}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="rjpDate" className="font-semibold text-gray-500">RJ Process Date</label>
+                        <Input
+                            type="date"
+                            id="rjpDate"
+                            {...bindRjpDate}
+                            hasError={errors.rjpDate}
+                            required
+                        />
+                        <p className="form-error-message">{errors.rjpDate}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="rjpVenue" className="font-semibold text-gray-500">RJ Process Venue</label>
+                        <VenueDropdown
+                            id="rjpVenue"
+                            value={rjpVenue}
+                            onChange={setRjpVenue}
+                            hasError={errors.rjpVenue}
+                        />
+                        <p className="form-error-message">{errors.rjpVenue}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="rjpId" className="font-semibold text-gray-500">RJ Process Type</label>
+                        <RJProcessDropdown
+                            id="rjpId"
+                            value={rjpId}
+                            onChange={setRjpId}
+                            hasError={errors.rjpId}
+                        />
+                        <p className="form-error-message">{errors.rjpId}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="planner" className="font-semibold text-gray-500">Planner</label>
+                        <PersonnelDropdown
+                            isMulti={false}
+                            id="planner"
+                            value={planner}
+                            onChange={setPlanner}
+                            hasError={errors.planner}
+                        />
+                        <p className="form-error-message">{errors.planner}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="rjpsId" className="font-semibold text-gray-500">RJ Status</label>
+                        <RJStatusDropdown
+                            id="rjpsId"
+                            value={rjpsId}
+                            onChange={setRjpsId}
+                            hasError={errors.rjpsId}
+                        />
+                        <p className="form-error-message">{errors.rjpsId}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="rjoId" className="font-semibold text-gray-500">RJ Outcome</label>
+                        <RJOutcomeDropdown
+                            id="rjoId"
+                            value={rjoId}
+                            onChange={setRjoId}
+                            hasError={errors.rjoId}
+                        />
+                        <p className="form-error-message">{errors.rjoId}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 justify-end">
+                    <div className="w-full md:w-4/12 lg:w-3/12">
+                        <Button
+                            type="submit"
+                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                            onClick={() => setMessage('')}
+                        >
+                            {id ? 'Update' : 'Create'}
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    );
+}

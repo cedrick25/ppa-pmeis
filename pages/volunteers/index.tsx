@@ -75,9 +75,9 @@ export default function Volunteers(props) {
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
             <h1 className="page-title">Volunteers</h1>
-            <div className="flex justify-between py-5">
+            <div className="flex justify-between pb-5">
                 <SearchBox
-                    className="w-full md:w-4/12 xl:w-3/12 text-sm"
+                    className="w-full md:w-4/12 xl:w-3/12 text-sm opacity-0"
                     // value={query}
                     // onChange={e => handleSearchInput(e, setQuery)}
                     placeholder="Search Volunteers"

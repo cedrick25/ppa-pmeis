@@ -12,7 +12,7 @@ export default function UpdateSession() {
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
             <div>
                 <h1 className="page-title flex items-center">
-                    <Link href="/clients">
+                    <Link href="/sessions">
                         <span className="link font-bold p-0 text-emerald-600">Sessions</span>
                     </Link>
                     <ChevronRight className="h-6 w-6 mx-3" />

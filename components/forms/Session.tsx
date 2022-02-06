@@ -52,43 +52,64 @@ export default function Session({ id = null }) {
     const { value: resourcePersons, setValue: setResourcePersons, reset: resetResourcePersons } = useInput('');
     const { value: facilitators, setValue: setFacilitators, reset: resetFacilitators } = useInput('');
 
+    useEffect(() => {
+        if (session?.user?.roles) {
+            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+            }
+            
+            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
+                setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+            }
+        }
+    }, [session]);
+
     const {
         isLoading,
     } = useQuery('session', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/by/id/${id}`), {
         enabled: !!id,
         // retry: false,
         onSuccess: response => {
-            // const {
-            //     first_name,
-            //     middle_name,
-            //     last_name,
-            //     suffix,
-            //     gender,
-            //     date_of_birth,
-            //     is_senior_citizen,
-            //     is_pwd,
-            //     field_office_id,
-            //     region_id,
-            //     session_type_id,
-            //     offense_category,
-            //     supervision_start,
-            //     supervision_end,
-            // } = response.data.data;
+            const {
+                quarter_id, 
+                region_id, 
+                field_office_id, 
+                phase_id, 
+                batch, 
+                session_activity_id, 
+                treatment_category_id, 
+                date,
+                venue_id, 
+                period, 
+                remarks, 
+                fsg, 
+                li_lo, 
+                client_session,
+                resource_facilitator,
+            } = response.data.data;
 
-            // setFirstName(first_name);
-            // setMiddleName(middle_name);
-            // setLastName(last_name);
-            // setSuffix(suffix);
-            // setDateOfBirth(date_of_birth);
-            // setGender(gender);
-            // setSessionType(session_type_id);
-            // setOffenseCategory(offense_category);
-            // setSupervisionStart(supervision_start);
-            // setSupervisionEnd(supervision_end);
-            // setRegion(region_id);
-            // setFieldOffice(field_office_id);
-            // setSeniorCitizen(!!parseInt(is_senior_citizen));
-            // setPwd(!!parseInt(is_pwd));
+            setQuarter(quarter_id);
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setPhase(phase_id);
+            setBatch(batch);
+            setSessionActivity(session_activity_id);
+            setTreatmentCategory(treatment_category_id);
+            setVenue(venue_id);
+            setDate(date);
+            setPeriod(period);
+            setFsgParticipants(fsg);
+            setSessionType(li_lo);
+            setRemarks(remarks);
+            setProbationers(client_session?.PS);
+            setParolees(client_session?.PR);
+            setPardonees(client_session?.PD);
+            setJicl(client_session?.JICL);
+            setFtmdo(client_session?.FTMDO);
+            setPetitioners(client_session?.PET);
+            setTerminatedClients(client_session?.TERM);
+            setResourcePersons(resource_facilitator.PPO);
+            setFacilitators(resource_facilitator.VPA);
         },
         onError: () => router.push('/sessions'),
     });
@@ -109,28 +130,28 @@ export default function Session({ id = null }) {
                 setStatus('Success');
                 setMessage('Session has been Created.');
 
-                resetQuarter();
-                resetRegion();
-                resetFieldOffice();
-                resetPhase();
+                setQuarter(null);
+                setRegion(null);
+                setFieldOffice(null);
+                setPhase(null);
                 resetBatch();
-                resetSessionActivity();
-                resetTreatmentCategory();
-                resetVenue();
+                setSessionActivity(null);
+                setTreatmentCategory(null);
+                setVenue(null);
                 resetDate();
-                resetPeriod();
+                setPeriod(null);
                 resetFsgParticipants();
-                resetSessionType();
+                setSessionType(null);
                 resetRemarks();
-                resetProbationers();
-                resetParolees();
-                resetPardonees();
-                resetJicl();
-                resetFtmdo();
-                resetPetitioners();
-                resetTerminatedClients();
-                resetResourcePersons();
-                resetFacilitators();
+                setProbationers(null);
+                setParolees(null);
+                setPardonees(null);
+                setJicl(null);
+                setFtmdo(null);
+                setPetitioners(null);
+                setTerminatedClients(null);
+                setResourcePersons(null);
+                setFacilitators(null);
             } else {
                 setStatus('Error');
 
@@ -152,7 +173,7 @@ export default function Session({ id = null }) {
         // },
     });
 
-    const updateRow = useMutation(({id, ...payload} = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/update/${id}`, payload), {
+    const updateRow = useMutation(({id, ...payload} = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/update-with-client-facilitators/${id}`, payload), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
@@ -195,22 +216,20 @@ export default function Session({ id = null }) {
             liLo: sessionType && (typeof sessionType === 'object' ? sessionType.value : sessionType),
             remarks,
             clientSession: {
-                PS: probationers && (typeof probationers === 'object' ? probationers.map(x => parseInt(x.value)) : probationers),
-                PR: parolees && (typeof parolees === 'object' ? parolees.map(x => parseInt(x.value)) : parolees),
-                PD: pardonees && (typeof pardonees === 'object' ? pardonees.map(x => parseInt(x.value)) : pardonees),
-                JICL: jicl && (typeof jicl === 'object' ? jicl.map(x => parseInt(x.value)) : jicl),
-                FTMDO: ftmdo && (typeof ftmdo === 'object' ? ftmdo.map(x => parseInt(x.value)) : ftmdo),
-                Pet: petitioners && (typeof petitioners === 'object' ? petitioners.map(x => parseInt(x.value)) : petitioners),
-                Term: terminatedClients && (typeof terminatedClients === 'object' ? terminatedClients.map(x => parseInt(x.value)) : terminatedClients),
+                PS: probationers && (typeof probationers === 'object' ? probationers.map(x => parseInt(typeof x === 'object' ? x.value : x)) : probationers),
+                PR: parolees && (typeof parolees === 'object' ? parolees.map(x => parseInt(typeof x === 'object' ? x.value : x)) : parolees),
+                PD: pardonees && (typeof pardonees === 'object' ? pardonees.map(x => parseInt(typeof x === 'object' ? x.value : x)) : pardonees),
+                JICL: jicl && (typeof jicl === 'object' ? jicl.map(x => parseInt(typeof x === 'object' ? x.value : x)) : jicl),
+                FTMDO: ftmdo && (typeof ftmdo === 'object' ? ftmdo.map(x => parseInt(typeof x === 'object' ? x.value : x)) : ftmdo),
+                Pet: petitioners && (typeof petitioners === 'object' ? petitioners.map(x => parseInt(typeof x === 'object' ? x.value : x)) : petitioners),
+                Term: terminatedClients && (typeof terminatedClients === 'object' ? terminatedClients.map(x => parseInt(typeof x === 'object' ? x.value : x)) : terminatedClients),
             },
             resourceFacilitator: {
-                VPA: resourcePersons && (typeof resourcePersons === 'object' ? resourcePersons.map(x => parseInt(x.value)) : resourcePersons),
-                PPO: facilitators && (typeof facilitators === 'object' ? facilitators.map(x => parseInt(x.value)) : facilitators),
+                VPA: resourcePersons && (typeof resourcePersons === 'object' ? resourcePersons.map(x => parseInt(typeof x === 'object' ? x.value : x)) : resourcePersons),
+                PPO: facilitators && (typeof facilitators === 'object' ? facilitators.map(x => parseInt(typeof x === 'object' ? x.value : x)) : facilitators),
             },
             createdBy: 1
         };
-
-        console.log(fields);
 
         const validationConfig = [
             ['quarter', fields.quarterId, 'required', 'Quarter'],
@@ -289,19 +308,24 @@ export default function Session({ id = null }) {
                             <p className="form-error-message">{errors.region}</p>
                         </div>
                     }
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
-                        <FieldOfficeDropdown
-                            id="field_office"
-                            region={region}
-                            value={fieldOffice}
-                            onChange={setFieldOffice}
-                            hasError={errors.fieldOffice}
-                            isDisabled={!region}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.fieldOffice}</p>
-                    </div>
+
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
+                            <FieldOfficeDropdown
+                                id="field_office"
+                                region={region}
+                                value={fieldOffice}
+                                onChange={setFieldOffice}
+                                hasError={errors.fieldOffice}
+                                isDisabled={!region}
+                                isLoading={isLoading}
+                            />
+                            <p className="form-error-message">{errors.fieldOffice}</p>
+                        </div>
+                    }
+                    
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">

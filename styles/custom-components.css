@@ -54,6 +54,10 @@
         @apply px-6 py-3 font-semibold w-72 first:rounded-tl-md last:rounded-tr-md;
     }
 
+    .table-header-pointed {
+        @apply px-5 py-2 font-semibold text-center border border-gray-800;
+    }
+
     .table-data {
         @apply px-6 py-3 whitespace-nowrap;
     }
