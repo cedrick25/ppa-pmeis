@@ -18,6 +18,7 @@ import PeriodDropdown from '../../components/partials/PeriodDropdown';
 import SessionTypeDropdown from '../../components/partials/SessionTypeDropdown';
 import ClientDropdown from '../../components/partials/ClientDropdown';
 import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
+import VolunteerDropdown from '../../components/partials/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -549,7 +550,7 @@ export default function Session({ id = null }) {
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <label className="font-semibold text-gray-500">Resource Person/s / Facilitator/s</label>
                         <label htmlFor="resourcePersons" className="font-semibold text-gray-500">VPA</label>
-                        <PersonnelDropdown
+                        <VolunteerDropdown
                             id="resourcePersons"
                             value={resourcePersons}
                             onChange={setResourcePersons}
