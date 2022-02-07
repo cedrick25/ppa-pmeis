@@ -37,7 +37,7 @@ export default function TableIC2(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/by/field-office-quarter/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
 
     const preview = useQuery(
         'rows',
@@ -165,50 +165,148 @@ export default function TableIC2(props) {
             </form>
 
             {
-                enabled ? (
+                preview.isLoading
+                    ? <Block>Loading...</Block>
+                    : preview.isError || !preview.data?.data?.data || preview.data?.data?.data?.items?.length <= 0
+                        ? <Block />
+                        : (
                             <>
                                 <div className="table-container">
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
-                                                <th className="table-header-pointed" rowSpan={3}>Client's Name</th>
-                                                <th className="table-header-pointed" colSpan={2} rowSpan={2}>Sex</th>
-                                                <th className="table-header-pointed" rowSpan={3}>Offense</th>
-                                                <th className="table-header-pointed" colSpan={4}>Total Amount</th>
-                                                <th className="table-header-pointed" colSpan={7}>Payment</th>
-                                                <th className="table-header-pointed" rowSpan={3}>Remarks</th>
+                                                <th className="table-header-pointed" rowSpan={2}>APPOINTED</th>
+                                                <th className="table-header-pointed" rowSpan={2}>Date</th>
+                                                <th className="table-header-pointed" colSpan={2}>Sex</th>
+                                                <th className="table-header-pointed" rowSpan={2}>PWD</th>
+                                                <th className="table-header-pointed" rowSpan={2}>SC</th>
+                                                <th className="table-header-pointed" rowSpan={2}>RENEWED</th>
+                                                <th className="table-header-pointed" rowSpan={2}>Date</th>
+                                                <th className="table-header-pointed" colSpan={2}>Sex</th>
+                                                <th className="table-header-pointed" rowSpan={2}>PWD</th>
+                                                <th className="table-header-pointed" rowSpan={2}>SC</th>
+                                                <th className="table-header-pointed" rowSpan={2}>INACTIVE</th>
+                                                <th className="table-header-pointed" rowSpan={2}>Date</th>
+                                                <th className="table-header-pointed" colSpan={2}>Sex</th>
+                                                <th className="table-header-pointed" rowSpan={2}>PWD</th>
+                                                <th className="table-header-pointed" rowSpan={2}>SC</th>
+                                                <th className="table-header-pointed" rowSpan={2}>DROPPED</th>
+                                                <th className="table-header-pointed" rowSpan={2}>Date</th>
+                                                <th className="table-header-pointed" colSpan={2}>Sex</th>
+                                                <th className="table-header-pointed" rowSpan={2}>PWD</th>
+                                                <th className="table-header-pointed" rowSpan={2}>SC</th>
+                                                <th className="table-header-pointed" rowSpan={2}>Reason/s</th>
+                                                <th className="table-header-pointed" rowSpan={2}>Indicate if indorsed</th>
                                             </tr>
                                             <tr>
-                                                <th className="table-header-pointed" colSpan={2}>Civil Liability</th>
-                                                <th className="table-header-pointed" rowSpan={2}>Amount Paid this Qtr.</th>
-                                                <th className="table-header-pointed" rowSpan={2}>Balance End of Qtr.</th>
-                                                <th className="table-header-pointed" rowSpan={2}>Form</th>
-                                                <th className="table-header-pointed" rowSpan={2}>Mode</th>
-                                                {/* <th className="table-header-pointed" rowSpan={2}>Date</th> */}
-                                                <th className="table-header-pointed" rowSpan={2}>Amount</th>
-                                                <th className="table-header-pointed" rowSpan={2}>Received by</th>
-                                                <th className="table-header-pointed" colSpan={3}>Remitted</th>
-                                            </tr>
-                                            <tr>
-                                                <th className="table-header-pointed">Original Amount</th>
-                                                <th className="table-header-pointed">Start of Quarter</th>
-                                                <th className="table-header-pointed">Amount</th>
-                                                <th className="table-header-pointed">Date</th>
-                                                <th className="table-header-pointed">To Offended Party</th>
-                                                <th className="table-header-pointed">Amount</th>
-                                                <th className="table-header-pointed">Date</th>
+                                                <th className="table-header-pointed">F</th>
+                                                <th className="table-header-pointed">M</th>
+                                                <th className="table-header-pointed">F</th>
+                                                <th className="table-header-pointed">M</th>
+                                                <th className="table-header-pointed">F</th>
+                                                <th className="table-header-pointed">M</th>
+                                                <th className="table-header-pointed">F</th>
+                                                <th className="table-header-pointed">M</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr>
-                                                <td colSpan={16} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
-                                            </tr>
+                                                {
+                                                    [...Array(Math.max(rows['APPOINTED'].length, rows['REAPPOINTED'].length, rows['INACTIVE'].length, rows['DROPPED'].length)).keys()].map((x, k) => {
+                                                        const appointed = rows['APPOINTED'][k];
+                                                        const renewed = rows['REAPPOINTED'][k];
+                                                        const inactive = rows['INACTIVE'][k];
+                                                        const dropped = rows['DROPPED'][k];
+
+                                                        console.log(k)
+                                                        console.log(rows)
+                                                        console.log(rows['APPOINTED'])
+
+                                                        return (
+                                                            <tr key={k} className="">
+                                                                <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                    {
+                                                                        appointed
+                                                                            ? `${appointed['volunteer']['lastName']}, ${appointed['volunteer']['firstName']} ${appointed['volunteer']['middleName']}`
+                                                                            : ''
+                                                                    }
+                                                                </td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                    { appointed ? appointed['date'] : ''}
+                                                                </td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ appointed ? appointed['volunteer']['gender'] == 'F' && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ appointed ? appointed['volunteer']['gender'] == 'M' && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ appointed ? appointed['volunteer']['isPwd'] == true && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ appointed ? appointed['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
+
+                                                                <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                    {
+                                                                        renewed
+                                                                            ? `${renewed['volunteer']['lastName']}, ${renewed['volunteer']['firstName']} ${renewed['volunteer']['middleName']}`
+                                                                            : ''
+                                                                    }
+                                                                </td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                    { renewed ? renewed['date'] : ''}
+                                                                </td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ renewed ? renewed['volunteer']['gender'] == 'F' && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ renewed ? renewed['volunteer']['gender'] == 'M' && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ renewed ? renewed['volunteer']['isPwd'] == true && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ renewed ? renewed['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
+
+                                                                <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                    {
+                                                                        inactive
+                                                                            ? `${inactive['volunteer']['lastName']}, ${inactive['volunteer']['firstName']} ${inactive['volunteer']['middleName']}`
+                                                                            : ''
+                                                                    }
+                                                                </td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                    { inactive ? inactive['date'] : ''}
+                                                                </td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ inactive ? inactive['volunteer']['gender'] == 'F' && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ inactive ? inactive['volunteer']['gender'] == 'M' && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ inactive ? inactive['volunteer']['isPwd'] == true && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ inactive ? inactive['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
+
+                                                                <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                    {
+                                                                        dropped
+                                                                            ? `${dropped['volunteer']['lastName']}, ${dropped['volunteer']['firstName']} ${dropped['volunteer']['middleName']}`
+                                                                            : ''
+                                                                    }
+                                                                </td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                    { dropped ? dropped['date'] : ''}
+                                                                </td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ dropped ? dropped['volunteer']['gender'] == 'F' && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ dropped ? dropped['volunteer']['gender'] == 'M' && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ dropped ? dropped['volunteer']['isPwd'] == true && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ dropped ? dropped['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
+                                                                <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                    { dropped ? dropped['reason'] : ''}
+                                                                </td>
+                                                            </tr>
+                                                        );
+                                                    })
+                                                }
                                         </tbody>
                                     </table>
                                 </div>
+
+                                <Button
+                                    type="submit"
+                                    className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                                    onClick={() => download.mutate(
+                                        {
+                                            'table_name': 'VPAIC2',
+                                            'rows': rows,
+                                        }
+                                    )}
+                                >
+                                    Download
+                                </Button>
                             </>
                         )
-                        : <Block />
             }
         </ProtectedRoute >
     );
