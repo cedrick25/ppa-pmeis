@@ -299,7 +299,10 @@ export default function TableIC2(props) {
                                     onClick={() => download.mutate(
                                         {
                                             'table_name': 'VPAIC2',
-                                            'rows': rows,
+                                            'rows': {
+                                                ...rows,
+                                                'DROPPED': rows['DROPPED'].map(x => ({ ...x, 'droppingRenewal': ''}))
+                                            },
                                         }
                                     )}
                                 >
