@@ -16,7 +16,7 @@ const Modal = ({ visible = false, onClose, title, children, className }) => {
             'hidden': !isModalVisible,
             ...className
         })}>
-            <div className="bg-white rounded w-full sm:w-2/3 md:w-1/2 lg:w-1/3 xl:w-1/3 mx-2">
+            <div className="bg-white rounded mx-2">
                 <div className="flex flex-col items-start px-8 py-5 w-full">
                     <div className="flex items-center w-full">
                         <div className="text-gray-900 font-medium text-lg">{title}</div>

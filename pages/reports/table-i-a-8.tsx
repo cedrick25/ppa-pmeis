@@ -110,7 +110,7 @@ export default function TableIA8(props) {
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
             <h1 className="page-title">Table I.A.8</h1>
-            <h2 className="text-sm my-5 font-semibold">PROBATIONERS</h2>
+            <h2 className="text-sm my-5 font-semibold">PETITIONERS AND TERMINATED CLIENTS WHO CONTINUE TO PARTICIPATE IN THE THERAPEUTIC COMMUNITY (TC) PROGRAM</h2>
 
             <form action="" onSubmit={onFormSubmit}>
                 <div className="flex space-x-5 mb-10 text-sm">
