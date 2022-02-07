@@ -59,7 +59,7 @@ const Navigation = () => {
                     </svg>,
                     link: '/quarters',
                     title: 'Quarters',
-                    roles: ['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'],
+                    // roles: ['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'],
                 },
                 {
                     icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
