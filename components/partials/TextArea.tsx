@@ -11,7 +11,7 @@ interface Props {
     rest?: any,
 }
 
-const Input = ({
+const TextArea = ({
     className = '',
     hasError = false,
     autoComplete = 'off',
@@ -34,4 +34,4 @@ const Input = ({
         {...rest}
     />
 
-export default Input;
+export default TextArea;

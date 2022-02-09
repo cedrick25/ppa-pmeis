@@ -7,11 +7,11 @@ import { useInput } from '../../hooks/input-hook';
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Block from '../../components/partials/placeholders/Block';
 import Button from '../../components/partials/Button';
+import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import { validate } from '../../utils/validation';
-import dayjs from 'dayjs';
 
 export default function TableIC2(props) {
     const { data: session } = useSession();
@@ -20,9 +20,10 @@ export default function TableIC2(props) {
 
     const [rows, setRows] = useState([]);
 
-    const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
-    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
-    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
+    const { value: year, setValue: setYear } = useInput('');
+    const { value: quarter, setValue: setQuarter } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -85,6 +86,7 @@ export default function TableIC2(props) {
         };
 
         const validationConfig = [
+            ['year', year, 'required', 'Year'],
             ['quarter', fields.quarterId, 'required', 'Quarter'],
         ];
 
@@ -110,12 +112,27 @@ export default function TableIC2(props) {
             <form action="" onSubmit={onFormSubmit}>
                 <div className="flex space-x-5 mb-10 text-sm">
                     <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                        <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
+                        <YearDropdown
+                            id="year"
+                            value={year}
+                            onChange={e => {
+                                setYear(e);
+                                setQuarter(null);
+                            }}
+                            hasError={errors.year}
+                        />
+                        <p className="form-error-message">{errors.year}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
                         <QuarterDropdown
                             id="quarter"
+                            year={year}
                             value={quarter}
                             onChange={setQuarter}
                             hasError={errors.quarter}
+                            isDisabled={!year}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
@@ -210,85 +227,85 @@ export default function TableIC2(props) {
                                             </tr>
                                         </thead>
                                         <tbody>
-                                                {
-                                                    [...Array(Math.max(rows['APPOINTED'].length, rows['REAPPOINTED'].length, rows['INACTIVE'].length, rows['DROPPED'].length)).keys()].map((x, k) => {
-                                                        const appointed = rows['APPOINTED'][k];
-                                                        const renewed = rows['REAPPOINTED'][k];
-                                                        const inactive = rows['INACTIVE'][k];
-                                                        const dropped = rows['DROPPED'][k];
+                                            {
+                                                [...Array(Math.max(rows['APPOINTED'].length, rows['REAPPOINTED'].length, rows['INACTIVE'].length, rows['DROPPED'].length)).keys()].map((x, k) => {
+                                                    const appointed = rows['APPOINTED'][k];
+                                                    const renewed = rows['REAPPOINTED'][k];
+                                                    const inactive = rows['INACTIVE'][k];
+                                                    const dropped = rows['DROPPED'][k];
 
-                                                        console.log(k)
-                                                        console.log(rows)
-                                                        console.log(rows['APPOINTED'])
+                                                    console.log(k)
+                                                    console.log(rows)
+                                                    console.log(rows['APPOINTED'])
 
-                                                        return (
-                                                            <tr key={k} className="">
-                                                                <td className="table-data whitespace-nowrap border border-gray-100">
-                                                                    {
-                                                                        appointed
-                                                                            ? `${appointed['volunteer']['lastName']}, ${appointed['volunteer']['firstName']} ${appointed['volunteer']['middleName']}`
-                                                                            : ''
-                                                                    }
-                                                                </td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100">
-                                                                    { appointed ? appointed['date'] : ''}
-                                                                </td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ appointed ? appointed['volunteer']['gender'] == 'F' && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ appointed ? appointed['volunteer']['gender'] == 'M' && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ appointed ? appointed['volunteer']['isPwd'] == true && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ appointed ? appointed['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
+                                                    return (
+                                                        <tr key={k} className="">
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                {
+                                                                    appointed
+                                                                        ? `${appointed['volunteer']['lastName']}, ${appointed['volunteer']['firstName']} ${appointed['volunteer']['middleName']}`
+                                                                        : ''
+                                                                }
+                                                            </td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                {appointed ? appointed['date'] : ''}
+                                                            </td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{appointed ? appointed['volunteer']['gender'] == 'F' && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{appointed ? appointed['volunteer']['gender'] == 'M' && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{appointed ? appointed['volunteer']['isPwd'] == true && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{appointed ? appointed['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
 
-                                                                <td className="table-data whitespace-nowrap border border-gray-100">
-                                                                    {
-                                                                        renewed
-                                                                            ? `${renewed['volunteer']['lastName']}, ${renewed['volunteer']['firstName']} ${renewed['volunteer']['middleName']}`
-                                                                            : ''
-                                                                    }
-                                                                </td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100">
-                                                                    { renewed ? renewed['date'] : ''}
-                                                                </td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ renewed ? renewed['volunteer']['gender'] == 'F' && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ renewed ? renewed['volunteer']['gender'] == 'M' && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ renewed ? renewed['volunteer']['isPwd'] == true && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ renewed ? renewed['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                {
+                                                                    renewed
+                                                                        ? `${renewed['volunteer']['lastName']}, ${renewed['volunteer']['firstName']} ${renewed['volunteer']['middleName']}`
+                                                                        : ''
+                                                                }
+                                                            </td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                {renewed ? renewed['date'] : ''}
+                                                            </td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{renewed ? renewed['volunteer']['gender'] == 'F' && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{renewed ? renewed['volunteer']['gender'] == 'M' && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{renewed ? renewed['volunteer']['isPwd'] == true && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{renewed ? renewed['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
 
-                                                                <td className="table-data whitespace-nowrap border border-gray-100">
-                                                                    {
-                                                                        inactive
-                                                                            ? `${inactive['volunteer']['lastName']}, ${inactive['volunteer']['firstName']} ${inactive['volunteer']['middleName']}`
-                                                                            : ''
-                                                                    }
-                                                                </td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100">
-                                                                    { inactive ? inactive['date'] : ''}
-                                                                </td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ inactive ? inactive['volunteer']['gender'] == 'F' && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ inactive ? inactive['volunteer']['gender'] == 'M' && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ inactive ? inactive['volunteer']['isPwd'] == true && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ inactive ? inactive['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                {
+                                                                    inactive
+                                                                        ? `${inactive['volunteer']['lastName']}, ${inactive['volunteer']['firstName']} ${inactive['volunteer']['middleName']}`
+                                                                        : ''
+                                                                }
+                                                            </td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                {inactive ? inactive['date'] : ''}
+                                                            </td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{inactive ? inactive['volunteer']['gender'] == 'F' && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{inactive ? inactive['volunteer']['gender'] == 'M' && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{inactive ? inactive['volunteer']['isPwd'] == true && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{inactive ? inactive['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
 
-                                                                <td className="table-data whitespace-nowrap border border-gray-100">
-                                                                    {
-                                                                        dropped
-                                                                            ? `${dropped['volunteer']['lastName']}, ${dropped['volunteer']['firstName']} ${dropped['volunteer']['middleName']}`
-                                                                            : ''
-                                                                    }
-                                                                </td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100">
-                                                                    { dropped ? dropped['date'] : ''}
-                                                                </td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ dropped ? dropped['volunteer']['gender'] == 'F' && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ dropped ? dropped['volunteer']['gender'] == 'M' && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ dropped ? dropped['volunteer']['isPwd'] == true && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100 text-center">{ dropped ? dropped['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
-                                                                <td className="table-data whitespace-nowrap border border-gray-100">
-                                                                    { dropped ? dropped['reason'] : ''}
-                                                                </td>
-                                                            </tr>
-                                                        );
-                                                    })
-                                                }
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                {
+                                                                    dropped
+                                                                        ? `${dropped['volunteer']['lastName']}, ${dropped['volunteer']['firstName']} ${dropped['volunteer']['middleName']}`
+                                                                        : ''
+                                                                }
+                                                            </td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                {dropped ? dropped['date'] : ''}
+                                                            </td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{dropped ? dropped['volunteer']['gender'] == 'F' && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{dropped ? dropped['volunteer']['gender'] == 'M' && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{dropped ? dropped['volunteer']['isPwd'] == true && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{dropped ? dropped['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">
+                                                                {dropped ? dropped['reason'] : ''}
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            }
                                         </tbody>
                                     </table>
                                 </div>
@@ -301,7 +318,7 @@ export default function TableIC2(props) {
                                             'table_name': 'VPAIC2',
                                             'rows': {
                                                 ...rows,
-                                                'DROPPED': rows['DROPPED'].map(x => ({ ...x, 'droppingRenewal': ''}))
+                                                'DROPPED': rows['DROPPED'].map(x => ({ ...x, 'droppingRenewal': '' }))
                                             },
                                         }
                                     )}

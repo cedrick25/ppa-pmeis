@@ -9,7 +9,7 @@ interface Props {
     onClick?: MouseEventHandler<HTMLButtonElement>,
 }
 
-export default ({
+const CreateButton = ({
     className = '', 
     children = 'Add New',
     onClick = () => void 0,
@@ -21,3 +21,5 @@ export default ({
         <PlusIcon className="h-5 w-5 mr-2" />
         {children}
     </Button>
+
+export default CreateButton;

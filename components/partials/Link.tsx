@@ -8,7 +8,7 @@ interface Props {
     type?: 'button' | 'submit' | 'reset' | undefined,
 }
 
-export default ({ 
+const Link = ({ 
     className = '', 
     children = 'Link',
     onClick = () => void 0,
@@ -21,3 +21,5 @@ export default ({
     >
         {children}
     </button>
+
+export default Link;

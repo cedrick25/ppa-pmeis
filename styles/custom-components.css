@@ -9,7 +9,7 @@
  *
  * @apply directive helps us extract common utility patterns to CSS component classes easily.
  */
- 
+
 @tailwind components;
 
 @layer components {
@@ -58,10 +58,24 @@
         @apply px-5 py-2 font-semibold text-center border border-gray-800;
     }
 
+    .table-header-vertical {
+        @apply px-5 py-2 font-semibold text-center border border-gray-800;
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    .table-header-vertical span {
+        -ms-writing-mode: tb-rl;
+        -webkit-writing-mode: vertical-rl;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        white-space: nowrap;
+    }
+
     .table-data {
         @apply px-6 py-3 whitespace-nowrap;
     }
-    
+
     .table-controls {
         @apply flex space-x-3 justify-end;
     }
@@ -72,6 +86,7 @@
         transform: translate(0) scale(1);
         visibility: visible;
     }
+
     /* Custom Navbar Toggle */
     /* START ANIMATED X */
     .navbar-toggle-x .icon-bar {
@@ -83,6 +98,7 @@
         -webkit-transition: all 0.2s;
         transition: all 0.2s;
     }
+
     .navbar-toggle-x .icon-bar:nth-of-type(1) {
         -webkit-transform: rotate(45deg);
         -ms-transform: rotate(45deg);
@@ -91,10 +107,12 @@
         -ms-transform-origin: 10% 10%;
         transform-origin: 10% 10%;
     }
+
     .navbar-toggle-x .icon-bar:nth-of-type(2) {
         opacity: 0;
         filter: alpha(opacity=0);
     }
+
     .navbar-toggle-x .icon-bar:nth-of-type(3) {
         -webkit-transform: rotate(-45deg);
         -ms-transform: rotate(-45deg);
@@ -103,21 +121,25 @@
         -ms-transform-origin: 10% 90%;
         transform-origin: 10% 90%;
     }
+
     /* ANIMATED X COLLAPSED */
     .navbar-toggle-x.collapsed .icon-bar:nth-of-type(1) {
         -webkit-transform: rotate(0);
         -ms-transform: rotate(0);
         transform: rotate(0);
     }
+
     .navbar-toggle-x.collapsed .icon-bar:nth-of-type(2) {
         opacity: 1;
         filter: alpha(opacity=100);
     }
+
     .navbar-toggle-x.collapsed .icon-bar:nth-of-type(3) {
         -webkit-transform: rotate(0);
         -ms-transform: rotate(0);
         transform: rotate(0);
     }
+
     /* END ANIMATED X */
 
     /* Skeleton/Content loader */
@@ -126,6 +148,7 @@
         overflow: hidden;
         background-color: #e2e8f0;
     }
+
     .skeleton-box::after {
         position: absolute;
         top: 0;
@@ -144,6 +167,7 @@
         overflow: hidden;
         background-color: #71717A;
     }
+
     .skeleton-box-dark::after {
         position: absolute;
         top: 0;

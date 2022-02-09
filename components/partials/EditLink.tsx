@@ -9,7 +9,7 @@ interface Props {
     onClick?: MouseEventHandler<HTMLButtonElement>,
 }
 
-export default ({ 
+const EditLink = ({ 
     className = '', 
     children = 'Edit',
     onClick = () => void 0,
@@ -23,3 +23,5 @@ export default ({
             {children}
         </div>
     </Link>
+
+export default EditLink;
