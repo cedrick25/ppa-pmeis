@@ -6,6 +6,7 @@ interface Props {
     isDisabled?: boolean,
     isLoading?: boolean,
     value?: number | object | null,
+    clientType?: number,
     rest?: any,
 }
 
@@ -14,16 +15,34 @@ const ClientDropdown = ({
     isDisabled = false, 
     isLoading = false, 
     value = null, 
+    clientType = null, 
     ...rest
 }: Props) => {
+    const url = clientType 
+        ? `api/tc/client/by/type/${clientType}`
+        : 'api/tc/client/list';
+
+    const properties = clientType
+        ? {
+            id: 'clientId',
+            firstName: 'firstName',
+            middleName: 'middleName',
+            lastName: 'lastName',
+        }
+        : {
+            id: 'client_id',
+            firstName: 'first_name',
+            middleName: 'middle_name',
+            lastName: 'last_name',
+        };
     // Fetch data
-    const getClients = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/client/list`);
+    const getClients = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/${url}`);
     const {
         isLoading: isFetching,
         isError,
         data: response,
     } = useQuery(
-        'clients',
+        `clients${clientType}`,
         getClients,
         {
             // initialData: props.quarters,
@@ -37,8 +56,8 @@ const ClientDropdown = ({
         <SelectBox
             isMulti={isMulti}
             options={response?.data?.data?.map(data => ({ 
-                label: `${data.last_name}, ${data.first_name} ${data.middle_name || ''}`,
-                value: data.client_id,
+                label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
+                value: data[properties.id],
             }))}
             value={
                 Array.isArray(value)
@@ -46,8 +65,8 @@ const ClientDropdown = ({
                     typeof v === 'object' 
                     ? v
                     : response?.data?.data?.map(data => ({ 
-                        label: `${data.last_name}, ${data.first_name} ${data.middle_name || ''}`,
-                        value: data.client_id,
+                        label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
+                        value: data[properties.id],
                     }))?.find(obj => obj.value == v)
                 )
                 : value

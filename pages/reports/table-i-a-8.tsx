@@ -7,6 +7,7 @@ import Input from '../../components/partials/Input';
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Block from '../../components/partials/placeholders/Block';
 import Button from '../../components/partials/Button';
+import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
 import { validate } from '../../utils/validation';
 
@@ -20,7 +21,8 @@ export default function TableIA8(props) {
     const [docket, setDocket] = useState([]);
     const [fsi, setFsi] = useState([]);
 
-    const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
+    const { value: year, setValue: setYear } = useInput('');
+    const { value: quarter, setValue: setQuarter } = useInput('');
 
     // Fetch data
     const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca2-6-8/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/Pet`);
@@ -90,6 +92,7 @@ export default function TableIA8(props) {
         };
 
         const validationConfig = [
+            ['year', year, 'required', 'Year'],
             ['quarter', fields.quarterId, 'required', 'Quarter'],
         ];
 
@@ -115,12 +118,27 @@ export default function TableIA8(props) {
             <form action="" onSubmit={onFormSubmit}>
                 <div className="flex space-x-5 mb-10 text-sm">
                     <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                        <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
+                        <YearDropdown
+                            id="year"
+                            value={year}
+                            onChange={e => {
+                                setYear(e);
+                                setQuarter(null);
+                            }}
+                            hasError={errors.year}
+                        />
+                        <p className="form-error-message">{errors.year}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
                         <QuarterDropdown
                             id="quarter"
+                            year={year}
                             value={quarter}
                             onChange={setQuarter}
                             hasError={errors.quarter}
+                            isDisabled={!year}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>

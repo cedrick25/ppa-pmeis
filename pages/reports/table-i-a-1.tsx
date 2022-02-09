@@ -3,12 +3,11 @@ import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
 import { useSession } from 'next-auth/react'
 import { useInput } from '../../hooks/input-hook';
-import Input from '../../components/partials/Input';
-import Modal from '../../components/partials/Modal';
 
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Block from '../../components/partials/placeholders/Block';
 import Button from '../../components/partials/Button';
+import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
@@ -25,20 +24,10 @@ export default function TableIA1(props) {
     const [part1Rows, setPart1Rows] = useState([]);
     const [part2Rows, setPart2Rows] = useState([]);
 
-    const [remarks, setRemarks] = useState([]);
-
-    const { value: vpaHeadCount, setValue: setVpaHeadCount, bind: bindVpaHeadCount, reset: resetVpaHeadCount } = useInput('');
-    const { value: vpaFrequency, setValue: setVpaFrequency, bind: bindVpaFrequency, reset: resetVpaFrequency } = useInput('');
-    const { value: treesPlanted, setValue: setTreesPlanted, bind: bindTreesPlanted, reset: resetTreesPlanted } = useInput('');
-    const { value: clientsInvolved, setValue: setClientsInvolved, bind: bindClientsInvolved, reset: resetClientsInvolved } = useInput('');
-    const { value: communityServices, setValue: setCommunityServices, bind: bindCommunityServices, reset: resetCommunityServices } = useInput('');
-    const { value: coop, setValue: setCoop, bind: bindCoop, reset: resetCoop } = useInput('');
-
-    const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
-    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
-    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
-
-    const [isModalVisible, setIsModalVisible] = useState(false);
+    const { value: year, setValue: setYear } = useInput('');
+    const { value: quarter, setValue: setQuarter } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -82,7 +71,6 @@ export default function TableIA1(props) {
                 categories.reverse()
                 subCategories.reverse()
 
-
                 setCategories(categories);
                 setSubCategories(subCategories);
             }
@@ -102,7 +90,6 @@ export default function TableIA1(props) {
             onSuccess: response => {
                 if (response?.data?.data) {
                     setPart1Rows(response.data.data);
-                    setRemarks(Array.from({ length: response.data.data.length }));
                 }
             }
         },
@@ -157,6 +144,7 @@ export default function TableIA1(props) {
         };
 
         const validationConfig = [
+            ['year', year, 'required', 'Year'],
             ['quarter', fields.quarterId, 'required', 'Quarter'],
             ['region', region, 'required', 'Region'],
             ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
@@ -186,15 +174,31 @@ export default function TableIA1(props) {
             <form action="" onSubmit={onFormSubmit}>
                 <div className="flex space-x-5 mb-10 text-sm">
                     <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                        <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
+                        <YearDropdown
+                            id="year"
+                            value={year}
+                            onChange={e => {
+                                setYear(e);
+                                setQuarter(null);
+                            }}
+                            hasError={errors.year}
+                        />
+                        <p className="form-error-message">{errors.year}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
                         <QuarterDropdown
                             id="quarter"
+                            year={year}
                             value={quarter}
                             onChange={setQuarter}
                             hasError={errors.quarter}
+                            isDisabled={!year}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
+
                     {
                         session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
                         && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
@@ -311,7 +315,10 @@ export default function TableIA1(props) {
                                                         fsg,
                                                         venue,
                                                         date,
-                                                        period
+                                                        period,
+                                                        remarks,
+                                                        remarks_id,
+                                                        trees_planted,
                                                     } = row;
 
                                                     const {
@@ -356,16 +363,10 @@ export default function TableIA1(props) {
                                                             <td className="table-data whitespace-nowrap border border-gray-100">{terminated}</td>
                                                             <td className="table-data whitespace-nowrap border border-gray-100">{resource_person.map(x => `${x.type} ${x.full_name}`).join(', ')}</td>
                                                             <td className="table-data whitespace-nowrap border border-gray-100">{role.join(', ')}</td>
-                                                            <td className="border border-gray-100">
-                                                                <Input
-                                                                    type="text"
-                                                                    value={remarks[key]}
-                                                                    onChange={e => setRemarks(remarks => ({
-                                                                        ...remarks,
-                                                                        [key]: e.target.value
-                                                                    }))}
-                                                                />
-                                                            </td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{
+                                                                `${remarks} ${(remarks_id == 1 && `(${trees_planted} trees planted)`)
+                                                                }`
+                                                            }</td>
                                                         </tr>
                                                     );
                                                 })
@@ -377,103 +378,17 @@ export default function TableIA1(props) {
                                 <Button
                                     type="submit"
                                     className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                                    onClick={() => setIsModalVisible(true)}
+                                    onClick={() => download.mutate(
+                                        {
+                                            'table_name': 'TCIA1',
+                                            'part1': part1Rows,
+                                            'part2': part2Rows,
+                                        }
+                                    )}
                                 >
                                     Download
                                 </Button>
 
-                                <Modal
-                                    visible={isModalVisible}
-                                    onClose={() => setIsModalVisible(false)}
-                                    title="Download Table I.A.1"
-                                >
-                                    <div className="text-sm w-full">
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="vpa_headcount" className="font-semibold text-gray-500">VPAs involved (Headcount)</label>
-                                                <Input
-                                                    type="text"
-                                                    id="vpa_headcount"
-                                                    {...bindVpaHeadCount}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="frequency_of_vpa_involvement" className="font-semibold text-gray-500">Frequency of VPAs Involvement</label>
-                                                <Input
-                                                    type="text"
-                                                    id="frequency_of_vpa_involvement"
-                                                    {...bindVpaFrequency}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="trees_planted" className="font-semibold text-gray-500">Trees Planted</label>
-                                                <Input
-                                                    type="text"
-                                                    id="trees_planted"
-                                                    {...bindTreesPlanted}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="clients_involve_in_tree_planting" className="font-semibold text-gray-500">Clients Involved in Tree Planting</label>
-                                                <Input
-                                                    type="text"
-                                                    id="clients_involve_in_tree_planting"
-                                                    {...bindClientsInvolved}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="community_services_and_other" className="font-semibold text-gray-500">Community Services and Other Related Activities</label>
-                                                <Input
-                                                    type="text"
-                                                    id="community_services_and_other"
-                                                    {...bindCommunityServices}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="coop_or_self_help" className="font-semibold text-gray-500">Coop./ Self-Help Asso.</label>
-                                                <Input
-                                                    type="text"
-                                                    id="coop_or_self_help"
-                                                    {...bindCoop}
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <Button
-                                            className="w-full py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                                            onClick={() => download.mutate(
-                                                {
-                                                    'table_name': 'TCIA1',
-                                                    'part1': part1Rows,
-                                                    'part2': part2Rows.map((x, k) => ({
-                                                        ...x, 
-                                                        remarks: remarks[k],
-                                                    })),
-                                                    'footer': {
-                                                        'vpa_headcount': vpaHeadCount,
-                                                        'frequency_of_vpa_involvement': vpaFrequency,
-                                                        'trees_planted': treesPlanted,
-                                                        'clients_involve_in_tree_planting': clientsInvolved,
-                                                        'community_services_and_other': communityServices,
-                                                        'coop_or_self_help': coop,
-                                                    }
-                                                }
-                                            )}
-                                        >
-                                            Download
-                                        </Button>
-                                    </div>
-                                </Modal>
                             </>
                         )
             }

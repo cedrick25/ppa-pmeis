@@ -6,14 +6,15 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
+import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
-import VenueDropdown from '../../components/partials/VenueDropdown';
+import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
 import OffenseDropdown from '../../components/partials/OffenseDropdown';
 import PaymentFormDropdown from '../../components/partials/PaymentFormDropdown';
 import PaymentModeDropdown from '../../components/partials/PaymentModeDropdown';
 import ClientDropdown from '../../components/partials/ClientDropdown';
+import GroupDropdown from '../../components/partials/GroupDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -24,17 +25,18 @@ export default function ProcessesConducted({ id = null }) {
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
-
     
-    const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
-    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
-    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
+    const { value: year, setValue: setYear } = useInput('');
+    const { value: quarter, setValue: setQuarter } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
     
-    const { value: client, setValue: setClient, reset: resetClient } = useInput('');
-    const { value: offense, setValue: setOffense, reset: resetOffense } = useInput('');
+    const { value: client, setValue: setClient } = useInput('');
+    const { value: group, setValue: setGroup } = useInput('');
+    const { value: offense, setValue: setOffense } = useInput('');
     
-    const { value: paymentForm, setValue: setPaymentForm, reset: resetPaymentForm } = useInput('');
-    const { value: paymentMode, setValue: setPaymentMode, reset: resetPaymentMode } = useInput('');
+    const { value: paymentForm, setValue: setPaymentForm } = useInput('');
+    const { value: paymentMode, setValue: setPaymentMode } = useInput('');
 
     const { value: originalAmount, bind: bindOriginalAmount , reset: resetOriginalAmount} = useInput('');
     const { value: startOfQuarter, setValue: setStartOfQuarter , reset: resetStartOfQuarter} = useInput('');
@@ -76,6 +78,8 @@ export default function ProcessesConducted({ id = null }) {
                 setMessage('Resitution has been Created.');
 
                 setClient(null);
+                setGroup(null);
+                setYear(null);
                 setQuarter(null);
                 setRegion(null);
                 setFieldOffice(null);
@@ -111,27 +115,29 @@ export default function ProcessesConducted({ id = null }) {
 
         const fields = {
             clientId: client && (typeof client === 'object' ? client.value : client),
+            rjGroup: group && (typeof group === 'object' ? group.value : group),
             quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             offenseId: offense && (typeof offense === 'object' ? offense.value : offense),
-            rjGroup: 'ACTIVE_SUPERVISION',
-            paymentFormId: paymentForm && (typeof paymentForm === 'object' ? paymentForm.value : paymentForm),
-            paymentModeId: paymentMode && (typeof paymentMode === 'object' ? paymentMode.value : paymentMode),
-            originalAmount,
-            startOfQuarter,
-            amountPaid,
-            balance,
-            paymentDate,
-            paymentAmount,
-            paymentRecipient,
-            remittedTo,
-            remittedAmount,
-            remarks,
+            paymentFormId: (paymentForm && (typeof paymentForm === 'object' ? paymentForm.value : paymentForm)) || 0,
+            paymentModeId: (paymentMode && (typeof paymentMode === 'object' ? paymentMode.value : paymentMode)) || 0,
+            originalAmount: originalAmount || 0,
+            startOfQuarter: startOfQuarter || 0,
+            amountPaid: amountPaid || 0,
+            balance: balance || 0,
+            paymentDate: paymentDate || ' ',
+            paymentAmount: paymentAmount || 0,
+            paymentRecipient: paymentRecipient || 0,
+            remittedTo: remittedTo || 0,
+            remittedAmount: remittedAmount || 0,
+            remarks: remarks || '',
         };
 
         const validationConfig = [
+            ['year', year, 'required'],
             ['region', region, 'required'],
             ['clientId', fields.clientId, 'required'],
+            ['rjGroup', fields.rjGroup, 'required'],
             ['quarterId', fields.quarterId, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
             ['offenseId', fields.offenseId, 'required'],
@@ -140,14 +146,14 @@ export default function ProcessesConducted({ id = null }) {
             ['startOfQuarter', fields.startOfQuarter, 'required'],
             ['amountPaid', fields.amountPaid, 'required'],
             ['balance', fields.balance, 'required'],
-            ['paymentFormId', fields.paymentFormId, 'required'],
-            ['paymentModeId', fields.paymentModeId, 'required'],
+            ['paymentFormId', fields.paymentFormId],
+            ['paymentModeId', fields.paymentModeId],
             ['paymentDate', fields.paymentDate],
-            ['paymentAmount', fields.paymentAmount, 'required'],
-            ['paymentRecipient', fields.paymentRecipient, 'required'],
-            ['remittedTo', fields.remittedTo, 'required'],
-            ['remittedAmount', fields.remittedAmount, 'required'],
-            ['remarks', fields.remarks, 'required'],
+            ['paymentAmount', fields.paymentAmount],
+            ['paymentRecipient', fields.paymentRecipient],
+            ['remittedTo', fields.remittedTo],
+            ['remittedAmount', fields.remittedAmount],
+            ['remarks', fields.remarks],
         ];
 
         // Send request to API
@@ -171,16 +177,6 @@ export default function ProcessesConducted({ id = null }) {
                 }
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
-                        <QuarterDropdown
-                            id="quarter"
-                            value={quarter}
-                            onChange={setQuarter}
-                            hasError={errors.quarter}
-                        />
-                        <p className="form-error-message">{errors.quarter}</p>
-                    </div>
                     {
                         session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
@@ -213,8 +209,36 @@ export default function ProcessesConducted({ id = null }) {
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
                     }
-                    
                 </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
+                        <YearDropdown
+                            id="year"
+                            value={year}
+                            onChange={e => {
+                                setYear(e);
+                                setQuarter(null);
+                            }}
+                            hasError={errors.year}
+                        />
+                        <p className="form-error-message">{errors.year}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
+                        <QuarterDropdown
+                            id="quarter"
+                            year={year}
+                            value={quarter}
+                            onChange={setQuarter}
+                            hasError={errors.quarter}
+                            isDisabled={!year}
+                        />
+                        <p className="form-error-message">{errors.quarter}</p>
+                    </div>
+                </div>
+
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="client" className="font-semibold text-gray-500">Client</label>
@@ -333,7 +357,6 @@ export default function ProcessesConducted({ id = null }) {
                             id="paymentDate"
                             {...bindPaymentDate}
                             hasError={errors.paymentDate}
-                            required
                         />
                         <p className="form-error-message">{errors.paymentDate}</p>
                     </div>
@@ -345,7 +368,6 @@ export default function ProcessesConducted({ id = null }) {
                             id="paymentAmount"
                             {...bindPaymentAmount}
                             hasError={errors.paymentAmount}
-                            required
                         />
                         <p className="form-error-message">{errors.paymentAmount}</p>
                     </div>
@@ -359,7 +381,6 @@ export default function ProcessesConducted({ id = null }) {
                             id="paymentRecipient"
                             {...bindPaymentRecipient}
                             hasError={errors.paymentRecipient}
-                            required
                         />
                         <p className="form-error-message">{errors.paymentRecipient}</p>
                     </div>
@@ -373,7 +394,6 @@ export default function ProcessesConducted({ id = null }) {
                             id="remittedTo"
                             {...bindRemittedTo}
                             hasError={errors.remittedTo}
-                            required
                         />
                         <p className="form-error-message">{errors.remittedTo}</p>
                     </div>
@@ -385,21 +405,30 @@ export default function ProcessesConducted({ id = null }) {
                             id="remittedAmount"
                             {...bindRemittedAmount}
                             hasError={errors.remittedAmount}
-                            required
                         />
                         <p className="form-error-message">{errors.remittedAmount}</p>
                     </div>
                 </div>
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="group" className="font-semibold text-gray-500">Group</label>
+                        <GroupDropdown
+                            id="group"
+                            value={group}
+                            onChange={setGroup}
+                            hasError={errors.group}
+                            required
+                        />
+                        <p className="form-error-message">{errors.group}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
                         <Input
                             type="text"
                             id="remarks"
                             {...bindRemarks}
                             hasError={errors.remarks}
-                            required
                         />
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>

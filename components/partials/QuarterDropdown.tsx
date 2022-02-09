@@ -7,6 +7,7 @@ interface Props {
     isDisabled?: boolean,
     isLoading?: boolean,
     value?: number | object | null,
+    year?: number | null,
     rest?: any,
 }
 
@@ -14,18 +15,24 @@ const QuarterDropdown = ({
     isDisabled = false,
     isLoading = false,
     value = null,
+    year = null,
     ...rest
 }: Props) => {
     // Fetch data
-    const getQuarters = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/quarter/list`);
+    const getQuarters = (year: number | object) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/${(
+        year
+            ? `api/tc/quarter/by/year/${year}`
+            : `api/tc/quarter/list`
+    )}`);
     const {
         isLoading: isFetching,
         isError,
         data: response,
     } = useQuery(
-        'quarters',
-        getQuarters,
+        ['quarters', year],
+        () => getQuarters(typeof year === 'object' ? year.value : year),
         {
+            enabled: !!year,
             keepPreviousData: true,
             staleTime: 'Infinity',
         },
@@ -37,7 +44,7 @@ const QuarterDropdown = ({
                 const quarter = quarterNames.find(q => q.value === data.name);
 
                 return {
-                    label: `${quarter.label} of ${data.year}`,
+                    label: `${quarter.label}`,
                     value: data.quarterId,
                 }
             })}
@@ -48,7 +55,7 @@ const QuarterDropdown = ({
                         const quarter = quarterNames.find(q => q.value === data.name);
         
                         return {
-                            label: `${quarter.label} of ${data.year}`,
+                            label: `${quarter.label}`,
                             value: data.quarterId,
                         }
                     })?.find(obj => obj.value == value)

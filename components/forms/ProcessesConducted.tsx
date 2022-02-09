@@ -6,6 +6,7 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
+import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
@@ -16,6 +17,7 @@ import RJStatusDropdown from '../../components/partials/RJStatusDropdown';
 import RJOutcomeDropdown from '../../components/partials/RJOutcomeDropdown';
 import ClientDropdown from '../../components/partials/ClientDropdown';
 import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
+import GroupDropdown from '../../components/partials/GroupDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -27,23 +29,26 @@ export default function ProcessesConducted({ id = null }) {
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
 
+    const { value: year, setValue: setYear } = useInput('');
+    const { value: quarter, setValue: setQuarter } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
     
-    const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
-    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
-    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
-    
-    const { value: client, setValue: setClient, reset: resetClient } = useInput('');
-    const { value: offense, setValue: setOffense, reset: resetOffense } = useInput('');
-    const { value: peDate, setValue: setPeDate, bind: bindPeDate, reset: resetPeDate } = useInput('');
-    const { value: peVenue, setValue: setPeVenue, reset: resetPeVenue } = useInput('');
-    const { value: peActivity, setValue: setPeActivity, bind: bindPeActivity, reset: resetPeActivity } = useInput('');
+    const { value: group, setValue: setGroup } = useInput('');
+    const { value: client, setValue: setClient } = useInput('');
+    const { value: offense, setValue: setOffense } = useInput('');
+    const { value: peDate, bind: bindPeDate, reset: resetPeDate } = useInput('');
+    const { value: peVenue, setValue: setPeVenue } = useInput('');
+    const { value: peActivity, bind: bindPeActivity, reset: resetPeActivity } = useInput('');
 
-    const { value: rjpDate, setValue: setRjpDate, bind: bindRjpDate, reset: resetRjpDate } = useInput('');
-    const { value: rjpVenue, setValue: setRjpVenue, reset: resetRjpVenue } = useInput('');
-    const { value: rjpId, setValue: setRjpId, bind: bindRjpId, reset: resetRjpId } = useInput('');
-    const { value: planner, setValue: setPlanner, reset: resetPlanner } = useInput('');
-    const { value: rjpsId, setValue: setRjpsId, bind: bindRjpsId, reset: resetRjpsId } = useInput('');
-    const { value: rjoId, setValue: setRjoId, bind: bindRjoId, reset: resetRjoId } = useInput('');
+    const { value: rjpDate, bind: bindRjpDate, reset: resetRjpDate } = useInput('');
+    const { value: rjpVenue, setValue: setRjpVenue, } = useInput('');
+    const { value: rjpId, setValue: setRjpId } = useInput('');
+    const { value: planner, setValue: setPlanner } = useInput('');
+    const { value: rjpsId, setValue: setRjpsId } = useInput('');
+    const { value: rjoId, setValue: setRjoId} = useInput('');
+
+    const { value: stakeHolders, bind: bindStakeHolders , reset: resetStakeHolders} = useInput('');
 
 
     useEffect(() => {
@@ -75,7 +80,9 @@ export default function ProcessesConducted({ id = null }) {
                 setMessage('Process has been Created.');
 
                 setClient(null);
+                setGroup(null);
                 setQuarter(null);
+                setYear(null);
                 setRegion(null);
                 setFieldOffice(null);
                 setOffense(null);
@@ -88,6 +95,7 @@ export default function ProcessesConducted({ id = null }) {
                 resetPeActivity();
                 resetPeDate();
                 resetRjpDate();
+                resetStakeHolders();
             } else {
                 setStatus('Error');
 
@@ -114,16 +122,19 @@ export default function ProcessesConducted({ id = null }) {
             rjpVenueId: rjpVenue && (typeof rjpVenue === 'object' ? rjpVenue.value : rjpVenue),
             rjpsId: rjpsId && (typeof rjpsId === 'object' ? rjpsId.value : rjpsId),
             rjoId: rjoId && (typeof rjoId === 'object' ? rjoId.value : rjoId),
-            rjGroup: 'ACTIVE_SUPERVISION',
+            rjGroup: group && (typeof group === 'object' ? group.value : group),
             plannerId: planner && (typeof planner === 'object' ? planner.value : planner),
             peDate,
             rjpDate,
+            stakeholders: stakeHolders,
         };
 
         const validationConfig = [
+            ['year', year, 'required'],
+            ['quarterId', fields.quarterId, 'required'],
             ['region', region, 'required'],
             ['clientId', fields.clientId, 'required'],
-            ['quarterId', fields.quarterId, 'required'],
+            ['rjGroup', fields.rjGroup, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
             ['offenseId', fields.offenseId, 'required'],
             ['peVenueId', fields.peVenueId, 'required'],
@@ -136,6 +147,7 @@ export default function ProcessesConducted({ id = null }) {
             ['plannerId', fields.plannerId, 'required'],
             ['peDate', fields.peDate, 'required'],
             ['rjpDate', fields.rjpDate, 'required'],
+            ['stakeholders', fields.stakeholders, 'required'],
         ];
 
         // Send request to API
@@ -159,16 +171,6 @@ export default function ProcessesConducted({ id = null }) {
                 }
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
-                        <QuarterDropdown
-                            id="quarter"
-                            value={quarter}
-                            onChange={setQuarter}
-                            hasError={errors.quarter}
-                        />
-                        <p className="form-error-message">{errors.quarter}</p>
-                    </div>
                     {
                         session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
@@ -201,8 +203,36 @@ export default function ProcessesConducted({ id = null }) {
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
                     }
-                    
                 </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
+                        <YearDropdown
+                            id="year"
+                            value={year}
+                            onChange={e => {
+                                setYear(e);
+                                setQuarter(null);
+                            }}
+                            hasError={errors.year}
+                        />
+                        <p className="form-error-message">{errors.year}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
+                        <QuarterDropdown
+                            id="quarter"
+                            year={year}
+                            value={quarter}
+                            onChange={setQuarter}
+                            hasError={errors.quarter}
+                            isDisabled={!year}
+                        />
+                        <p className="form-error-message">{errors.quarter}</p>
+                    </div>
+                </div>
+                
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="client" className="font-semibold text-gray-500">Client</label>
@@ -286,7 +316,18 @@ export default function ProcessesConducted({ id = null }) {
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="group" className="font-semibold text-gray-500">Group</label>
+                        <GroupDropdown
+                            id="group"
+                            value={group}
+                            onChange={setGroup}
+                            hasError={errors.group}
+                            required
+                        />
+                        <p className="form-error-message">{errors.group}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="rjpId" className="font-semibold text-gray-500">RJ Process Type</label>
                         <RJProcessDropdown
                             id="rjpId"
@@ -299,7 +340,7 @@ export default function ProcessesConducted({ id = null }) {
                 </div>
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="planner" className="font-semibold text-gray-500">Planner</label>
                         <PersonnelDropdown
                             isMulti={false}
@@ -309,6 +350,17 @@ export default function ProcessesConducted({ id = null }) {
                             hasError={errors.planner}
                         />
                         <p className="form-error-message">{errors.planner}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="stakeholders" className="font-semibold text-gray-500">Stakeholders</label>
+                        <Input
+                            type="text"
+                            id="stakeholders"
+                            {...bindStakeHolders}
+                            hasError={errors.stakeHolders}
+                            required
+                        />
+                        <p className="form-error-message">{errors.stakeHolders}</p>
                     </div>
                 </div>
 

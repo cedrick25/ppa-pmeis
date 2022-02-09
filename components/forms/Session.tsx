@@ -7,7 +7,7 @@ import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import TextArea from '../../components/partials/TextArea';
 import Button from '../../components/partials/Button';
-import QuarterDropdown from '../../components/partials/QuarterDropdown';
+import RemarksDropdown from '../../components/partials/RemarksDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import PhaseDropdown from '../../components/partials/PhaseDropdown';
@@ -30,28 +30,28 @@ export default function Session({ id = null }) {
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
 
-    const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
-    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
-    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
-    const { value: phase, setValue: setPhase, reset: resetPhase } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
+    const { value: phase, setValue: setPhase } = useInput('');
     const { value: batch, setValue: setBatch, bind: bindBatch, reset: resetBatch } = useInput('');
-    const { value: sessionActivity, setValue: setSessionActivity, reset: resetSessionActivity } = useInput('');
-    const { value: treatmentCategory, setValue: setTreatmentCategory, reset: resetTreatmentCategory } = useInput('');
-    const { value: venue, setValue: setVenue, reset: resetVenue } = useInput('');
+    const { value: sessionActivity, setValue: setSessionActivity } = useInput('');
+    const { value: treatmentCategory, setValue: setTreatmentCategory } = useInput('');
+    const { value: venue, setValue: setVenue } = useInput('');
     const { value: date, setValue: setDate, bind: bindDate, reset: resetDate } = useInput('');
-    const { value: period, setValue: setPeriod, reset: resetPeriod } = useInput('');
+    const { value: period, setValue: setPeriod } = useInput('');
     const { value: fsgParticipants, setValue: setFsgParticipants, bind: bindFsgParticipants, reset: resetFsgParticipants } = useInput('');
-    const { value: sessionType, setValue: setSessionType, reset: resetSessionType } = useInput('');
-    const { value: remarks, setValue: setRemarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
-    const { value: probationers, setValue: setProbationers, reset: resetProbationers } = useInput('');
-    const { value: parolees, setValue: setParolees, reset: resetParolees } = useInput('');
-    const { value: pardonees, setValue: setPardonees, reset: resetPardonees } = useInput('');
-    const { value: jicl, setValue: setJicl, reset: resetJicl } = useInput('');
-    const { value: ftmdo, setValue: setFtmdo, reset: resetFtmdo } = useInput('');
-    const { value: petitioners, setValue: setPetitioners, reset: resetPetitioners } = useInput('');
-    const { value: terminatedClients, setValue: setTerminatedClients, reset: resetTerminatedClients } = useInput('');
-    const { value: resourcePersons, setValue: setResourcePersons, reset: resetResourcePersons } = useInput('');
-    const { value: facilitators, setValue: setFacilitators, reset: resetFacilitators } = useInput('');
+    const { value: sessionType, setValue: setSessionType } = useInput('');
+    const { value: remarks, setValue: setRemarks } = useInput('');
+    const { value: treesPlanted, setValue: setTreesPlanted, bind: bindTreesPlanted, reset: resetTreesPlanted } = useInput('');
+    const { value: probationers, setValue: setProbationers } = useInput('');
+    const { value: parolees, setValue: setParolees } = useInput('');
+    const { value: pardonees, setValue: setPardonees } = useInput('');
+    const { value: jicl, setValue: setJicl } = useInput('');
+    const { value: ftmdo, setValue: setFtmdo } = useInput('');
+    const { value: petitioners, setValue: setPetitioners } = useInput('');
+    const { value: terminatedClients, setValue: setTerminatedClients } = useInput('');
+    const { value: resourcePersons, setValue: setResourcePersons } = useInput('');
+    const { value: facilitators, setValue: setFacilitators } = useInput('');
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -72,7 +72,7 @@ export default function Session({ id = null }) {
         // retry: false,
         onSuccess: response => {
             const {
-                quarter_id, 
+                remarks_id, 
                 region_id, 
                 field_office_id, 
                 phase_id, 
@@ -82,14 +82,15 @@ export default function Session({ id = null }) {
                 date,
                 venue_id, 
                 period, 
-                remarks, 
                 fsg, 
                 li_lo, 
                 client_session,
                 resource_facilitator,
+                trees_planted,
             } = response.data.data;
 
-            setQuarter(quarter_id);
+            setRemarks(remarks_id);
+            setTreesPlanted(trees_planted)
             setRegion(region_id);
             setFieldOffice(field_office_id);
             setPhase(phase_id);
@@ -101,7 +102,6 @@ export default function Session({ id = null }) {
             setPeriod(period);
             setFsgParticipants(fsg);
             setSessionType(li_lo);
-            setRemarks(remarks);
             setProbationers(client_session?.PS);
             setParolees(client_session?.PR);
             setPardonees(client_session?.PD);
@@ -112,7 +112,7 @@ export default function Session({ id = null }) {
             setResourcePersons(resource_facilitator.PPO);
             setFacilitators(resource_facilitator.VPA);
         },
-        onError: () => router.push('/sessions'),
+        onError: () => router.push('/forms'),
     });
 
     const validateForm = (config, callback) => {
@@ -131,7 +131,6 @@ export default function Session({ id = null }) {
                 setStatus('Success');
                 setMessage('Session has been Created.');
 
-                setQuarter(null);
                 setRegion(null);
                 setFieldOffice(null);
                 setPhase(null);
@@ -143,7 +142,8 @@ export default function Session({ id = null }) {
                 setPeriod(null);
                 resetFsgParticipants();
                 setSessionType(null);
-                resetRemarks();
+                setRemarks(null);
+                resetTreesPlanted();
                 setProbationers(null);
                 setParolees(null);
                 setPardonees(null);
@@ -204,7 +204,6 @@ export default function Session({ id = null }) {
         e.preventDefault();
 
         const fields = {
-            quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             phaseId: phase && (typeof phase === 'object' ? phase.value : phase),
             batch,
@@ -215,7 +214,8 @@ export default function Session({ id = null }) {
             period: period && (typeof period === 'object' ? period.value : period),
             fsg: fsgParticipants,
             liLo: sessionType && (typeof sessionType === 'object' ? sessionType.value : sessionType),
-            remarks,
+            remarksId: remarks && (typeof remarks === 'object' ? remarks.value : remarks),
+            treesPlanted: treesPlanted || 0,
             clientSession: {
                 PS: probationers && (typeof probationers === 'object' ? probationers.map(x => parseInt(typeof x === 'object' ? x.value : x)) : probationers) || [],
                 PR: parolees && (typeof parolees === 'object' ? parolees.map(x => parseInt(typeof x === 'object' ? x.value : x)) : parolees) || [],
@@ -233,7 +233,6 @@ export default function Session({ id = null }) {
         };
 
         const validationConfig = [
-            ['quarter', fields.quarterId, 'required', 'Quarter'],
             ['region', region, 'required', 'Region'],
             ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
             ['phase', fields.phaseId, 'required', 'Phase'],
@@ -245,7 +244,8 @@ export default function Session({ id = null }) {
             ['period', fields.period, 'required', 'Period'],
             ['fsgParticipants', fields.fsg, 'required', 'No. of FSG Participants'],
             ['sessionType', fields.liLo, 'required', 'Session'],
-            ['remarks', fields.remarks, 'required', 'Remarks'],
+            ['remarks', fields.remarksId, 'Remarks'],
+            ['treesPlanted', fields.treesPlanted, 'Trees Planted'],
             ['probationers', fields.clientSession.PS, null, 'Probationers'],
             ['parolees', fields.clientSession.PR, null, 'Parolees'],
             ['pardonees', fields.clientSession.PD, null, 'Pardonees'],
@@ -281,7 +281,7 @@ export default function Session({ id = null }) {
                 }
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
                         <QuarterDropdown
                             id="quarter"
@@ -291,7 +291,8 @@ export default function Session({ id = null }) {
                             isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
-                    </div>
+                    </div> */}
+
                     {
                         session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
@@ -441,20 +442,35 @@ export default function Session({ id = null }) {
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
-                        <TextArea
+                        <RemarksDropdown
                             id="remarks"
-                            {...bindRemarks}
+                            value={remarks}
+                            onChange={setRemarks}
                             hasError={errors.remarks}
                             isLoading={isLoading}
-                            rows="30"
-                            required
-                        >
-                        </TextArea>
+                        />
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>
+                    {
+                        (remarks && (remarks == '1' || remarks.value == '1'))
+                        &&  <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="trees_planted" className="font-semibold text-gray-500">Trees Planted</label>
+                            <Input
+                                type="number"
+                                id="trees_planted"
+                                {...bindTreesPlanted}
+                                hasError={errors.treesPlanted}
+                                isLoading={isLoading}
+                                required
+                            />
+                            <p className="form-error-message">{errors.treesPlanted}</p>
+                        </div>
+                    }
+                    
                 </div>
+                <hr className="my-5 text-gray-300"/>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="probationers" className="font-semibold text-gray-500">Probationers</label>
@@ -464,6 +480,7 @@ export default function Session({ id = null }) {
                             onChange={setProbationers}
                             hasError={errors.probationers}
                             isLoading={isLoading}
+                            clientType={1}
                         />
                         <p className="form-error-message">{errors.probationers}</p>
                     </div>
@@ -477,6 +494,7 @@ export default function Session({ id = null }) {
                             onChange={setParolees}
                             hasError={errors.parolees}
                             isLoading={isLoading}
+                            clientType={2}
                         />
                         <p className="form-error-message">{errors.parolees}</p>
                     </div>
@@ -490,6 +508,7 @@ export default function Session({ id = null }) {
                             onChange={setPardonees}
                             hasError={errors.pardonees}
                             isLoading={isLoading}
+                            clientType={3}
                         />
                         <p className="form-error-message">{errors.pardonees}</p>
                     </div>
@@ -503,6 +522,7 @@ export default function Session({ id = null }) {
                             onChange={setJicl}
                             hasError={errors.jicl}
                             isLoading={isLoading}
+                            clientType={4}
                         />
                         <p className="form-error-message">{errors.jicl}</p>
                     </div>
@@ -516,6 +536,7 @@ export default function Session({ id = null }) {
                             onChange={setFtmdo}
                             hasError={errors.ftmdo}
                             isLoading={isLoading}
+                            clientType={5}
                         />
                         <p className="form-error-message">{errors.ftmdo}</p>
                     </div>
@@ -529,6 +550,7 @@ export default function Session({ id = null }) {
                             onChange={setPetitioners}
                             hasError={errors.petitioners}
                             isLoading={isLoading}
+                            clientType={6}
                         />
                         <p className="form-error-message">{errors.petitioners}</p>
                     </div>
@@ -542,6 +564,7 @@ export default function Session({ id = null }) {
                             onChange={setTerminatedClients}
                             hasError={errors.terminatedClients}
                             isLoading={isLoading}
+                            clientType={7}
                         />
                         <p className="form-error-message">{errors.terminatedClients}</p>
                     </div>

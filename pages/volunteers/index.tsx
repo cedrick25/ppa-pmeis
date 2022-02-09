@@ -51,8 +51,8 @@ export default function Volunteers(props) {
     const [isModalVisible, setIsModalVisible] = useState(false);
     const [modalState, setModalState] = useState('CONFIRM');
     const [id, setId] = useState();
-    const [status, setStatus] = useState();
     const [reason, setReason] = useState();
+    const [dateIndorsed, setDateIndorsed] = useState();
     const [errors, setErrors] = useState('');
 
     const [isWarningVisible, setIsWarningVisible] = useState(false);
@@ -76,16 +76,30 @@ export default function Volunteers(props) {
         },
     });
 
-    const updateStatus = useMutation(() => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/operations/create`, {
-        volunteerId: id,
-        status: status.value,
-        reason,
-        date: dayjs().format('YYYY-MM-DD'),
-    }), {
-        onSuccess: res => {
+    const updateStatus = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/update-volunteer-status`, data));
+
+    const createOpration = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/operations/create`, data), {
+        onSuccess: () => {
+            setReason('');
+            setDateIndorsed('');
             setIsOperationVisible(false);
+            refetch();
         },
     });
+
+    const changeStatus = (id, status, reason = null, dateIndorsed = null) => {
+        updateStatus.mutate({
+            id: parseInt(id),
+            status,
+        });
+
+        createOpration.mutate({
+            volunteerId: id,
+            status,
+            dateEndorsed: dateIndorsed,
+            date: dayjs().format('YYYY-MM-DD'),
+        });
+    };
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
@@ -98,9 +112,9 @@ export default function Volunteers(props) {
                     placeholder="Search Volunteers"
                 />
 
-                <Link href="/volunteers/create">
-                    <CreateButton>New Volunteer</CreateButton>
-                </Link>
+                {/* <Link href="/volunteers/create">
+                    <CreateButton>Add Volunteer</CreateButton>
+                </Link> */}
             </div>
 
             {
@@ -141,6 +155,7 @@ export default function Volunteers(props) {
                                                         is_pwd,
                                                         is_senior_citizen,
                                                         date_of_birth,
+                                                        vpa_status,
                                                         // updatedAt,
                                                         // createdAt,
                                                     } = row;
@@ -158,9 +173,6 @@ export default function Volunteers(props) {
                                                             {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
                                                             <td className="table-data table-controls">
                                                                 <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
-                                                                    Application
-                                                                </Button>
-                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
                                                                     Certificate
                                                                 </Button>
                                                                 <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
@@ -168,11 +180,15 @@ export default function Volunteers(props) {
                                                                 </Button>
                                                                 <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
                                                                     onClick={() => {
-                                                                        setIsOperationVisible(true);
-                                                                        setId(volunteer_id);
+                                                                        if (vpa_status == 'APPOINTED') {
+                                                                            setIsOperationVisible(true);
+                                                                            setId(volunteer_id);
+                                                                        } else {
+                                                                            changeStatus(volunteer_id, 'APPOINTED');
+                                                                        }
                                                                     }}
                                                                 >
-                                                                    Status
+                                                                    {vpa_status == 'APPOINTED' ? 'DROP' : 'RENEW'}
                                                                 </Button>
                                                                 <Link
                                                                     href={{
@@ -231,40 +247,35 @@ export default function Volunteers(props) {
             </Modal>
 
             <Modal
+                title="Drop VPA"
                 visible={isOperationVisible}
                 onClose={() => setIsOperationVisible(false)}
             >
                 <div className="mx-auto px-8">
                     <div className="mt-3 mb-3 text-sm">
-                        <label htmlFor="" className="font-semibold text-gray-500">Status</label>
-                        <SelectBox
-                            className="mt-3 mb-5"
-                            options={[
-                                {
-                                    'label': 'Appoint',
-                                    'value': 'APPOINTED',
-                                },
-                                {
-                                    'label': 'Reappoint',
-                                    'value': 'REAPPOINTED',
-                                },
-                                {
-                                    'label': 'Drop',
-                                    'value': 'DROPPED',
-                                },
-                            ]}
-                            value={status}
-                            onChange={e => setStatus(e.target.value)}
-                        />
-                        <label htmlFor="" className="font-semibold text-gray-500">Reason</label>
-                        <Input
-                            className="mt-3 mb-5"
-                            value={reason}
-                            onChange={e => setReason(e.target.value)}
-                        />
+                        <div className="flex flex-col space-y-3 pt-5">
+                            <label htmlFor="" className="font-semibold text-gray-500">Reason</label>
+                            <Input
+                                type="text"
+                                className="mt-3 mb-5"
+                                value={reason}
+                                onChange={e => setReason(e.target.value)}
+                            />
+                            <small>If reason for Dropping is <span className="font-semibold">Renewal</span>, indicate <span className="font-semibold">Date Indorsed</span></small>
+                        </div>
 
-                        <Button className="ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center" onClick={() => updateStatus.mutate()}>
-                            Update Status
+                        <div className="flex flex-col space-y-3 pt-5">
+                            <label htmlFor="" className="font-semibold text-gray-500">Date Indorsed</label>
+                            <Input
+                                type="date"
+                                className="mt-3 mb-5"
+                                value={dateIndorsed}
+                                onChange={e => setDateIndorsed(e.target.value)}
+                            />
+                        </div>
+
+                        <Button className="ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center" onClick={() => changeStatus(id, 'DROPPED', reason, dateIndorsed)}>
+                            Drop VPA
                         </Button>
                     </div>
                 </div>

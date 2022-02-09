@@ -1,3 +1,15 @@
+export const groups = [
+    {
+        'label': 'Active Supervision',
+        'value': 'ACTIVE_SUPERVISION',
+    },
+    {
+        'label': 'Petitioners',
+        'value': 'PETITIONER',
+    },
+];
+
+
 export const genders = [
     {
         'label': 'Male',

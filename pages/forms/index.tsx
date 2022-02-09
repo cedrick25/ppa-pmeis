@@ -74,7 +74,7 @@ export default function Sessions(props) {
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
-            <h1 className="page-title">Sessions</h1>
+            <h1 className="page-title">Forms</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
                     className="w-full md:w-4/12 xl:w-3/12 text-sm opacity-0"
@@ -83,8 +83,8 @@ export default function Sessions(props) {
                     placeholder="Search Sessions"
                 />
 
-                <Link href="/sessions/create" passHref>
-                    <CreateButton>New Session</CreateButton>
+                <Link href="/forms/create" passHref>
+                    <CreateButton>New Form</CreateButton>
                 </Link>
             </div>
 
@@ -125,7 +125,7 @@ export default function Sessions(props) {
                                                             <td className="table-data table-controls">
                                                                 <Link
                                                                     href={{
-                                                                        pathname: '/sessions/[id]',
+                                                                        pathname: '/forms/[id]',
                                                                         query: { id: session_id },
                                                                     }}
                                                                     passHref

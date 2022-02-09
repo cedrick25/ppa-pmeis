@@ -10,6 +10,10 @@ import GenderDropdown from '../../components/partials/GenderDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import BooleanDropdown from '../../components/partials/BooleanDropdown';
+import ReligionDropdown from '../../components/partials/ReligionDropdown';
+import CivilStatusDropdown from '../../components/partials/CivilStatusDropdown';
+import OccupationDropdown from '../../components/partials/OccupationDropdown';
+import EducationalBackgroundDropdown from '../../components/partials/EducationalBackgroundDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -25,34 +29,37 @@ export default function Volunteer({ id = null }) {
     const { value: lastName, setValue: setLastName, bind: bindLastName, reset: resetLastName } = useInput('');
     const { value: middleName, setValue: setMiddleName, bind: bindMiddleName, reset: resetMiddleName } = useInput('');
     const { value: suffix, setValue: setSuffix, bind: bindSuffix, reset: resetSuffix } = useInput('');
-    const { value: dateOfBirth, setValue: setDateOfBirth, bind: bindDateOfBirth, reset: resetDateOfBirth } = useInput('');
-    const { value: gender, setValue: setGender, reset: resetGender } = useInput('');
-    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
-    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
-    const { value: seniorCitizen, setValue: setSeniorCitizen, reset: resetSeniorCitizen } = useInput('');
-    const { value: pwd, setValue: setPwd, reset: resetPwd } = useInput('');
+    const { value: dateOfBirth, setValue: setDateOfBirth } = useInput('');
+    const { value: gender, setValue: setGender } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
+    const { value: seniorCitizen, setValue: setSeniorCitizen } = useInput('');
+    const { value: pwd, setValue: setPwd } = useInput('');
 
     const { value: dateRecruited, setValue: setDateRecruited, bind: bindDateRecruited, reset: resetDateRecruited } = useInput('');
     const { value: recruitingOfficer, setValue: setRecruitingOfficer, bind: bindRecruitingOfficer, reset: resetRecruitingOfficer } = useInput('');
     const { value: age, setValue: setAge, bind: bindAge, reset: resetAge } = useInput('');
     const { value: birthPlace, setValue: setBirthPlace, bind: bindBirthPlace, reset: resetBirthPlace } = useInput('');
-    const { value: civilStatus, setValue: setCivilStatus, bind: bindCivilStatus, reset: resetCivilStatus } = useInput('');
-    const { value: religion, setValue: setReligion, bind: bindReligion, reset: resetReligion } = useInput('');
+
+    const { value: civilStatus, setValue: setCivilStatus } = useInput('');
+    const { value: religion, setValue: setReligion } = useInput('');
+    const { value: occupation, setValue: setOccupation } = useInput('');
+    const { value: educationAttainment, setValue: setEducationAttainment } = useInput('');
+
     const { value: presentAddress, setValue: setPresentAddress, bind: bindPresentAddress, reset: resetPresentAddress } = useInput('');
     const { value: height, setValue: setHeight, bind: bindHeight, reset: resetHeight } = useInput('');
     const { value: weight, setValue: setWeight, bind: bindWeight, reset: resetWeight } = useInput('');
     const { value: bloodType, setValue: setBloodType, bind: bindBloodType, reset: resetBloodType } = useInput('');
-    const { value: occupation, setValue: setOccupation, bind: bindOccupation, reset: resetOccupation } = useInput('');
-    const { value: educationAttainment, setValue: setEducationAttainment, bind: bindEducationAttainment, reset: resetEducationAttainment } = useInput('');
+
     const { value: contactNumber, setValue: setContactNumber, bind: bindContactNumber, reset: resetContactNumber } = useInput('');
     const { value: emailAddress, setValue: setEmailAddress, bind: bindEmailAddress, reset: resetEmailAddress } = useInput('');
     const { value: specialSkill, setValue: setSpecialSkill, bind: bindSpecialSkill, reset: resetSpecialSkill } = useInput('');
     const { value: emergencyName, setValue: setEmergencyName, bind: bindEmergencyName, reset: resetEmergencyName } = useInput('');
     const { value: emergencyNumber, setValue: setEmergencyNumber, bind: bindEmergencyNumber, reset: resetEmergencyNumber } = useInput('');
-    const { value: image, setValue: setImage, bind: bindImage, reset: resetImage } = useInput('');
-    const { value: applicantSignature, setValue: setApplicantSignature, bind: bindApplicantSignature, reset: resetApplicantSignature } = useInput('');
+    const { value: image, setValue: setImage, reset: resetImage } = useInput('');
+    const { value: applicantSignature, setValue: setApplicantSignature, reset: resetApplicantSignature } = useInput('');
     const { value: dateAccomplished, setValue: setDateAccomplished, bind: bindDateAccomplished, reset: resetDateAccomplished } = useInput('');
-    const { value: officerSignature, setValue: setOfficerSignature, bind: bindOfficerSignature, reset: resetOfficerSignature } = useInput('');
+    const { value: officerSignature, setValue: setOfficerSignature, reset: resetOfficerSignature } = useInput('');
     const { value: dateSigned, setValue: setDateSigned, bind: bindDateSigned, reset: resetDateSigned } = useInput('');
 
     useEffect(() => {
@@ -161,25 +168,25 @@ export default function Volunteer({ id = null }) {
                 resetLastName();
                 resetMiddleName();
                 resetSuffix();
-                resetDateOfBirth();
-                resetGender();
+                setDateOfBirth('');
+                setGender(null);
                 setRegion(null);
                 setFieldOffice(null);
-                resetSeniorCitizen();
-                resetPwd();
+                setSeniorCitizen(null);
+                setPwd(null);
 
                 resetDateRecruited();
                 resetRecruitingOfficer();
                 resetAge();
                 resetBirthPlace();
-                resetCivilStatus();
-                resetReligion();
+                setCivilStatus(null);
+                setReligion(null);
                 resetPresentAddress();
                 resetHeight();
                 resetWeight();
                 resetBloodType();
-                resetOccupation();
-                resetEducationAttainment();
+                setOccupation(null);
+                setEducationAttainment(null);
                 resetContactNumber();
                 resetEmailAddress();
                 resetSpecialSkill();
@@ -202,7 +209,7 @@ export default function Volunteer({ id = null }) {
         },
     });
 
-    const updateRow = useMutation(({id, ...payload} = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/update/${id}`, payload), {
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/update/${id}`, payload), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
@@ -218,6 +225,20 @@ export default function Volunteer({ id = null }) {
             }
         },
     });
+
+    const getAge = (dateString) => {
+        const today = new Date();
+        const birthDate = new Date(dateString);
+        const m = today.getMonth() - birthDate.getMonth();
+
+        let age = today.getFullYear() - birthDate.getFullYear();
+
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+
+        return age;
+    };
 
     const onFormSubmit = e => {
         e.preventDefault();
@@ -238,14 +259,14 @@ export default function Volunteer({ id = null }) {
             recruitingOfficer,
             age,
             birthPlace,
-            civilStatus,
-            religion,
+            civilStatus: civilStatus && (typeof civilStatus === 'object' ? civilStatus.value : civilStatus),
+            religion: religion && (typeof religion === 'object' ? religion.value : religion),
             presentAddress,
             height,
             weight,
             bloodType,
-            occupation,
-            educationAttainment,
+            occupation: occupation && (typeof occupation === 'object' ? occupation.value : occupation),
+            educationAttainment: educationAttainment && (typeof educationAttainment === 'object' ? educationAttainment.value : educationAttainment),
             contactNumber,
             emailAddress,
             specialSkill,
@@ -256,6 +277,7 @@ export default function Volunteer({ id = null }) {
             dateAccomplished,
             officerSignature,
             dateSigned,
+            vpaStatus: 'APPLICANT',
         };
 
         console.log(fields);
@@ -410,7 +432,12 @@ export default function Volunteer({ id = null }) {
                         <Input
                             type="date"
                             id="date_of_birth"
-                            {...bindDateOfBirth}
+                            onChange={e => {
+                                const { value } = e.target;
+
+                                setDateOfBirth(value);
+                                setAge(getAge(value));
+                            }}
                             hasError={errors.dateOfBirth}
                             isLoading={isLoading}
                             required
@@ -451,6 +478,7 @@ export default function Volunteer({ id = null }) {
                             hasError={errors.age}
                             isLoading={isLoading}
                             required
+                            disabled
                         />
                         <p className="form-error-message">{errors.age}</p>
                     </div>
@@ -482,25 +510,23 @@ export default function Volunteer({ id = null }) {
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="civil_status" className="font-semibold text-gray-500">Civil Status</label>
-                        <Input
-                            type="text"
+                        <CivilStatusDropdown
                             id="civil_status"
-                            {...bindCivilStatus}
+                            value={civilStatus}
+                            onChange={setCivilStatus}
                             hasError={errors.civilStatus}
                             isLoading={isLoading}
-                            required
                         />
                         <p className="form-error-message">{errors.civilStatus}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="religion" className="font-semibold text-gray-500">Religion</label>
-                        <Input
-                            type="text"
+                        <ReligionDropdown
                             id="religion"
-                            {...bindReligion}
+                            value={religion}
+                            onChange={setReligion}
                             hasError={errors.religion}
                             isLoading={isLoading}
-                            required
                         />
                         <p className="form-error-message">{errors.religion}</p>
                     </div>
@@ -563,25 +589,23 @@ export default function Volunteer({ id = null }) {
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="occupation" className="font-semibold text-gray-500">Occupation</label>
-                        <Input
-                            type="text"
+                        <OccupationDropdown
                             id="occupation"
-                            {...bindOccupation}
+                            value={occupation}
+                            onChange={setOccupation}
                             hasError={errors.occupation}
                             isLoading={isLoading}
-                            required
                         />
                         <p className="form-error-message">{errors.occupation}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="educationAttainment" className="font-semibold text-gray-500">Educational Attainment</label>
-                        <Input
-                            type="text"
+                        <EducationalBackgroundDropdown
                             id="educationAttainment"
-                            {...bindEducationAttainment}
+                            value={educationAttainment}
+                            onChange={setEducationAttainment}
                             hasError={errors.educationAttainment}
                             isLoading={isLoading}
-                            required
                         />
                         <p className="form-error-message">{errors.educationAttainment}</p>
                     </div>
@@ -667,7 +691,7 @@ export default function Volunteer({ id = null }) {
                             onChange={e => setImage(e.target.value)}
                             hasError={errors.image}
                             isLoading={isLoading}
-                            // required
+                        // required
                         />
                         <p className="form-error-message">{errors.image}</p>
                     </div>
@@ -682,7 +706,7 @@ export default function Volunteer({ id = null }) {
                             onChange={e => setApplicantSignature(e.target.value)}
                             hasError={errors.applicantSignature}
                             isLoading={isLoading}
-                            // required
+                        // required
                         />
                         <p className="form-error-message">{errors.applicantSignature}</p>
                     </div>
@@ -738,12 +762,12 @@ export default function Volunteer({ id = null }) {
                             onChange={e => setOfficerSignature(e.target.value)}
                             hasError={errors.officerSignature}
                             isLoading={isLoading}
-                            // required
+                        // required
                         />
                         <p className="form-error-message">{errors.officerSignature}</p>
                     </div>
                 </div>
-                
+
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="dateSigned" className="font-semibold text-gray-500">Date Signed</label>

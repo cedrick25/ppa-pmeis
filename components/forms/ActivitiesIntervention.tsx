@@ -6,16 +6,15 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
+import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import VenueDropdown from '../../components/partials/VenueDropdown';
 import OffenseDropdown from '../../components/partials/OffenseDropdown';
 import RJProcessDropdown from '../../components/partials/RJProcessDropdown';
-import RJStatusDropdown from '../../components/partials/RJStatusDropdown';
 import RJOutcomeDropdown from '../../components/partials/RJOutcomeDropdown';
 import ClientDropdown from '../../components/partials/ClientDropdown';
-import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -27,7 +26,7 @@ export default function ProcessesConducted({ id = null }) {
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
 
-    
+    const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
     const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
@@ -75,6 +74,7 @@ export default function ProcessesConducted({ id = null }) {
                 setMessage('Activity has been Created.');
 
                 setClient(null);
+                setYear(null);
                 setQuarter(null);
                 setRegion(null);
                 setFieldOffice(null);
@@ -121,6 +121,7 @@ export default function ProcessesConducted({ id = null }) {
         const validationConfig = [
             ['region', region, 'required'],
             ['clientId', fields.clientId, 'required'],
+            ['year', year, 'required'],
             ['quarterId', fields.quarterId, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
             ['offenseId', fields.offenseId, 'required'],
@@ -153,16 +154,6 @@ export default function ProcessesConducted({ id = null }) {
                 }
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
-                        <QuarterDropdown
-                            id="quarter"
-                            value={quarter}
-                            onChange={setQuarter}
-                            hasError={errors.quarter}
-                        />
-                        <p className="form-error-message">{errors.quarter}</p>
-                    </div>
                     {
                         session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
@@ -195,8 +186,36 @@ export default function ProcessesConducted({ id = null }) {
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
                     }
-                    
                 </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
+                        <YearDropdown
+                            id="year"
+                            value={year}
+                            onChange={e => {
+                                setYear(e);
+                                setQuarter(null);
+                            }}
+                            hasError={errors.year}
+                        />
+                        <p className="form-error-message">{errors.year}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
+                        <QuarterDropdown
+                            id="quarter"
+                            year={year}
+                            value={quarter}
+                            onChange={setQuarter}
+                            hasError={errors.quarter}
+                            isDisabled={!year}
+                        />
+                        <p className="form-error-message">{errors.quarter}</p>
+                    </div>
+                </div>
+
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="client" className="font-semibold text-gray-500">Client</label>
