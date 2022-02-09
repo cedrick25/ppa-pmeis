@@ -7,6 +7,7 @@ import { useInput } from '../../hooks/input-hook';
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Block from '../../components/partials/placeholders/Block';
 import Button from '../../components/partials/Button';
+import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
@@ -20,6 +21,7 @@ export default function TableID(props) {
 
     const [rows, setRows] = useState([]);
 
+    const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
     const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
@@ -85,6 +87,7 @@ export default function TableID(props) {
         };
 
         const validationConfig = [
+            ['year', year, 'required', 'Year'],
             ['quarter', fields.quarterId, 'required', 'Quarter'],
         ];
 
@@ -110,12 +113,27 @@ export default function TableID(props) {
             <form action="" onSubmit={onFormSubmit}>
                 <div className="flex space-x-5 mb-10 text-sm">
                     <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                        <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
+                        <YearDropdown
+                            id="year"
+                            value={year}
+                            onChange={e => {
+                                setYear(e);
+                                setQuarter(null);
+                            }}
+                            hasError={errors.year}
+                        />
+                        <p className="form-error-message">{errors.year}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
                         <QuarterDropdown
                             id="quarter"
+                            year={year}
                             value={quarter}
                             onChange={setQuarter}
                             hasError={errors.quarter}
+                            isDisabled={!year}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
@@ -166,29 +184,64 @@ export default function TableID(props) {
 
             {
                 enabled ? (
-                            <>
-                                <div className="table-container">
-                                    <table className="table">
-                                        <thead className="table-head">
-                                            <tr>
-                                                <th className="table-header-pointed">Name</th>
-                                                <th className="table-header-pointed">Program</th>
-                                                <th className="table-header-pointed">Field Office Assisted</th>
-                                                <th className="table-header-pointed">Activity</th>
-                                                <th className="table-header-pointed">Date/Venue</th>
-                                                <th className="table-header-pointed">Assistance Rendered</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td colSpan={16} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </>
-                        )
-                        : <Block />
+                    <>
+                        <div className="table-container">
+                            <table className="table">
+                                <thead className="table-head">
+                                    <tr>
+                                        <th className="table-header-pointed">Name</th>
+                                        <th className="table-header-pointed">Program</th>
+                                        <th className="table-header-pointed">Field Office Assisted</th>
+                                        <th className="table-header-pointed">Activity</th>
+                                        <th className="table-header-pointed">Date/Venue</th>
+                                        <th className="table-header-pointed">Assistance Rendered</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Jeffrey Magbantay</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">RJ</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">NCR Pasig Field Office</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Meeting the victims family</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">October 24, 2021 / Brgy. Dela Paz, Pasig City</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Monitoring</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Melissa Femiliano</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">TC</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">NCR Pasig Field Office</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Pre-morning meeting</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">October 7, 2021 / Brgy. Rosario, Pasig City</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Facilitator</td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Mariz Aguilera</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">TC</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">NCR Pasig Field Office</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Job Functions</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">November 8, 2021 / Brgy. Dela Paz, Pasig City</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Facilitator</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <Button
+                            className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                            onClick={() => download.mutate(
+                                {
+                                    "table_name": "ID",
+                                    "type": "Personnel",
+                                    "quarter": "FOURTH_2021",
+                                    "field_office_id": "1"
+                                }
+                            )}
+                        >
+                            Download
+                        </Button>
+                    </>
+                )
+                    : <Block />
             }
         </ProtectedRoute >
     );

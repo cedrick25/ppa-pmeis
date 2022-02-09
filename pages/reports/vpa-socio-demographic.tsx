@@ -10,8 +10,6 @@ import Block from '../../components/partials/placeholders/Block';
 import Button from '../../components/partials/Button';
 import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import { validate } from '../../utils/validation';
 
 export default function TableIC3(props) {
@@ -20,10 +18,6 @@ export default function TableIC3(props) {
     const [enabled, setEnabled] = useState(false);
 
     const [rows, setRows] = useState([]);
-    const [servicesRendered, setServicesRendered] = useState([]);
-    const [resourcesTapped, setResourcesTapped] = useState([]);
-    const [assistanceReceived, setAssistanceReceived] = useState([]);
-    const [remarks, setRemarks] = useState([]);
 
     const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter } = useInput('');

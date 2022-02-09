@@ -7,6 +7,7 @@ import { useInput } from '../../hooks/input-hook';
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Block from '../../components/partials/placeholders/Block';
 import Button from '../../components/partials/Button';
+import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
@@ -20,6 +21,7 @@ export default function TableIIA1(props) {
 
     const [rows, setRows] = useState([]);
 
+    const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
     const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
@@ -110,12 +112,27 @@ export default function TableIIA1(props) {
             <form action="" onSubmit={onFormSubmit}>
                 <div className="flex space-x-5 mb-10 text-sm">
                     <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                        <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
+                        <YearDropdown
+                            id="year"
+                            value={year}
+                            onChange={e => {
+                                setYear(e);
+                                setQuarter(null);
+                            }}
+                            hasError={errors.year}
+                        />
+                        <p className="form-error-message">{errors.year}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
                         <QuarterDropdown
                             id="quarter"
+                            year={year}
                             value={quarter}
                             onChange={setQuarter}
                             hasError={errors.quarter}
+                            isDisabled={!year}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
@@ -166,28 +183,92 @@ export default function TableIIA1(props) {
 
             {
                 enabled ? (
-                            <>
-                                <div className="table-container">
-                                    <table className="table">
-                                        <thead className="table-head">
-                                            <tr>
-                                                <th className="table-header-pointed">Activity</th>
-                                                <th className="table-header-pointed">Date/Venue</th>
-                                                <th className="table-header-pointed">Participants</th>
-                                                <th className="table-header-pointed">Activity</th>
-                                                <th className="table-header-pointed">Remarks</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td colSpan={16} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </>
-                        )
-                        : <Block />
+                    <>
+                        <div className="table-container">
+                            <table className="table">
+                                <thead className="table-head">
+                                    <tr>
+                                        <th className="table-header-pointed" rowSpan={2}>Activity</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Date/Venue</th>
+                                        <th className="table-header-pointed" colSpan={2}>Participants</th>
+                                        <th className="table-header-pointed" colSpan={2}>Activity</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Remarks</th>
+                                    </tr>
+                                    <tr>
+                                        <th className="table-header-pointed">No.</th>
+                                        <th className="table-header-pointed">Type
+                                        </th>
+                                        <th className="table-header-pointed">Personnel/ Role
+                                        </th>
+                                        <th className="table-header-pointed">VPA/ Role
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">1.  Fora, symposia  (Planned, coordinated, organized with</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">     program and topics, personnel/ VPAs with specific roles, letter</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">          request (if applicable), with target number of participants and</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">          content limited to programs and services of the Agency.)</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">          2.  Publication/ Press Releases/ TV / Radio Interviews/ Guestings GMA News 24/7</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">December 7, 2021 / Pasig City Hall</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Mellisa Femiliano / Interviewee</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <Button
+                            className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                            onClick={() => download.mutate(
+                                {
+                                    "table_name": "SMIIIA1",
+                                    "quarter": "FOURTH_2021",
+                                    "field_office_id": "1"
+                                }
+                            )}
+                        >
+                            Download
+                        </Button>
+                    </>
+                )
+                    : <Block />
             }
         </ProtectedRoute >
     );

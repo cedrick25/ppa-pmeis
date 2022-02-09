@@ -189,18 +189,59 @@ export default function TableIC4(props) {
                             <table className="table">
                                 <thead className="table-head">
                                     <tr>
-                                        <th className="table-header-pointed">Activities / Services Rendered</th>
-                                        <th className="table-header-pointed">Date/Venue</th>
-                                        <th className="table-header-pointed">Name of VPAs Involved</th>
-                                        <th className="table-header-pointed">Sex</th>
-                                        <th className="table-header-pointed">Role / Accomplishment</th>
-                                        <th className="table-header-pointed">Community Resource Development</th>
-                                        <th className="table-header-pointed">Remarks</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Activities / Services Rendered</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Date/Venue</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Name of VPAs Involved</th>
+                                        <th className="table-header-pointed" colSpan={2}>Sex</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Role / Accomplishment</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Community Resource Development</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Remarks</th>
+                                    </tr>
+                                    <tr>
+                                        <th className="table-header-pointed">F</th>
+                                        <th className="table-header-pointed">M</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td colSpan={16} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Livelihood Training</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">December 10, 2021 / Brgy. Dela Paz, Pasig</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Danzo Malaypay</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">X</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Master Speaker</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Marichu Balonzo</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">X</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Trainer 1</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Benjo Relaza</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">X</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Trainer 2</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Aliya Gumara</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">X</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Trainer 3</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
                                     </tr>
                                 </tbody>
                             </table>
