@@ -165,7 +165,7 @@ export default function TableIC3(props) {
                             <>
                                 <div className="table-container">
                                     <table className="table">
-                                        <thead className="table-head">
+                                        <thead className="table-head text-xs">
                                             <tr>
                                                 <th className="table-header-pointed" rowSpan={2}>Region</th>
                                                 <th className="table-header-pointed" colSpan={3}>Gender</th>

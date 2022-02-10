@@ -186,32 +186,63 @@ export default function TableIC4(props) {
                     <>
                         <div className="table-container">
                             <table className="table">
-                                <thead className="table-head">
+                                <thead className="table-head text-xs">
                                     <tr>
-                                        <th className="table-header-pointed">No. of VPAs (start of the quarter)</th>
-                                        <th className="table-header-pointed">Appointed</th>
-                                        <th className="table-header-pointed">Dropped (expired appointment or any other cause)</th>
-                                        <th className="table-header-pointed">TOTAL NUMBER OF VPAs  DURING THE QUARTER</th>
-                                        <th className="table-header-pointed">No. of INACTIVE VPAs during the QTR</th>
-                                        <th className="table-header-pointed">%      of  VPAs mobilized</th>
-                                        <th className="table-header-pointed">No. of VPAs supervising clients during the quarter (Head count)</th>
-                                        <th className="table-header-pointed">%</th>
-                                        <th className="table-header-pointed">No. of VPAs acting as resource individuals during the quarter (Head count)</th>
-                                        <th className="table-header-pointed">%  </th>
-                                        <th className="table-header-pointed">Acting as Both (Supervising VPAs and Resource Individual/ Head count)</th>
-                                        <th className="table-header-pointed">%</th>
-                                        <th className="table-header-pointed">Total number of clients supervised (Headcount)</th>
-                                        <th className="table-header-pointed">No. of services rendered by VPAs during the quarter (service count or frequency)</th>
-                                        <th className="table-header-pointed">Percent of services rendered by VPAs </th>
+                                        <th className="table-header-pointed" rowSpan={2}>No. of VPAs (start of the quarter)</th>
+                                        <th className="table-header-pointed" colSpan={2}>Appointed</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Dropped (expired appointment or any other cause)</th>
+                                        <th className="table-header-pointed" rowSpan={2}>TOTAL NUMBER OF VPAs  DURING THE QUARTER</th>
+                                        <th className="table-header-pointed" rowSpan={2}>No. of INACTIVE VPAs during the QTR</th>
+                                        <th className="table-header-pointed" rowSpan={2}>TOTAL  ACTIVE VPAs DURING THE QUARTER</th>
+                                        <th className="table-header-pointed" rowSpan={2}>%      of  VPAs mobilized</th>
+                                        <th className="table-header-pointed" rowSpan={2}>No. of VPAs supervising clients during the quarter (Head count)</th>
+                                        <th className="table-header-pointed" rowSpan={2}>%</th>
+                                        <th className="table-header-pointed" rowSpan={2}>No. of VPAs acting as resource individuals during the quarter (Head count)</th>
+                                        <th className="table-header-pointed" rowSpan={2}>%  </th>
+                                        <th className="table-header-pointed" rowSpan={2}>Acting as Both (Supervising VPAs and Resource Individual/ Head count)</th>
+                                        <th className="table-header-pointed" rowSpan={2}>%</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Total number of clients supervised (Headcount)</th>
+                                        <th className="table-header-pointed" rowSpan={2}>No. of services rendered by VPAs during the quarter (service count or frequency)</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Percent of services rendered by VPAs </th>
+                                    </tr>
+                                    <tr>
+                                        <th className="table-header-pointed">New</th>
+                                        <th className="table-header-pointed">Re-appointed</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td colSpan={200} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">3</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">8</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">11%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">1</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">10%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0.91%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">10</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">1%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">3</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0.3%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">1</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0.1%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">10</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">5</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0.5%</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
+                        <Button
+                            className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                            onClick={() => download.mutate(
+                                {
+                                    "table_name": "VPAMonitoring"
+                                }
+                            )}
+                        >
+                            Download
+                        </Button>
                     </>
                 )
                     : <Block />

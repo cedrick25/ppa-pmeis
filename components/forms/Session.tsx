@@ -89,6 +89,7 @@ export default function Session({ id = null }) {
                 trees_planted,
             } = response.data.data;
 
+            window.scrollTo(0, 0);
             setRemarks(remarks_id);
             setTreesPlanted(trees_planted)
             setRegion(region_id);
