@@ -273,7 +273,7 @@ export default function TableIC2(props) {
                                                             <td className="table-data whitespace-nowrap border border-gray-100">
                                                                 {
                                                                     inactive
-                                                                        ? `${inactive['volunteer']['lastName']}, ${inactive['volunteer']['firstName']} ${inactive['volunteer']['middleName']}`
+                                                                        ? `${inactive['lastName']}, ${inactive['firstName']} ${inactive['middleName']}`
                                                                         : ''
                                                                 }
                                                             </td>
