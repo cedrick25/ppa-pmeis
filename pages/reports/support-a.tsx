@@ -63,7 +63,7 @@ export default function TableIIA1(props) {
             const tempLink = document.createElement('a');
 
             tempLink.href = file;
-            tempLink.setAttribute('download', 'Table VI.A.2.xlsx');
+            tempLink.setAttribute('download', 'TC Activities.xlsx');
             document.body.appendChild(tempLink);
             tempLink.click();
         },
@@ -203,7 +203,57 @@ export default function TableIIA1(props) {
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td colSpan={16} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100 font-semibold">I.  ACTIVITIES BY FIELD OFFICES</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">  January 7, 2022</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Pasig City Field Office</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Meals</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">14000</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">2500</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">16500</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">  January 15, 2022</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Pasig City Field Office</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Laptop</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">30000</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">5000</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">35000</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">  February 2, 2022</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Pasig City Field Office</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">Projector</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">10000</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">5000</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">15000</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100 font-semibold">II.  ACTIVITIES BY CLUSTER/REGIONAL OFFICE</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
                                     </tr>
                                 </tbody>
                             </table>
