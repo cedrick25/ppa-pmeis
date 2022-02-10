@@ -13,7 +13,7 @@ import QuarterDropdown from '../../components/partials/QuarterDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import { validate } from '../../utils/validation';
-import dayjs from '../../node_modules_old/dayjs';
+import dayjs from 'dayjs';
 
 export default function TableIC3(props) {
     const { data: session } = useSession();
