@@ -272,18 +272,18 @@ export default function TableIC2(props) {
 
                                                             <td className="table-data whitespace-nowrap border border-gray-100">
                                                                 {
-                                                                    (inactive && inactive['volunteer'])
+                                                                    inactive
                                                                         ? `${inactive['volunteer']['lastName']}, ${inactive['volunteer']['firstName']} ${inactive['volunteer']['middleName']}`
                                                                         : ''
                                                                 }
                                                             </td>
                                                             <td className="table-data whitespace-nowrap border border-gray-100">
-                                                                {(inactive && inactive['volunteer']) ? inactive['date'] : ''}
+                                                                {inactive ? inactive['date'] : ''}
                                                             </td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{(inactive && inactive['volunteer']) ? inactive['volunteer']['gender'] == 'F' && 'X' : ''}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{(inactive && inactive['volunteer']) ? inactive['volunteer']['gender'] == 'M' && 'X' : ''}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{(inactive && inactive['volunteer']) ? inactive['volunteer']['isPwd'] == true && 'X' : ''}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{(inactive && inactive['volunteer']) ? inactive['volunteer']['isSeniorCitizen'] == true && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{inactive ? inactive['gender'] == 'F' && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{inactive ? inactive['gender'] == 'M' && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{inactive ? inactive['isPwd'] == true && 'X' : ''}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{inactive ? inactive['isSeniorCitizen'] == true && 'X' : ''}</td>
 
                                                             <td className="table-data whitespace-nowrap border border-gray-100">
                                                                 {
