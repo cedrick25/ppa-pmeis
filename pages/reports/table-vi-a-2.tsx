@@ -197,7 +197,39 @@ export default function TableIIA1(props) {
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td colSpan={16} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">I.  SPECIAL ASSIGNMENT </td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">    (Committee memberships)</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">II.  MISCELLANEOUS ACTIVITIES</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                    </tr>
+                                    <tr>
+                                        <td className="table-data whitespace-nowrap border border-gray-100">    (e.g.  Attendance to Court Hearings, etc)</td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
+                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -208,7 +240,8 @@ export default function TableIIA1(props) {
                             onClick={() => download.mutate(
                                 {
                                     "table_name": "JDVIA2",
-                                    "quarter": "FIRST"
+                                    "quarter": "FIRST_2022",
+                                    "field_office_id": "1"
                                 }
                             )}
                         >

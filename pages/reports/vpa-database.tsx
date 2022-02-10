@@ -3,7 +3,6 @@ import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
 import { useSession } from 'next-auth/react'
 import { useInput } from '../../hooks/input-hook';
-import Input from '../../components/partials/Input';
 
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Block from '../../components/partials/placeholders/Block';
@@ -21,10 +20,6 @@ export default function TableIC3(props) {
     const [enabled, setEnabled] = useState(false);
 
     const [rows, setRows] = useState([]);
-    const [servicesRendered, setServicesRendered] = useState([]);
-    const [resourcesTapped, setResourcesTapped] = useState([]);
-    const [assistanceReceived, setAssistanceReceived] = useState([]);
-    const [remarks, setRemarks] = useState([]);
 
     const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter } = useInput('');
@@ -44,7 +39,7 @@ export default function TableIC3(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/by/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/database/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
 
     const preview = useQuery(
         'rows',
@@ -214,7 +209,7 @@ export default function TableIC3(props) {
                                         </thead>
                                         <tbody>
                                             {
-                                                rows.map((row, k) =>
+                                                rows['volunteers'].map((row, k) =>
                                                     <tr key={k} className="">
                                                         <td className="table-data whitespace-nowrap border border-gray-100 text-center">{`${row.lastName}, ${row.firstName} ${row.middleName}`}</td>
                                                         <td className="table-data whitespace-nowrap border border-gray-100 text-center"></td>

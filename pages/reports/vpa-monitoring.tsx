@@ -7,6 +7,7 @@ import { useInput } from '../../hooks/input-hook';
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Block from '../../components/partials/placeholders/Block';
 import Button from '../../components/partials/Button';
+import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
@@ -20,6 +21,7 @@ export default function TableIC4(props) {
 
     const [rows, setRows] = useState([]);
 
+    const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
     const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
@@ -85,6 +87,7 @@ export default function TableIC4(props) {
         };
 
         const validationConfig = [
+            ['year', year, 'required', 'Year'],
             ['quarter', fields.quarterId, 'required', 'Quarter'],
         ];
 
@@ -109,12 +112,27 @@ export default function TableIC4(props) {
             <form action="" onSubmit={onFormSubmit}>
                 <div className="flex space-x-5 mb-10 text-sm">
                     <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                        <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
+                        <YearDropdown
+                            id="year"
+                            value={year}
+                            onChange={e => {
+                                setYear(e);
+                                setQuarter(null);
+                            }}
+                            hasError={errors.year}
+                        />
+                        <p className="form-error-message">{errors.year}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
                         <QuarterDropdown
                             id="quarter"
+                            year={year}
                             value={quarter}
                             onChange={setQuarter}
                             hasError={errors.quarter}
+                            isDisabled={!year}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
@@ -165,38 +183,38 @@ export default function TableIC4(props) {
 
             {
                 enabled ? (
-                            <>
-                                <div className="table-container">
-                                    <table className="table">
-                                        <thead className="table-head">
-                                            <tr>
-                                                <th className="table-header-pointed">No. of VPAs (start of the quarter)</th>
-                                                <th className="table-header-pointed">Appointed</th>
-                                                <th className="table-header-pointed">Dropped (expired appointment or any other cause)</th>
-                                                <th className="table-header-pointed">TOTAL NUMBER OF VPAs  DURING THE QUARTER</th>
-                                                <th className="table-header-pointed">No. of INACTIVE VPAs during the QTR</th>
-                                                <th className="table-header-pointed">%      of  VPAs mobilized</th>
-                                                <th className="table-header-pointed">No. of VPAs supervising clients during the quarter (Head count)</th>
-                                                <th className="table-header-pointed">%</th>
-                                                <th className="table-header-pointed">No. of VPAs acting as resource individuals during the quarter (Head count)</th>
-                                                <th className="table-header-pointed">%  </th>
-                                                <th className="table-header-pointed">Acting as Both (Supervising VPAs and Resource Individual/ Head count)</th>
-                                                <th className="table-header-pointed">%</th>
-                                                <th className="table-header-pointed">Total number of clients supervised (Headcount)</th>
-                                                <th className="table-header-pointed">No. of services rendered by VPAs during the quarter (service count or frequency)</th>
-                                                <th className="table-header-pointed">Percent of services rendered by VPAs </th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td colSpan={200} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </>
-                        )
-                        : <Block />
+                    <>
+                        <div className="table-container">
+                            <table className="table">
+                                <thead className="table-head">
+                                    <tr>
+                                        <th className="table-header-pointed">No. of VPAs (start of the quarter)</th>
+                                        <th className="table-header-pointed">Appointed</th>
+                                        <th className="table-header-pointed">Dropped (expired appointment or any other cause)</th>
+                                        <th className="table-header-pointed">TOTAL NUMBER OF VPAs  DURING THE QUARTER</th>
+                                        <th className="table-header-pointed">No. of INACTIVE VPAs during the QTR</th>
+                                        <th className="table-header-pointed">%      of  VPAs mobilized</th>
+                                        <th className="table-header-pointed">No. of VPAs supervising clients during the quarter (Head count)</th>
+                                        <th className="table-header-pointed">%</th>
+                                        <th className="table-header-pointed">No. of VPAs acting as resource individuals during the quarter (Head count)</th>
+                                        <th className="table-header-pointed">%  </th>
+                                        <th className="table-header-pointed">Acting as Both (Supervising VPAs and Resource Individual/ Head count)</th>
+                                        <th className="table-header-pointed">%</th>
+                                        <th className="table-header-pointed">Total number of clients supervised (Headcount)</th>
+                                        <th className="table-header-pointed">No. of services rendered by VPAs during the quarter (service count or frequency)</th>
+                                        <th className="table-header-pointed">Percent of services rendered by VPAs </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colSpan={200} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </>
+                )
+                    : <Block />
             }
         </ProtectedRoute >
     );
