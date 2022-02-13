@@ -39,7 +39,7 @@ export default function TableIIA1(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/program-materials-development/report/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
 
     const preview = useQuery(
         'rows',
@@ -188,41 +188,47 @@ export default function TableIIA1(props) {
                             <table className="table">
                                 <thead className="table-head">
                                     <tr>
-                                        <th className="table-header-pointed">Particulars</th>
-                                        <th className="table-header-pointed">Date</th>
-                                        <th className="table-header-pointed">Person Responsible
+                                        <th className="table-header-pointed" rowSpan={2}>Particulars</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Date</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Person Responsible
                                             (Personnel/ VPA)</th>
+                                        <th className="table-header-pointed" colSpan={5}>Utilized for:</th>
+                                        <th className="table-header-pointed" rowSpan={2}>Remarks</th>
+                                    </tr>
+                                    <tr>
                                         <th className="table-header-pointed">TC</th>
                                         <th className="table-header-pointed">RJ</th>
                                         <th className="table-header-pointed">VPA</th>
                                         <th className="table-header-pointed">GAD</th>
                                         <th className="table-header-pointed">OTHERS</th>
-                                        <th className="table-header-pointed">Remarks</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Laptop</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">January 7, 2022</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Marie Sumapay</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">DSLR Camera</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">January 7, 2022</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Marie Sumapay</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
+                                    {
+                                        rows.map((x, k) => {
+                                            const {
+                                                particulars,
+                                                date,
+                                                utilized_for,
+                                                remarks,
+                                                name,
+                                            } = x;
+
+                                            return (
+                                                <tr key={k} className="">
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{particulars}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{date}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{name}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{utilized_for == 'TC' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{utilized_for == 'RJ' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{utilized_for == 'VPA' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{utilized_for == 'GAD' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{utilized_for == 'OTHERS' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
+                                                </tr>
+                                            );
+                                        })
+                                    }
                                 </tbody>
                             </table>
                         </div>
@@ -230,9 +236,8 @@ export default function TableIIA1(props) {
                             className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
                             onClick={() => download.mutate(
                                 {
-                                    "table_name": "PMDV",
-                                    "quarter": "FIRST_2022",
-                                    "field_office_id": "1"
+                                    'table_name': 'PMDV',
+                                    'rows': rows,
                                 }
                             )}
                         >

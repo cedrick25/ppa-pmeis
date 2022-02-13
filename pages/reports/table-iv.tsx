@@ -39,7 +39,7 @@ export default function TableIIA1(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/resource-mobilization/report/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
 
     const preview = useQuery(
         'rows',
@@ -188,319 +188,93 @@ export default function TableIIA1(props) {
                             <table className="table">
                                 <thead className="table-head">
                                     <tr>
-                                        <th className="table-header-pointed">ACTIVITIES UNDERTAKEN/
+                                        <th className="table-header-pointed" rowSpan={4}>ACTIVITIES UNDERTAKEN/
                                             RENDERED FOR WHICH
                                             RESOURCES/ ASSISTANCE
                                             WERE UTILIZED
                                         </th>
-                                        <th className="table-header-pointed">DATE/VENUE</th>
-                                        <th className="table-header-pointed">AMOUNT</th>
+                                        <th className="table-header-pointed" rowSpan={4}>DATE/VENUE</th>
+                                        <th className="table-header-pointed" colSpan={17}>RESOURCES SECURED/ UTILIZED</th>
+                                        <th className="table-header-pointed" rowSpan={4}>RESOURCES SECURED OR FACILITATED BY</th>
+                                    </tr>
+                                    <tr>
+                                        <th className="table-header-pointed" colSpan={5}>CASH</th>
+                                        <th className="table-header-pointed" colSpan={6}>SUPPLIES/ MATERIALS/ GOODS/ OTHERS</th>
+                                        <th className="table-header-pointed" colSpan={6}>TECHNICAL ASSISTANCE</th>
+                                    </tr>
+                                    <tr>
+                                        <th className="table-header-pointed" rowSpan={2}>AMOUNT</th>
+                                        <th className="table-header-pointed" colSpan={4}>SOURCE</th>
+                                        <th className="table-header-pointed" rowSpan={2}>PARTICULARS</th>
+                                        <th className="table-header-pointed" rowSpan={2}>ESTIMATED AMOUNT</th>
+                                        <th className="table-header-pointed" colSpan={4}>SOURCE</th>
+                                        <th className="table-header-pointed" rowSpan={2}>PARTICULARS</th>
+                                        <th className="table-header-pointed" rowSpan={2}>ESTIMATED AMOUNT</th>
+                                        <th className="table-header-pointed" colSpan={4}>SOURCE</th>
+                                    </tr>
+                                    <tr>
                                         <th className="table-header-pointed">NAME</th>
                                         <th className="table-header-pointed">GO</th>
                                         <th className="table-header-pointed">NGO</th>
                                         <th className="table-header-pointed">IND</th>
-                                        <th className="table-header-pointed">PARTICULARS</th>
-                                        <th className="table-header-pointed">ESTIMATED AMOUNT</th>
                                         <th className="table-header-pointed">NAME</th>
                                         <th className="table-header-pointed">GO</th>
                                         <th className="table-header-pointed">NGO</th>
                                         <th className="table-header-pointed">IND</th>
-                                        <th className="table-header-pointed">PARTICULARS</th>
-                                        <th className="table-header-pointed">ESTIMATED AMOUNT</th>
                                         <th className="table-header-pointed">NAME</th>
                                         <th className="table-header-pointed">GO</th>
                                         <th className="table-header-pointed">NGO</th>
                                         <th className="table-header-pointed">IND</th>
-                                        <th className="table-header-pointed">RESOURCES SECURED OR FACILITATED BY</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">1.  THERAPEUTIC      COMMUNITY  (TC)</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Fire Safety and Prevention Seminar</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">1/22/2022 / Brgy. Dela Paz, Pasig City</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">1000</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Daniel Agbat</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Snacks</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">14,625</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Pasig City LGU</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Gerone Mabagay / Troy Tereno / Jeffrey Magbantay</td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">2. RESTORATIVE JUSTICE (RJ)</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">None</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">3. VOLUNTEERISM (VPA)</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">None</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">4. GENDER AND DEVELOPMENT (GAD)</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">None</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">5. PERSONS WITH DISABILITY (PWDs) AND SENIOR CITIZENS</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">None</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">6. OTHERS</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">   (To include LGUs - on detail)</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">None</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
+                                    {
+                                        rows.map((x, k) => {
+                                            const {
+                                                // category,
+                                                activity_name,
+                                                date,
+                                                venue,
+                                                amount,
+                                                cash_source_name,
+                                                cash_source_type,
+                                                materials_id,
+                                                materials_qty,
+                                                material_source_name,
+                                                material_source_type,
+                                                technical_assistance_particulars,
+                                                technical_assistance_amount,
+                                                technical_assistance_name,
+                                                technical_assistance_type,
+                                                resources_secured_by,
+                                            } = x;
+
+                                            return (
+                                                <tr key={k} className="">
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{activity_name}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{`${date} / ${venue}`}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{amount}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{cash_source_name}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{cash_source_type == 'GO' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{cash_source_type == 'NGO' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{cash_source_type == 'IND' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{materials_id}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{materials_qty}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{material_source_name}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{material_source_type == 'GO' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{material_source_type == 'NGO' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{material_source_type == 'IND' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{technical_assistance_particulars}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{technical_assistance_amount}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{technical_assistance_name}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{technical_assistance_type == 'GO' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{technical_assistance_type == 'NGO' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{technical_assistance_type == 'IND' && 'X'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{resources_secured_by}</td>
+                                                </tr>
+                                            );
+                                        })
+                                    }
                                 </tbody>
                             </table>
                         </div>
@@ -509,9 +283,8 @@ export default function TableIIA1(props) {
                             className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
                             onClick={() => download.mutate(
                                 {
-                                    "table_name": "RMIV",
-                                    "quarter": "FOURTH_2021",
-                                    "field_office_id": "1"
+                                    'table_name': 'RMIV',
+                                    'rows': rows,
                                 }
                             )}
                         >

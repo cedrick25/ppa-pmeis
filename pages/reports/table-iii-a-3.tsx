@@ -38,7 +38,7 @@ export default function TableIIA1(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/technical-assistance/report/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
 
     const preview = useQuery(
         'rows',
@@ -207,16 +207,34 @@ export default function TableIIA1(props) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Food Kitchen & Gift Giving</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">DSWD</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">December 15, 2021 / Brgy. Santolan, Pasig City</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">20</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Mariz Aguilera / Troy Terono / Jeffrey Magbantay</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Facilitator</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
+                                {
+                                                rows.map((x, k) => {
+                                                    const {
+                                                        activity_name,
+                                                        agency_name,
+                                                        date,
+                                                        venue,
+                                                        participants_no,
+                                                        participants_type,
+                                                        remarks,
+                                                        role,
+                                                        name,
+                                                    } = x;
+
+                                                    return (
+                                                        <tr key={k} className="">
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{activity_name}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{agency_name}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${date} / ${venue}`}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participants_no}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participants_type}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{name}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{role}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            }
                                 </tbody>
                             </table>
                         </div>
@@ -225,9 +243,8 @@ export default function TableIIA1(props) {
                             className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
                             onClick={() => download.mutate(
                                 {
-                                    "table_name": "SMIIIA3",
-                                    "quarter": "FOURTH_2021",
-                                    "field_office_id": "1"
+                                    'table_name': 'SMIIIA3',
+                                    'rows': rows,
                                 }
                             )}
                         >

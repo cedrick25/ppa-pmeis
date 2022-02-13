@@ -39,7 +39,7 @@ export default function TableIA7(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca7/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
 
     const preview = useQuery(
         'rows',
@@ -183,28 +183,39 @@ export default function TableIA7(props) {
 
             {
                 enabled ? (
-                            <>
-                                <div className="table-container">
-                                    <table className="table">
-                                        <thead className="table-head">
-                                            <tr>
-                                                <th className="table-header-pointed">Particulars</th>
-                                                <th className="table-header-pointed">Form 5</th>
-                                                <th className="table-header-pointed">Form 21</th>
-                                                <th className="table-header-pointed">Form 44</th>
-                                                <th className="table-header-pointed">Form 45</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr>
-                                                <td colSpan={16} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </>
-                        )
-                        : <Block />
+                    <>
+                        <div className="table-container">
+                            <table className="table">
+                                <thead className="table-head">
+                                    <tr>
+                                        <th className="table-header-pointed">Particulars</th>
+                                        <th className="table-header-pointed">Form 5</th>
+                                        <th className="table-header-pointed">Form 21</th>
+                                        <th className="table-header-pointed">Form 44</th>
+                                        <th className="table-header-pointed">Form 45</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colSpan={16} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <Button
+                            className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                            onClick={() => download.mutate(
+                                {
+                                    'table_name': 'TCIA7',
+                                    'rows': rows,
+                                }
+                            )}
+                        >
+                            Download
+                        </Button>
+                    </>
+                )
+                    : <Block />
             }
         </ProtectedRoute >
     );

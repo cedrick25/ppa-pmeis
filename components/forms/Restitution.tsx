@@ -75,7 +75,7 @@ export default function ProcessesConducted({ id = null }) {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Resitution has been Created.');
+                setMessage('Restitution has been Created.');
 
                 setClient(null);
                 setGroup(null);

@@ -39,7 +39,7 @@ export default function TableID(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/id-support/report/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
 
     const preview = useQuery(
         'rows',
@@ -183,65 +183,67 @@ export default function TableID(props) {
             </form>
 
             {
-                enabled ? (
-                    <>
-                        <div className="table-container">
-                            <table className="table">
-                                <thead className="table-head">
-                                    <tr>
-                                        <th className="table-header-pointed">Name</th>
-                                        <th className="table-header-pointed">Program</th>
-                                        <th className="table-header-pointed">Field Office Assisted</th>
-                                        <th className="table-header-pointed">Activity</th>
-                                        <th className="table-header-pointed">Date/Venue</th>
-                                        <th className="table-header-pointed">Assistance Rendered</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Jeffrey Magbantay</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">RJ</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">NCR Pasig Field Office</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Meeting the victims family</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">October 24, 2021 / Brgy. Dela Paz, Pasig City</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Monitoring</td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Melissa Femiliano</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">TC</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">NCR Pasig Field Office</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Pre-morning meeting</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">October 7, 2021 / Brgy. Rosario, Pasig City</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Facilitator</td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Mariz Aguilera</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">TC</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">NCR Pasig Field Office</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Job Functions</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">November 8, 2021 / Brgy. Dela Paz, Pasig City</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Facilitator</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
+                preview.isLoading
+                    ? <Block>Loading...</Block>
+                    : (preview.isError || !preview.data?.data?.data || preview.data?.data?.data?.items?.length <= 0)
+                        ? <Block />
+                        : (
+                            <>
+                                <div className="table-container">
+                                    <table className="table">
+                                        <thead className="table-head">
+                                            <tr>
+                                                <th className="table-header-pointed">Name</th>
+                                                <th className="table-header-pointed">Program</th>
+                                                <th className="table-header-pointed">Field Office Assisted</th>
+                                                <th className="table-header-pointed">Activity</th>
+                                                <th className="table-header-pointed">Date/Venue</th>
+                                                <th className="table-header-pointed">Assistance Rendered</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {
+                                                rows.map((x, k) => {
+                                                    const {
+                                                        program,
+                                                        activity,
+                                                        date,
+                                                        venue,
+                                                        assistance_rendered,
+                                                        field_office,
+                                                        name,
+                                                    } = x;
 
-                        <Button
-                            className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                            onClick={() => download.mutate(
-                                {
-                                    "table_name": "ID",
-                                    "type": "Personnel",
-                                    "quarter": "FOURTH_2021",
-                                    "field_office_id": "1"
-                                }
-                            )}
-                        >
-                            Download
-                        </Button>
-                    </>
-                )
-                    : <Block />
+                                                    return (
+                                                        <tr key={k} className="">
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{name}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{program}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{field_office}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{activity}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${date} / ${venue}`}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{assistance_rendered}</td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <Button
+                                    type="submit"
+                                    className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                                    onClick={() => download.mutate(
+                                        {
+                                            'table_name': 'ID',
+                                            'rows': rows,
+                                        }
+                                    )}
+                                >
+                                    Download
+                                </Button>
+                            </>
+                        )
             }
         </ProtectedRoute >
     );

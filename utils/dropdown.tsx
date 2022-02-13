@@ -68,3 +68,52 @@ export const offenseCategories = [
         'value': 'NDO',
     },
 ];
+
+export const personTypes = [
+    {
+        'label': 'Personnel',
+        'value': 'Personnel',
+    },
+    {
+        'label': 'Volunteer Probation Assistant',
+        'value': 'VPA',
+    },
+];
+
+export const reportTypes = [
+    {
+        'label': 'TC',
+        'value': 'TC',
+    },
+    {
+        'label': 'RJ',
+        'value': 'RJ',
+    },
+    {
+        'label': 'VPA',
+        'value': 'VPA',
+    },
+    {
+        'label': 'GAD',
+        'value': 'GAD',
+    },
+    {
+        'label': 'OTHERS',
+        'value': 'OTHERS',
+    },
+];
+
+export const sourceTypes = [
+    {
+        'label': 'GO',
+        'value': 'GO',
+    },
+    {
+        'label': 'NGO',
+        'value': 'NGO',
+    },
+    {
+        'label': 'IND',
+        'value': 'IND',
+    },
+];
