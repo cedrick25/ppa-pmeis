@@ -39,7 +39,7 @@ export default function TableIIA1(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/jail-decogenstion/report/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
 
     const preview = useQuery(
         'rows',
@@ -207,36 +207,43 @@ export default function TableIIA1(props) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">01/07/2022</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">BJMP Pasig City</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Troy Terono</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">01/15/2022</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">BJMP Pasig City</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">1</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Troy Terono</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
+                                    {
+                                        rows.map((x, k) => {
+                                            const {
+                                                date,
+                                                name_address,
+                                                jail_venue,
+                                                jail_office,
+                                                probation,
+                                                clemency,
+                                                referral_pao,
+                                                referral_prosecution,
+                                                referral_others,
+                                                gcta,
+                                                recognizance,
+                                                person_responsible,
+                                                remarks,
+                                            } = x;
+
+                                            return (
+                                                <tr key={k} className="">
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{date}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{name_address}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{jail_venue == '1' && '/'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{jail_office == '1' && '/'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{probation}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{clemency}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{referral_pao}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{referral_prosecution}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{referral_others}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{gcta}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{recognizance}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{person_responsible}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
+                                                </tr>
+                                            );
+                                        })
+                                    }
                                 </tbody>
                             </table>
                         </div>
@@ -246,8 +253,7 @@ export default function TableIIA1(props) {
                             onClick={() => download.mutate(
                                 {
                                     "table_name": "JDVIA1",
-                                    "quarter": "FIRST_2022",
-                                    "field_office_id": "1"
+                                    'rows': rows,
                                 }
                             )}
                         >

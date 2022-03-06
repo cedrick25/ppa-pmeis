@@ -206,7 +206,7 @@ export default function TableIIIA1(props) {
                                 </thead>
                                 <tbody>
                                 {
-                                                rows[1].map((x, k) => {
+                                                rows && Object.values(rows).map(o => o.map((x, k) => {
                                                     const {
                                                         activity_name,
                                                         date,
@@ -231,7 +231,7 @@ export default function TableIIIA1(props) {
                                                             <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
                                                         </tr>
                                                     );
-                                                })
+                                                }))
                                             }
                                 </tbody>
                             </table>
@@ -240,7 +240,7 @@ export default function TableIIIA1(props) {
                             className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
                             onClick={() => download.mutate(
                                 {
-                                    'table_name': 'SMIIIA1',
+                                    'table_name': 'SMIIIA2',
                                     'rows': rows,
                                 }
                             )}

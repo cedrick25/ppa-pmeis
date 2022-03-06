@@ -206,7 +206,7 @@ export default function TableIIIA2(props) {
                                 </thead>
                                 <tbody>
                                 {
-                                                rows[1].map((x, k) => {
+                                                rows && Object.values(rows).map(o => o.map((x, k) => {
                                                     const {
                                                         activity_name,
                                                         date,
@@ -231,7 +231,7 @@ export default function TableIIIA2(props) {
                                                             <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
                                                         </tr>
                                                     );
-                                                })
+                                                }))
                                             }
                                 </tbody>
                             </table>

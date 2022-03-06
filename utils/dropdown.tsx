@@ -117,3 +117,67 @@ export const sourceTypes = [
         'value': 'IND',
     },
 ];
+
+export const jailVenues = [
+    {
+        'label': 'Jail',
+        'value': 'JAIL',
+    },
+    {
+        'label': 'Office',
+        'value': 'OFFICE',
+    },
+];
+
+export const specialAssignmentTypes = [
+    {
+        'label': 'Special Assignment',
+        'value': 'SPECIAL_ASSIGNMENT',
+    },
+    {
+        'label': 'Mischellaneous Activities',
+        'value': 'MISCELLANEOUS_ACTIVITIES',
+    },
+];
+
+export const specialAssignmentSubTypes = [
+    {
+        'label': 'National',
+        'value': 'national',
+    },
+    {
+        'label': 'Regional',
+        'value': 'regional',
+    },
+    {
+        'label': 'Field Office',
+        'value': 'field_office',
+    },
+];
+
+export const supportTypes = [
+    {
+        'label': 'TC',
+        'value': 'TC',
+    },
+    {
+        'label': 'RJ',
+        'value': 'RJ',
+    },
+    {
+        'label': 'VPA',
+        'value': 'VPA',
+    },
+    {
+        'label': 'GAD',
+        'value': 'GAD',
+    },
+    {
+        'label': 'PWD / SC',
+        'value': 'PWDSC',
+    },
+    {
+        'label': 'OTHERS',
+        'value': 'OTHERS',
+    },
+];
