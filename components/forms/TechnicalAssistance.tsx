@@ -6,7 +6,6 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
-import PersonTypeDropdown from '../../components/partials/PersonTypeDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
 import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
@@ -162,9 +161,9 @@ export default function ProcessesConducted({ id = null }) {
                     {
                         session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                            <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
+                            <label htmlFor="fieldOfficeId" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
-                                id="field_office"
+                                id="fieldOfficeId"
                                 region={region}
                                 value={fieldOffice}
                                 onChange={setFieldOffice}

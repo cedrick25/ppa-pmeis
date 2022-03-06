@@ -14,7 +14,7 @@ import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import { validate } from '../../utils/validation';
 import dayjs from 'dayjs';
 
-export default function TableIIA1(props) {
+export default function TableIIIA2(props) {
     const { data: session } = useSession();
     const [errors, setErrors] = useState({});
     const [enabled, setEnabled] = useState(false);
@@ -39,7 +39,7 @@ export default function TableIIA1(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/social-marketing/report/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/MEETINGS_PARTICIPATIONS`);
 
     const preview = useQuery(
         'rows',
@@ -63,7 +63,7 @@ export default function TableIIA1(props) {
             const tempLink = document.createElement('a');
 
             tempLink.href = file;
-            tempLink.setAttribute('download', 'Table III.A.2.xlsx');
+            tempLink.setAttribute('download', 'Table III.A.1.xlsx');
             document.body.appendChild(tempLink);
             tempLink.click();
         },
@@ -107,11 +107,7 @@ export default function TableIIA1(props) {
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
             <h1 className="page-title">Table III.A.2</h1>
-            <h2 className="text-sm my-5 font-semibold">MEETINGS/PARTICIPATIONS IN PEACE AND ORDER
-                COUNCIL (POC)/ANTI-DRUG ABUSE COUNCIL
-                (CADAC)/MANAGEMENT SCREENING AND
-                EVALUATION COMMITTEE (MSEC), DDB
-                AUTHORIZED REPRESENTATIVE, ETC.</h2>
+            <h2 className="text-sm my-5 font-semibold">MEETINGS /PARTICIPATIONS IN PEACE & ORDER COUNCIL (POC)/ ANTI-DRUG ABUSE COUNCIL (CADAC)/ MANAGEMENT SCREENING & EVALUATION COMMITTEE (MSEC), DDB AUTHORIZED REPRESENTATIVE, ETC.</h2>
 
             <form action="" onSubmit={onFormSubmit}>
                 <div className="flex space-x-5 mb-10 text-sm">
@@ -140,6 +136,7 @@ export default function TableIIA1(props) {
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
+
                     {
                         session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
                         && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
@@ -208,98 +205,43 @@ export default function TableIIA1(props) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">1.  Peace and Order Councils (POC) / Anti-Drug Abuse Council ( CADAC)/</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">     Government Information Officers  League, MSEC, etc.</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Lunch Meeting with Court Judges, CADAC Focal Personnel and, </td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">October 4. 2021 / Brgy. Santolan, Pasig City</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Mariz Aguilera Troy Tereno</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Participant</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Balai Silangan Reformation and Rehabilitation Center Personnel</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">2.  Others (Attendance/ Participation in significant events </td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">            as representative of the Agency)</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">None</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
+                                {
+                                                rows[1].map((x, k) => {
+                                                    const {
+                                                        activity_name,
+                                                        date,
+                                                        venue,
+                                                        participants,
+                                                        participant_type,
+                                                        remarks,
+                                                        personnel_name,
+                                                        personnel_role,
+                                                        vpa_name,
+                                                        vpa_role,
+                                                    } = x;
+
+                                                    return (
+                                                        <tr key={k} className="">
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{activity_name}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${date} / ${venue}`}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participants}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participant_type}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${personnel_name} / ${personnel_role}`}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${vpa_name} / ${vpa_role}`}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            }
                                 </tbody>
                             </table>
                         </div>
-
                         <Button
                             className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
                             onClick={() => download.mutate(
                                 {
-                                    "table_name": "SMIIIA2",
-                                    "quarter": "FOURTH_2021",
-                                    "field_office_id": "1"
+                                    'table_name': 'SMIIIA2',
+                                    'rows': rows,
                                 }
                             )}
                         >

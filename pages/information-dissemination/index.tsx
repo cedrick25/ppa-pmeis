@@ -24,7 +24,7 @@ export default function InformationDissemination(props) {
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/id-support/list`);
+    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/social-marketing/list`);
     const {
         isLoading,
         isError,
@@ -53,7 +53,7 @@ export default function InformationDissemination(props) {
         setIsModalVisible(true);
     };
 
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/id-support/delete/${id}`), {
+    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/social-marketing/delete/${id}`), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setModalState('SUCCESS');
@@ -105,11 +105,11 @@ export default function InformationDissemination(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
-                                                <th className="table-header w-72 whitespace-nowrap">Date</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Program</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Activity</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Date</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Venue</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Assistance Rendered</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Participants</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Remarks</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
@@ -117,24 +117,24 @@ export default function InformationDissemination(props) {
                                             {
                                                 response.data.data.map(row => {
                                                     const {
-                                                        id,
+                                                        socialMarketingId,
+                                                        activityName, 
                                                         date,
-                                                        program, 
-                                                        activity, 
                                                         venue, 
-                                                        assistanceRendered,
+                                                        participants, 
+                                                        remarks,
                                                     } = row;
 
                                                     return (
-                                                        <tr key={id} className="">
+                                                        <tr key={socialMarketingId} className="">
+                                                            <td className="table-data">{activityName}</td>
                                                             <td className="table-data whitespace-normal">{dayjs(date).format('MMM DD, YYYY')}</td>
-                                                            <td className="table-data">{program}</td>
-                                                            <td className="table-data">{activity}</td>
                                                             <td className="table-data">{venue}</td>
-                                                            <td className="table-data">{assistanceRendered}</td>
+                                                            <td className="table-data">{participants}</td>
+                                                            <td className="table-data">{remarks}</td>
                                                             <td className="table-data table-controls">
                                                                 <DeleteLink
-                                                                    onClick={() => showConfirmation(id)}
+                                                                    onClick={() => showConfirmation(socialMarketingId)}
                                                                     className="text-xs uppercase"
                                                                 />
                                                             </td>

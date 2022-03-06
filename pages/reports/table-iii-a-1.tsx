@@ -14,7 +14,7 @@ import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import { validate } from '../../utils/validation';
 import dayjs from 'dayjs';
 
-export default function TableIIA1(props) {
+export default function TableIIIA1(props) {
     const { data: session } = useSession();
     const [errors, setErrors] = useState({});
     const [enabled, setEnabled] = useState(false);
@@ -39,7 +39,7 @@ export default function TableIIA1(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/social-marketing/report/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/INFORMATION_DISSEMINATION`);
 
     const preview = useQuery(
         'rows',
@@ -205,52 +205,34 @@ export default function TableIIA1(props) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">1.  Fora, symposia  (Planned, coordinated, organized with</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">     program and topics, personnel/ VPAs with specific roles, letter</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">          request (if applicable), with target number of participants and</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">          content limited to programs and services of the Agency.)</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">          2.  Publication/ Press Releases/ TV / Radio Interviews/ Guestings GMA News 24/7</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">December 7, 2021 / Pasig City Hall</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Mellisa Femiliano / Interviewee</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
+                                {
+                                                rows[1].map((x, k) => {
+                                                    const {
+                                                        activity_name,
+                                                        date,
+                                                        venue,
+                                                        participants,
+                                                        participant_type,
+                                                        remarks,
+                                                        personnel_name,
+                                                        personnel_role,
+                                                        vpa_name,
+                                                        vpa_role,
+                                                    } = x;
+
+                                                    return (
+                                                        <tr key={k} className="">
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{activity_name}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${date} / ${venue}`}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participants}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participant_type}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${personnel_name} / ${personnel_role}`}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${vpa_name} / ${vpa_role}`}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
+                                                        </tr>
+                                                    );
+                                                })
+                                            }
                                 </tbody>
                             </table>
                         </div>
@@ -258,9 +240,8 @@ export default function TableIIA1(props) {
                             className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
                             onClick={() => download.mutate(
                                 {
-                                    "table_name": "SMIIIA1",
-                                    "quarter": "FOURTH_2021",
-                                    "field_office_id": "1"
+                                    'table_name': 'SMIIIA1',
+                                    'rows': rows,
                                 }
                             )}
                         >

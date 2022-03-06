@@ -12,6 +12,7 @@ import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import BooleanDropdown from '../../components/partials/BooleanDropdown';
 import OffenseCategoryDropdown from '../../components/partials/OffenseCategoryDropdown';
 import ClientTypeDropdown from '../../components/partials/ClientTypeDropdown';
+import ClientRemarksDropdown from '../../components/partials/ClientRemarksDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -37,6 +38,7 @@ export default function Client({ id = null }) {
     const { value: clientType, setValue: setClientType } = useInput('');
     const { value: supervisionStart, setValue: setSupervisionStart, bind: bindSupervisionStart, reset: resetSupervisionStart } = useInput('');
     const { value: supervisionEnd, setValue: setSupervisionEnd, bind: bindSupervisionEnd, reset: resetSupervisionEnd } = useInput('');
+    const { value: clientRemarks, setValue: setClientRemarks } = useInput('');
 
     useEffect(() => {
         if (session?.user?.roles && !Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
@@ -65,6 +67,7 @@ export default function Client({ id = null }) {
                 offense_category,
                 supervision_start,
                 supervision_end,
+                client_remarks_id
             } = response.data.data;
 
             setFirstName(first_name);
@@ -79,6 +82,7 @@ export default function Client({ id = null }) {
             setSupervisionEnd(supervision_end);
             setRegion(region_id);
             setFieldOffice(field_office_id);
+            setClientRemarks(client_remarks_id);
             setSeniorCitizen(!!parseInt(is_senior_citizen));
             setPwd(!!parseInt(is_pwd));
         },
@@ -113,6 +117,7 @@ export default function Client({ id = null }) {
                 setPwd(null);
                 setClientType(null);
                 setOffenseCategory(null);
+                setClientRemarks(null);
                 resetSupervisionStart();
                 resetSupervisionEnd();
             } else {
@@ -180,6 +185,7 @@ export default function Client({ id = null }) {
             offenseCategory: offenseCategory && (typeof offenseCategory === 'object' ? offenseCategory.value : offenseCategory),
             supervisionStart,
             supervisionEnd,
+            clientRemarksId: clientRemarks && (typeof clientRemarks === 'object' ? clientRemarks.value : clientRemarks),
             cmisId: 1,
         };
 
@@ -200,6 +206,7 @@ export default function Client({ id = null }) {
             ['offenseCategory', fields.offenseCategory, 'required', 'Offense Category'],
             ['supervisionStart', fields.supervisionStart, 'required', 'Supervision Start'],
             ['supervisionEnd', fields.supervisionEnd, 'required', 'Supervision End'],
+            ['clientRemarks', fields.clientRemarksId, 'required', 'Client Remarks'],
         ];
 
         console.log(fields)
@@ -409,6 +416,19 @@ export default function Client({ id = null }) {
                             required
                         />
                         <p className="form-error-message">{errors.supervisionEnd}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="client_remarks" className="font-semibold text-gray-500">Client Remarks</label>
+                        <ClientRemarksDropdown
+                            id="client_remarks"
+                            value={clientRemarks}
+                            onChange={setClientRemarks}
+                            hasError={errors.clientRemarks}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.clientRemarks}</p>
                     </div>
                 </div>
 

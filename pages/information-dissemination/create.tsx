@@ -1,5 +1,5 @@
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
-import Form from '../../components/forms/InformationDissemination';
+import Form from '../../components/forms/SocialMarketing';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 
@@ -15,7 +15,7 @@ export default function CreateInformationDissemination() {
                     Create
                 </h1>
 
-                <Form />
+                <Form type="INFORMATION_DISSEMINATION"/>
             </div>
         </ProtectedRoute>
     );
