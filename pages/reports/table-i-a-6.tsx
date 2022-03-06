@@ -1,42 +1,46 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
+import { useSession } from 'next-auth/react'
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
-import Modal from '../../components/partials/Modal';
 
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Block from '../../components/partials/placeholders/Block';
 import Button from '../../components/partials/Button';
 import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
+import RegionDropdown from '../../components/partials/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import { validate } from '../../utils/validation';
 
-export default function TableIA6(props) {
+export default function TableIA2(props) {
+    const { data: session } = useSession();
     const [errors, setErrors] = useState({});
     const [enabled, setEnabled] = useState(false);
 
     const [rows, setRows] = useState([]);
-    const [remarks, setRemarks] = useState([]);
     const [fsi, setFsi] = useState([]);
-
-    const { value: csToOtherField, bind: bindCsToOtherField } = useInput('');
-    const { value: diedWithNoReport, bind: bindDiedWithNoReport } = useInput('');
-    const { value: absconded, bind: bindAbsconded } = useInput('');
-    const { value: inJail, bind: bindInJail } = useInput('');
-    const { value: withAilment, bind: bindWithAilment } = useInput('');
-    const { value: onTravelAbroad, bind: bindOnTravelAbroad } = useInput('');
-    const { value: casesDropped, bind: bindCasesDropped } = useInput('');
-    const { value: casesPending, bind: bindCasesPending } = useInput('');
-    const { value: others, bind: bindOthers } = useInput('');
 
     const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
-    const [isModalVisible, setIsModalVisible] = useState(false);
+    useEffect(() => {
+        if (session?.user?.roles) {
+            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+            }
+
+            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
+                setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+            }
+        }
+    }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca2-6-8/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/FTMDO`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca2-6-8/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/FTMDO`);
 
     const preview = useQuery(
         'rows',
@@ -81,11 +85,14 @@ export default function TableIA6(props) {
 
         const fields = {
             quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
+            fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
         };
 
         const validationConfig = [
             ['year', year, 'required', 'Year'],
             ['quarter', fields.quarterId, 'required', 'Quarter'],
+            ['region', region, 'required', 'Region'],
+            ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
         ];
 
         // Send request to API
@@ -100,7 +107,6 @@ export default function TableIA6(props) {
             }
         );
     };
-
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
@@ -134,6 +140,39 @@ export default function TableIA6(props) {
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
+
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                            <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
+                            <RegionDropdown
+                                id="region"
+                                value={region}
+                                onChange={e => {
+                                    setRegion(e);
+                                    setFieldOffice(null);
+                                }}
+                                hasError={errors.region}
+                            />
+                            <p className="form-error-message">{errors.region}</p>
+                        </div>
+                    }
+
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                            <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
+                            <FieldOfficeDropdown
+                                id="field_office"
+                                region={region}
+                                value={fieldOffice}
+                                onChange={setFieldOffice}
+                                isDisabled={!region}
+                                hasError={errors.fieldOffice}
+                            />
+                            <p className="form-error-message">{errors.fieldOffice}</p>
+                        </div>
+                    }
 
                     <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <Button
@@ -210,8 +249,6 @@ export default function TableIA6(props) {
                                         <tbody>
                                             {
                                                 Object.values(rows).map((row, key) => {
-
-                                                    console.log(row)
                                                     const {
                                                         last_name,
                                                         first_name,
@@ -227,6 +264,7 @@ export default function TableIA6(props) {
                                                         phase,
                                                         quarter,
                                                         month_quarter,
+                                                        remarks,
                                                     } = row;
 
 
@@ -291,16 +329,7 @@ export default function TableIA6(props) {
                                                                     [key]: e.target.value
                                                                 }))}
                                                             />}</td>
-                                                            <td className="border border-gray-100">
-                                                                <Input
-                                                                    type="text"
-                                                                    value={remarks[key]}
-                                                                    onChange={e => setRemarks(remarks => ({
-                                                                        ...remarks,
-                                                                        [key]: e.target.value
-                                                                    }))}
-                                                                />
-                                                            </td>
+                                                            <td className="border border-gray-100">{remarks}</td>
                                                         </tr>
                                                     );
                                                 })
@@ -312,137 +341,18 @@ export default function TableIA6(props) {
                                 <Button
                                     type="submit"
                                     className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                                    onClick={() => setIsModalVisible(true)}
+                                    onClick={() => download.mutate(
+                                        {
+                                            'table_name': 'TCIA2',
+                                            'rows': Object.values(rows).map((x, k) => ({
+                                                ...x,
+                                                month_quarter_fsi: fsi[k] ? [x.quarter] : [],
+                                            })),
+                                        }
+                                    )}
                                 >
                                     Download
                                 </Button>
-
-                                <Modal
-                                    visible={isModalVisible}
-                                    onClose={() => setIsModalVisible(false)}
-                                    title="Download Table I.A.6"
-                                >
-                                    <div className="text-sm w-full">
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="cs_to_other_field" className="font-semibold text-gray-500">On CS to other Field Offices</label>
-                                                <Input
-                                                    type="text"
-                                                    id="cs_to_other_field"
-                                                    {...bindCsToOtherField}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="died_with_no_report" className="font-semibold text-gray-500">Died w/ no report submitted to Court</label>
-                                                <Input
-                                                    type="text"
-                                                    id="died_with_no_report"
-                                                    {...bindDiedWithNoReport}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="absconded_with_no_report" className="font-semibold text-gray-500">Absconded  w/ no report submitted to Court</label>
-                                                <Input
-                                                    type="text"
-                                                    id="absconded_with_no_report"
-                                                    {...bindAbsconded}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="in_jail_with_no_report" className="font-semibold text-gray-500">In Jail with no report submitted to Court</label>
-                                                <Input
-                                                    type="text"
-                                                    id="in_jail_with_no_report"
-                                                    {...bindInJail}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="with_serious_ailment" className="font-semibold text-gray-500">With Serious Ailment</label>
-                                                <Input
-                                                    type="text"
-                                                    id="with_serious_ailment"
-                                                    {...bindWithAilment}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="on_travel_abroad" className="font-semibold text-gray-500">On Travel Abroad (with permit)</label>
-                                                <Input
-                                                    type="text"
-                                                    id="on_travel_abroad"
-                                                    {...bindOnTravelAbroad}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="supervision_cases_dropped" className="font-semibold text-gray-500">Supervision cases dropped (Terminated, Revoked, Transferred)</label>
-                                                <Input
-                                                    type="text"
-                                                    id="supervision_cases_dropped"
-                                                    {...bindCasesDropped}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="cases_pending_in_court" className="font-semibold text-gray-500">Case/ s pending in Court </label>
-                                                <Input
-                                                    type="text"
-                                                    id="cases_pending_in_court"
-                                                    {...bindCasesPending}
-                                                />
-                                            </div>
-                                        </div>
-                                        <div className="flex flex-col w-full pt-3">
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="others" className="font-semibold text-gray-500">Others</label>
-                                                <Input
-                                                    type="text"
-                                                    id="others"
-                                                    {...bindOthers}
-                                                />
-                                            </div>
-                                        </div>
-
-
-                                        <Button
-                                            className="w-full py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                                            onClick={() => download.mutate(
-                                                {
-                                                    'table_name': 'TCIA6',
-                                                    'rows': Object.values(rows).map((x, k) => ({
-                                                        ...x,
-                                                        remarks: remarks[k],
-                                                        month_quarter_fsi: fsi[k] ? [x.quarter] : [],
-                                                    })),
-                                                    'footer': {
-                                                        'cs_to_other_field': csToOtherField,
-                                                        'died_with_no_report': diedWithNoReport,
-                                                        'absconded_with_no_report': absconded,
-                                                        'in_jail_with_no_report': inJail,
-                                                        'with_serious_ailment': withAilment,
-                                                        'on_travel_abroad': onTravelAbroad,
-                                                        'supervision_cases_dropped': casesDropped,
-                                                        'cases_pending_in_court': casesPending,
-                                                        'others': others,
-                                                    }
-                                                }
-                                            )}
-                                        >
-                                            Download
-                                        </Button>
-                                    </div>
-                                </Modal>
                             </>
                         )
             }

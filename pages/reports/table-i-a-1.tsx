@@ -362,7 +362,7 @@ export default function TableIA1(props) {
                                                             <td className="table-data whitespace-nowrap border border-gray-100">{petitioners}</td>
                                                             <td className="table-data whitespace-nowrap border border-gray-100">{terminated}</td>
                                                             <td className="table-data whitespace-nowrap border border-gray-100">{resource_person.map(x => `${x.type} ${x.full_name}`).join(', ')}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{role.join(', ')}</td>
+                                                            <td className="table-data whitespace-nowrap border border-gray-100">{role}</td>
                                                             <td className="table-data whitespace-nowrap border border-gray-100">{
                                                                 `${remarks} ${(remarks_id == 1 && `(${trees_planted} trees planted)`)
                                                                 }`

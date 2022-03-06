@@ -197,7 +197,7 @@ export default function TableIA7(props) {
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td colSpan={16} className="table-data text-lg p-10 font-semibold text-red-900">An error occurred. Please try again later.</td>
+                                        <td colSpan={16} className="table-data text-lg p-10 font-semibold">Can't display preview.</td>
                                     </tr>
                                 </tbody>
                             </table>

@@ -230,6 +230,7 @@ export default function Session({ id = null }) {
                 VPA: resourcePersons && (typeof resourcePersons === 'object' ? resourcePersons.map(x => parseInt(typeof x === 'object' ? x.value : x)) : resourcePersons) || [],
                 PPO: facilitators && (typeof facilitators === 'object' ? facilitators.map(x => parseInt(typeof x === 'object' ? x.value : x)) : facilitators) || [],
             },
+            role: 'Facilitator',
             createdBy: 1
         };
 
