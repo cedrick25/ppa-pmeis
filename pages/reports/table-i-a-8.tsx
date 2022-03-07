@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
+import { useSession } from 'next-auth/react'
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 
@@ -9,9 +10,12 @@ import Block from '../../components/partials/placeholders/Block';
 import Button from '../../components/partials/Button';
 import YearDropdown from '../../components/partials/YearDropdown';
 import QuarterDropdown from '../../components/partials/QuarterDropdown';
+import RegionDropdown from '../../components/partials/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import { validate } from '../../utils/validation';
 
 export default function TableIA8(props) {
+    const { data: session } = useSession();
     const [errors, setErrors] = useState({});
     const [enabled, setEnabled] = useState(false);
 
@@ -23,9 +27,11 @@ export default function TableIA8(props) {
 
     const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca2-6-8/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/Pet`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca2-6-8/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/Pet`);
 
     const preview = useQuery(
         'rows',
@@ -44,7 +50,7 @@ export default function TableIA8(props) {
     );
 
     // Fetch data
-    const getRows2 = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca2-6-8/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/Tern`);
+    const getRows2 = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca2-6-8/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/Tern`);
 
     const preview2 = useQuery(
         'rows2',
@@ -89,11 +95,14 @@ export default function TableIA8(props) {
 
         const fields = {
             quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
+            fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
         };
 
         const validationConfig = [
             ['year', year, 'required', 'Year'],
             ['quarter', fields.quarterId, 'required', 'Quarter'],
+            ['region', region, 'required', 'Region'],
+            ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
         ];
 
         // Send request to API
@@ -142,6 +151,39 @@ export default function TableIA8(props) {
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
+
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                            <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
+                            <RegionDropdown
+                                id="region"
+                                value={region}
+                                onChange={e => {
+                                    setRegion(e);
+                                    setFieldOffice(null);
+                                }}
+                                hasError={errors.region}
+                            />
+                            <p className="form-error-message">{errors.region}</p>
+                        </div>
+                    }
+
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                            <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
+                            <FieldOfficeDropdown
+                                id="field_office"
+                                region={region}
+                                value={fieldOffice}
+                                onChange={setFieldOffice}
+                                isDisabled={!region}
+                                hasError={errors.fieldOffice}
+                            />
+                            <p className="form-error-message">{errors.fieldOffice}</p>
+                        </div>
+                    }
 
                     <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <Button
