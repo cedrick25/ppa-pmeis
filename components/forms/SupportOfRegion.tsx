@@ -28,10 +28,10 @@ export default function SupportOfRegion({ id = null }) {
     const { value: subCategory, setValue: setSubCategory } = useInput('');
 
     const { value: particulars, bind: bindParticulars, reset: resetParticulars } = useInput('');
-    const { value: amount, bind: bindAmount, reset: resetAmount } = useInput('');
+    const { value: amount, setValue: setAmount, reset: resetAmount } = useInput('');
 
-    const { value: attributableCost, bind: bindAttributableCost, reset: resetAttributableCost } = useInput('');
-    const { value: totalAmount, bind: bindTotalAmount, reset: resetTotalAmount } = useInput('');
+    const { value: attributableCost, setValue: setAttributableCost, reset: resetAttributableCost } = useInput('');
+    const { value: totalAmount, setValue: setTotalAmount, reset: resetTotalAmount } = useInput('');
 
     const { value: date, bind: bindDate, reset: resetDate } = useInput('');
     const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
@@ -209,7 +209,7 @@ export default function SupportOfRegion({ id = null }) {
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="particulars" className="font-semibold text-gray-500">Particulars</label>
                         <Input
-                            type="number"
+                            type="text"
                             id="particulars"
                             {...bindParticulars}
                             hasError={errors.particulars}
@@ -221,7 +221,13 @@ export default function SupportOfRegion({ id = null }) {
                         <Input
                             type="number"
                             id="amount"
-                            {...bindAmount}
+                            onChange={e => {
+                                const { value } = e.target;
+
+                                setAmount(value);
+                                setTotalAmount(parseInt(value) + parseInt(attributableCost));
+                            }}
+                            value={amount}
                             hasError={errors.amount}
                         />
                         <p className="form-error-message">{errors.amount}</p>
@@ -234,7 +240,13 @@ export default function SupportOfRegion({ id = null }) {
                         <Input
                             type="number"
                             id="attributableCost"
-                            {...bindAttributableCost}
+                            onChange={e => {
+                                const { value } = e.target;
+
+                                setAttributableCost(value);
+                                setTotalAmount(parseInt(amount) + parseInt(value));
+                            }}
+                            value={attributableCost}
                             hasError={errors.attributableCost}
                         />
                         <p className="form-error-message">{errors.attributableCost}</p>
@@ -244,8 +256,9 @@ export default function SupportOfRegion({ id = null }) {
                         <Input
                             type="number"
                             id="totalAmount"
-                            {...bindTotalAmount}
+                            value={totalAmount}
                             hasError={errors.totalAmount}
+                            disabled
                         />
                         <p className="form-error-message">{errors.totalAmount}</p>
                     </div>
