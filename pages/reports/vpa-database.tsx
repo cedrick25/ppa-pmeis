@@ -39,7 +39,7 @@ export default function TableIC3(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/database/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/database/by/${(typeof region === 'object' ? region.value : region)}`);
 
     const preview = useQuery(
         'rows',
@@ -87,8 +87,8 @@ export default function TableIC3(props) {
         };
 
         const validationConfig = [
-            ['year', year, 'required', 'Year'],
-            ['quarter', fields.quarterId, 'required', 'Quarter'],
+            ['year', year, '', 'Year'],
+            ['quarter', fields.quarterId, '', 'Quarter'],
         ];
 
         // Send request to API
@@ -111,7 +111,7 @@ export default function TableIC3(props) {
 
             <form action="" onSubmit={onFormSubmit}>
                 <div className="flex space-x-5 mb-10 text-sm">
-                    <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                    {/* <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
                         <YearDropdown
                             id="year"
@@ -135,7 +135,7 @@ export default function TableIC3(props) {
                             isDisabled={!year}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
-                    </div>
+                    </div> */}
 
                     {
                         session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
@@ -154,7 +154,7 @@ export default function TableIC3(props) {
                         </div>
                     }
 
-                    {
+                    {/* {
                         session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
                         && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
@@ -168,7 +168,7 @@ export default function TableIC3(props) {
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
-                    }
+                    } */}
 
                     <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <Button
@@ -211,18 +211,18 @@ export default function TableIC3(props) {
                                             {
                                                 rows['volunteers'].map((row, k) =>
                                                     <tr key={k} className="">
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{`${row.lastName}, ${row.firstName} ${row.middleName}`}</td>
+                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{`${row.last_name}, ${row.first_name} ${row.middle_name}`}</td>
                                                         <td className="table-data whitespace-nowrap border border-gray-100 text-center"></td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{dayjs(row.dateAppointed).format('MM-DD-YYYY')}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.presentAddress}</td>
+                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{dayjs(row.date_appointed).format('MM-DD-YYYY')}</td>
+                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.present_address}</td>
                                                         <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.height}</td>
                                                         <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.weight}</td>
                                                         <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.gender}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{dayjs(row.dateOfBirth).format('MM-DD-YYYY')}</td>
+                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{dayjs(row.date_of_birth).format('MM-DD-YYYY')}</td>
                                                         <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.age}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.civilStatus}</td>
+                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.civil_status}</td>
                                                         <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.religion}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.educationAttainment}</td>
+                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.education_attainment}</td>
                                                         <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.occupation}</td>
                                                     </tr>
                                                 )
@@ -237,11 +237,7 @@ export default function TableIC3(props) {
                                     onClick={() => download.mutate(
                                         {
                                             'table_name': 'VPADatabase',
-                                            "header": {
-                                                "fieldOffice": "Quezon City Parole And Probation Office No. 1",
-                                                "region": "NCR"
-                                            },
-                                            'volunteers': rows,
+                                            ...rows,
                                         }
                                     )}
                                 >
