@@ -8,8 +8,7 @@ import Input from '../../components/partials/Input';
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Block from '../../components/partials/placeholders/Block';
 import Button from '../../components/partials/Button';
-import YearDropdown from '../../components/partials/YearDropdown';
-import QuarterDropdown from '../../components/partials/QuarterDropdown';
+import RegionDropdown from '../../components/partials/RegionDropdown';
 import { validate } from '../../utils/validation';
 
 export default function TableIC3(props) {
@@ -21,9 +20,22 @@ export default function TableIC3(props) {
 
     const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+
+    useEffect(() => {
+        if (session?.user?.roles) {
+            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+            }
+
+            // if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
+            //     setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+            // }
+        }
+    }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/socio-demographic/by/quarter-id/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/socio-demographic/by/region-id/${(typeof region === 'object' ? region.value : region)}`);
 
     const preview = useQuery(
         'rows',
@@ -95,8 +107,8 @@ export default function TableIC3(props) {
         };
 
         const validationConfig = [
-            ['year', year, 'required', 'Year'],
-            ['quarter', fields.quarterId, 'required', 'Quarter'],
+            ['year', year, '', 'Year'],
+            ['quarter', fields.quarterId, '', 'Quarter'],
         ];
 
         // Send request to API
@@ -119,7 +131,7 @@ export default function TableIC3(props) {
 
             <form action="" onSubmit={onFormSubmit}>
                 <div className="flex space-x-5 mb-10 text-sm">
-                    <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                    {/* <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
                         <YearDropdown
                             id="year"
@@ -143,7 +155,24 @@ export default function TableIC3(props) {
                             isDisabled={!year}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
-                    </div>
+                    </div> */}
+
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
+                            <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
+                            <RegionDropdown
+                                id="region"
+                                value={region}
+                                onChange={e => {
+                                    setRegion(e);
+                                    // setFieldOffice(null);
+                                }}
+                                hasError={errors.region}
+                            />
+                            <p className="form-error-message">{errors.region}</p>
+                        </div>
+                    }
 
                     <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                         <Button
@@ -221,11 +250,11 @@ export default function TableIC3(props) {
                                                     const cell2 = row['gender']['F'] || 0;
                                                     const cell3 = cell1 + cell2;
 
-                                                    const cell4 = row['civilStatus']['Single'] || 0;
-                                                    const cell5 = row['civilStatus']['Married'] || 0;
-                                                    const cell6 = row['civilStatus']['Widowed'] || 0;
-                                                    const cell7 = row['civilStatus']['Seperated'] || 0;
-                                                    const cell8 = row['civilStatus']['Not Indicated'] || 0;
+                                                    const cell4 = row['civil_status']['Single'] || 0;
+                                                    const cell5 = row['civil_status']['Married'] || 0;
+                                                    const cell6 = row['civil_status']['Widowed'] || 0;
+                                                    const cell7 = row['civil_status']['Seperated'] || 0;
+                                                    const cell8 = row['civil_status']['Not Indicated'] || 0;
                                                     const cell9 = cell4 + cell5 + cell6 + cell7 + cell8;
 
                                                     const cell10 = row['religion']['Roman Catholic'] || 0;
@@ -235,14 +264,14 @@ export default function TableIC3(props) {
                                                     const cell14 = row['religion']['Not Indicated'] || 0;
                                                     const cell15 = cell10 + cell11 + cell12 + cell13 + cell14;
 
-                                                    const cell16 = row['educationAttainment']['Post Graduate'] || 0;
-                                                    const cell17 = row['educationAttainment']['College Graduate'] || 0;
-                                                    const cell18 = row['educationAttainment']['College Level'] || 0;
-                                                    const cell19 = row['educationAttainment']['Vocational'] || 0;
-                                                    const cell20 = row['educationAttainment']['HS Graduate'] || 0;
-                                                    const cell21 = row['educationAttainment']['HS Level'] || 0;
-                                                    const cell22 = row['educationAttainment']['Elementary'] || 0;
-                                                    const cell23 = row['educationAttainment']['Not Indicated'] || 0;
+                                                    const cell16 = row['education_attainment']['Post Graduate'] || 0;
+                                                    const cell17 = row['education_attainment']['College Graduate'] || 0;
+                                                    const cell18 = row['education_attainment']['College Level'] || 0;
+                                                    const cell19 = row['education_attainment']['Vocational'] || 0;
+                                                    const cell20 = row['education_attainment']['HS Graduate'] || 0;
+                                                    const cell21 = row['education_attainment']['HS Level'] || 0;
+                                                    const cell22 = row['education_attainment']['Elementary'] || 0;
+                                                    const cell23 = row['education_attainment']['Not Indicated'] || 0;
                                                     const cell24 = cell16 + cell17 + cell18 + cell19 + cell20 + cell21 + cell22 + cell23;
 
                                                     return (
