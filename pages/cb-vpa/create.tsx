@@ -1,5 +1,5 @@
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
-import Form from '../../components/forms/CBPersonnel';
+import Form from '../../components/forms/CBVpa';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 
