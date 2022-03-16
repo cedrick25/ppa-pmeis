@@ -39,7 +39,7 @@ export default function TableIC4(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/monitoring/by/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
 
     const preview = useQuery(
         'rows',
@@ -50,8 +50,8 @@ export default function TableIC4(props) {
             keepPreviousData: true,
             staleTime: 'Infinity',
             onSuccess: response => {
-                if (response?.data?.data) {
-                    setRows(response.data.data);
+                if (response?.data) {
+                    setRows(response.data);
                 }
             }
         },
@@ -63,7 +63,7 @@ export default function TableIC4(props) {
             const tempLink = document.createElement('a');
 
             tempLink.href = file;
-            tempLink.setAttribute('download', 'Table I.C.4.xlsx');
+            tempLink.setAttribute('download', 'VPA Monitoring.xlsx');
             document.body.appendChild(tempLink);
             tempLink.click();
         },
@@ -211,25 +211,30 @@ export default function TableIC4(props) {
                                     </tr>
                                 </thead>
                                 <tbody>
+
+                                    {
+                                        rows &&
+
                                     <tr>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">3</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">8</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.start_of_quarter_vpa}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.new_appointed}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.reappointed}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.dropped}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.total_number_of_vpa_during_quarter}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.inactive}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.total_active_vpa}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.percentage_of_vpa_mobilized + '%'}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0%</td>
                                         <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
                                         <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">11%</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">1</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">10%</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0.91%</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">10</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">1%</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">3</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0.3%</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">1</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0.1%</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">10</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">5</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0.5%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
                                     </tr>
+                                    }
                                 </tbody>
                             </table>
                         </div>
@@ -237,7 +242,8 @@ export default function TableIC4(props) {
                             className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
                             onClick={() => download.mutate(
                                 {
-                                    "table_name": "VPAMonitoring"
+                                    'table_name': 'VPAMonitoring',
+                                    'rows': [rows],
                                 }
                             )}
                         >
