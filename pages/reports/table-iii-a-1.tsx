@@ -205,34 +205,34 @@ export default function TableIIIA1(props) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                {
-                                                rows && Object.values(rows).map(o => o.map((x, k) => {
-                                                    const {
-                                                        activity_name,
-                                                        date,
-                                                        venue,
-                                                        participants,
-                                                        participant_type,
-                                                        remarks,
-                                                        personnel_name,
-                                                        personnel_role,
-                                                        vpa_name,
-                                                        vpa_role,
-                                                    } = x;
+                                    {
+                                        rows && Object.values(rows).map(o => o.map((x, k) => {
+                                            const {
+                                                activity_name,
+                                                date,
+                                                venue,
+                                                participants,
+                                                participant_type,
+                                                remarks,
+                                                personnel_name,
+                                                personnel_role,
+                                                vpa_name,
+                                                vpa_role,
+                                            } = x;
 
-                                                    return (
-                                                        <tr key={k} className="">
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{activity_name}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${date} / ${venue}`}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participants}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participant_type}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${personnel_name} / ${personnel_role}`}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${vpa_name} / ${vpa_role}`}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
-                                                        </tr>
-                                                    );
-                                                }))
-                                            }
+                                            return (
+                                                <tr key={k} className="">
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{activity_name}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{`${date} / ${venue}`}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{participants}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{participant_type}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{`${personnel_name} / ${personnel_role}`}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{`${vpa_name} / ${vpa_role}`}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
+                                                </tr>
+                                            );
+                                        }))
+                                    }
                                 </tbody>
                             </table>
                         </div>

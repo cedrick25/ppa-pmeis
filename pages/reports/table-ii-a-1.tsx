@@ -39,7 +39,7 @@ export default function TableIIA1(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/report/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/Personnel`);
 
     const preview = useQuery(
         'rows',
@@ -207,513 +207,39 @@ export default function TableIIA1(props) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">A.  Training on  Therapeutic Community</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">None</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">B.  Training on  Restorative Justice</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">None</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">C.  Training on Volunteerism</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">None</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">D.  Training on GAD</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">Embracing Quality Performance </td>
-    <td className="table-data whitespace-nowrap border border-gray-100">January 9-10, 2022</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">5</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Gerone Mabagay</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">16</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">Management System Towards GAD </td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Daniel Agbat</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">16</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">Responsive Work Environment</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Troy Terono</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">16</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Jeffrey Magbantay</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">16</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Melissa Femiliano</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">16</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">E.  Other Training  Courses/ Seminars/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">      Fora/Symposia</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">Information System Testing</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">January 9, 2022</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">5</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Gerone Mabagay</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">8</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Daniel Agbat</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">8</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Troy Terono</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">8</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Jeffrey Magbantay</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">8</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Melissa Femiliano</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">8</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">Public Consultation of the Draft </td>
-    <td className="table-data whitespace-nowrap border border-gray-100">January 23, 2022</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">1</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Jeffrey Magbantay</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">8</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">Implementing Rules and Regulations of RA No. 11362</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">F.  Conferences/Conventions</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">None</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">G.  Staff/ Committee  Meetings with Professional Devt</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100">SRCPPO Staff Meetings</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">January 28, 2022</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">5</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Gerone Mabagay</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Daniel Agbat</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Troy Terono</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Jeffrey Magbantay</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Melissa Femiliano</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">January 29, 2022</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">5</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Gerone Mabagay</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Daniel Agbat</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Troy Terono</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Jeffrey Magbantay</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Melissa Femiliano</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">2</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">January 30, 2022</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">5</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Gerone Mabagay</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Daniel Agbat</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Troy Terono</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Jeffrey Magbantay</td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
-<tr>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">Melissa Femiliano</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100">/</td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-    <td className="table-data whitespace-nowrap border border-gray-100"></td>
-</tr>
+                                    {
+                                        rows && Object.values(rows).map(o => o.map((x, k) => {
+                                            const {
+                                                date,
+                                                is_pwd,
+                                                is_senior_citizen,
+                                                names,
+                                                no_of_participants,
+                                                no_of_training_hours,
+                                                not_foundation,
+                                                not_managerial_supervisory,
+                                                not_technical,
+                                                remarks,
+                                                title,
+                                            } = x;
+
+                                            return (
+                                                <tr key={k} className="">
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{title}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{date}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{no_of_participants}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{names}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{is_pwd == '1' && '/'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{is_senior_citizen == '1' && '/'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{not_managerial_supervisory}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{not_technical}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{not_foundation}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{no_of_training_hours}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
+                                                </tr>
+                                            );
+                                        }))
+                                    }
                                 </tbody>
                             </table>
                         </div>
@@ -721,9 +247,8 @@ export default function TableIIA1(props) {
                             className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
                             onClick={() => download.mutate(
                                 {
-                                    "table_name": "CBIIA1",
-                                    "quarter": "FIRST_2022",
-                                    "field_office_id": "1"
+                                    'table_name': 'CBIIA1',
+                                    'rows': rows
                                 }
                             )}
                         >
