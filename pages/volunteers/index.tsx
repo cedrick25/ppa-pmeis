@@ -87,6 +87,19 @@ export default function Volunteers(props) {
         },
     });
 
+    const downloadCertificate = useMutation(data => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/download-certificate/by/id/${data.id}`), {
+        onSuccess: res => {
+            console.log(res)
+            const file = res.data.data.file;
+            const tempLink = document.createElement('a');
+
+            tempLink.href = file;
+            tempLink.setAttribute('download', 'VPA Certificate.pdf');
+            document.body.appendChild(tempLink);
+            tempLink.click();
+        },
+    });
+
     const changeStatus = (id, status, reason = null, dateIndorsed = null) => {
         updateStatus.mutate({
             id: parseInt(id),
@@ -172,12 +185,16 @@ export default function Volunteers(props) {
                                                             {/* <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td> */}
                                                             {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
                                                             <td className="table-data table-controls">
-                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
+                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => downloadCertificate.mutate(
+                                {
+                                    'id': volunteer_id
+                                }
+                            )}>
                                                                     Certificate
                                                                 </Button>
-                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
+                                                                {/* <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
                                                                     ID Card
-                                                                </Button>
+                                                                </Button> */}
                                                                 <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
                                                                     onClick={() => {
                                                                         if (vpa_status == 'APPOINTED') {
