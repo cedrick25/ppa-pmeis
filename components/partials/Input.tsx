@@ -1,6 +1,7 @@
 import cn from 'classnames';
 
 interface Props {
+    id?: string,
     type?: string,
     className?: string,
     hasError?: boolean,
@@ -13,6 +14,7 @@ interface Props {
 }
 
 const Input = ({
+    id = 'text',
     type = 'text',
     className = '',
     hasError = false,
@@ -24,6 +26,7 @@ const Input = ({
     ...rest
 }: Props) =>
     <input
+        id={id}
         type={type}
         className={cn('form-input', {
             'border-red-400 outline-none shadow-none': hasError,

@@ -9,7 +9,8 @@ import Button from '../../components/partials/Button';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
 import TrainingDropdown from '../../components/partials/TrainingDropdown';
-import BooleanDropdown from '../../components/partials/BooleanDropdown';
+import NatureOfTrainingDropdown from '../../components/partials/NatureOfTrainingDropdown';
+import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -19,21 +20,17 @@ export default function CBPersonnel({ id = null }) {
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
-    const [status, setStatus] = useState('Error');
+    const [participants, setParticipants] = useState(1)
 
+    const [status, setStatus] = useState('Error');
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
-
-    const { value: seniorCitizen, setValue: setSeniorCitizen } = useInput('');
-    const { value: pwd, setValue: setPwd } = useInput('');
-
     const { value: subtype, setValue: setSubtype } = useInput('');
     const { value: title, bind: bindTitle, reset: resetTitle } = useInput('');
-    const { value: date, bind: bindDate, reset: resetDate } = useInput('');
-    const { value: noOfParticipants, bind: bindNoOfParticipants, reset: resetNoOfParticipants } = useInput('');
-    const { value: names, bind: bindNames, reset: resetNames } = useInput('');
-    const { value: noOfTrainingHours, bind: bindNoOfTrainingHours, reset: resetNoOfTrainingHours } = useInput('');
-    const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
+    const { value: natureOfTraining, setValue: setNatureOfTraining } = useInput('');
+    const { value: startDate, bind: bindStartDate, reset: resetStartDate } = useInput('');
+    const { value: endDate, bind: bindEndDate, reset: resetEndDate } = useInput('');
+    const { value: noOfTrainingHours, setValue: setNoOfTrainingHours, reset: resetNoOfTrainingHours } = useInput('');
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -62,19 +59,14 @@ export default function CBPersonnel({ id = null }) {
             if (!res.data.errors) {
                 setStatus('Success');
                 setMessage('Record has been Created.');
-
                 setRegion(null);
                 setFieldOffice(null);
-                setPwd(null);
-                setSeniorCitizen(null);
-
                 setSubtype(null);
+                setNatureOfTraining(null);
                 resetTitle();
-                resetDate();
-                resetNoOfParticipants();
-                resetNames();
+                resetStartDate();
+                resetEndDate();
                 resetNoOfTrainingHours();
-                resetRemarks();
 
             } else {
                 setStatus('Error');
@@ -92,36 +84,29 @@ export default function CBPersonnel({ id = null }) {
         e.preventDefault();
 
         const fields = {
+            fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             type: 'Personnel',  
             subtype: subtype && (typeof subtype === 'object' ? subtype.value : subtype),
             title,  
-            date,  
-            noOfParticipants,  
-            names,  
-            isSeniorCitizen: seniorCitizen && (typeof seniorCitizen === 'object' ? !!(seniorCitizen.value) : seniorCitizen),
-            isPwd: pwd && (typeof pwd === 'object' ? !!(pwd.value) : pwd),
-            notManagerialSupervisory: 'Managerial',  
-            notTechnical: '1',  
-            notFoundation: '1',  
+            notManagerialSupervisory: natureOfTraining == 'Managerial',  
+            notTechnical: natureOfTraining == 'Technical',  
+            notFoundation: natureOfTraining == 'Foundation',  
+            startDate,  
+            endDate,  
+            noOfParticipants: participants,  
             noOfTrainingHours,  
-            remarks,  
-            fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
         }
 
         const validationConfig = [
             ['region', region, 'required'],
-            ['fieldOfficeId', fields.fieldOfficeId, 'required'],
-            
-            ['isSeniorCitizen', fields.isSeniorCitizen, 'required'],
-            ['isPwd', fields.isPwd, 'required'],
-
-            ['subtype', subtype, 'required'],  
+            ['fieldOffice', fields.fieldOfficeId, 'required'],
             ['title', title, 'required'],  
-            ['date', date, 'required'],  
-            ['noOfParticipants', noOfParticipants, 'required'],  
-            ['names', names, 'required'],  
+            ['subtype', subtype, 'required'],  
+            ['natureOfTraining', natureOfTraining, 'required'],  
+        
+            ['startDate', startDate, 'required'],  
+            ['endDate', endDate, 'required'],  
             ['noOfTrainingHours', noOfTrainingHours, 'required'],  
-            ['remarks', remarks, 'required'],  
         ];
 
         // Send request to API
@@ -133,7 +118,7 @@ export default function CBPersonnel({ id = null }) {
 
     return (
         <form action="" onSubmit={onFormSubmit}>
-            <div className="w-full md:w-9/12 lg:w-7/12 flex flex-col text-sm">
+            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
                 {
                     message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
                         {
@@ -181,29 +166,6 @@ export default function CBPersonnel({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="senior_citizen" className="font-semibold text-gray-500">Senior Citizen</label>
-                        <BooleanDropdown
-                            id="senior_citizen"
-                            value={seniorCitizen}
-                            onChange={setSeniorCitizen}
-                            hasError={errors.seniorCitizen}
-                        />
-                        <p className="form-error-message">{errors.seniorCitizen}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="pwd" className="font-semibold text-gray-500">PWD</label>
-                        <BooleanDropdown
-                            id="pwd"
-                            value={pwd}
-                            onChange={setPwd}
-                            hasError={errors.pwd}
-                        />
-                        <p className="form-error-message">{errors.pwd}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="subtype" className="font-semibold text-gray-500">Category</label>
                         <TrainingDropdown
                             id="subtype"
@@ -216,7 +178,7 @@ export default function CBPersonnel({ id = null }) {
                         <p className="form-error-message">{errors.subtype}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="title" className="font-semibold text-gray-500">Title</label>
+                        <label htmlFor="title" className="font-semibold text-gray-500">Training Title</label>
                         <Input
                             type="text"
                             id="title"
@@ -228,58 +190,103 @@ export default function CBPersonnel({ id = null }) {
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="date" className="font-semibold text-gray-500">Date</label>
-                        <Input
-                            type="date"
-                            id="date"
-                            {...bindDate}
-                            hasError={errors.date}
+                        <label htmlFor="natureOfTraining" className="font-semibold text-gray-500">Nature of Training</label>
+                        <NatureOfTrainingDropdown
+                            id="natureOfTraining"
+                            value={natureOfTraining}
+                            onChange={e => {
+                                setNatureOfTraining(e);
+                            }}
+                            hasError={errors.natureOfTraining}
                         />
-                        <p className="form-error-message">{errors.date}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="noOfParticipants" className="font-semibold text-gray-500">No. of Participants</label>
-                        <Input
-                            type="number"
-                            id="noOfParticipants"
-                            {...bindNoOfParticipants}
-                            hasError={errors.noOfParticipants}
-                        />
-                        <p className="form-error-message">{errors.noOfParticipants}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="names" className="font-semibold text-gray-500">Name/s</label>
-                        <Input
-                            type="text"
-                            id="names"
-                            {...bindNames}
-                            hasError={errors.names}
-                        />
-                        <p className="form-error-message">{errors.names}</p>
+                        <p className="form-error-message">{errors.natureOfTraining}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="noOfTrainingHours" className="font-semibold text-gray-500">No. of Training Hours</label>
                         <Input
                             type="number"
+                            min="1"
+                            max="50"
                             id="noOfTrainingHours"
-                            {...bindNoOfTrainingHours}
+                            value={noOfTrainingHours}
+                            onChange={e => setNoOfTrainingHours(e.target.value.replace(/[^\d]+/g, ''))}
                             hasError={errors.noOfTrainingHours}
                         />
                         <p className="form-error-message">{errors.noOfTrainingHours}</p>
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="startDate" className="font-semibold text-gray-500">Start Date</label>
                         <Input
-                            type="text"
-                            id="remarks"
-                            {...bindRemarks}
-                            hasError={errors.remarks}
+                            type="date"
+                            id="startDate"
+                            {...bindStartDate}
+                            hasError={errors.startDate}
                         />
-                        <p className="form-error-message">{errors.remarks}</p>
+                        <p className="form-error-message">{errors.startDate}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="endDate" className="font-semibold text-gray-500">End Date</label>
+                        <Input
+                            type="date"
+                            id="endDate"
+                            {...bindEndDate}
+                            hasError={errors.endDate}
+                        />
+                        <p className="form-error-message">{errors.endDate}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5 mt-8">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-between items-center">
+                            <div className="font-semibold text-gray-700 uppercase">Participants</div>
+                            <Button
+                                type="submit"
+                                className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                Add More
+                            </Button>
+                        </div>
+                        <div>
+                            {
+                                participants
+                                && <div className="border-t border-gray-300 mt-3 pt-3">
+                                    <div className="md:flex md:space-x-5 items-end">
+                                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                            <label htmlFor="personnel" className="font-semibold text-gray-500">Name</label>
+                                            <PersonnelDropdown
+                                                isMulti={false}
+                                                id="personnel"
+                                                // value={personnel}
+                                                // onChange={setPersonnel}
+                                                hasError={errors.personnel}
+                                            />
+                                            <p className="form-error-message">{errors.personnel}</p>
+                                        </div>
+                                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                            <label htmlFor="offense" className="font-semibold text-gray-500">Remarks</label>
+                                            <Input
+                                                type="text"
+                                                id="remarks"
+                                                {...bindTitle}
+                                                hasError={errors.remarks}
+                                            />
+                                            <p className="form-error-message">{errors.remarks}</p>
+                                        </div>
+                                        <div className="flex justify-end">
+                                            <Button
+                                                className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase p-0"
+                                                onClick={() => setMessage('')}
+                                            >
+                                                Remove
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
                     </div>
                 </div>
 
@@ -287,7 +294,7 @@ export default function CBPersonnel({ id = null }) {
                     <div className="w-full md:w-4/12 lg:w-3/12">
                         <Button
                             type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
                             onClick={() => setMessage('')}
                         >
                             {id ? 'Update' : 'Create'}

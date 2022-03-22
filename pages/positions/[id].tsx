@@ -13,7 +13,7 @@ export default function Quarters(props) {
                 <h1 className="page-title">Edit Position</h1>
 
                 <form action="" onSubmit={onFormSubmit}>
-                    <div className="w-full md:w-9/12 lg:w-7/12 flex flex-col text-sm">
+                    <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
                         <div className="md:flex md:space-x-5">
                             <div className="w-full flex flex-col space-y-2 mt-3">
                                 <label htmlFor="first_name" className="font-semibold text-gray-500">Name</label>
@@ -36,7 +36,7 @@ export default function Quarters(props) {
                             <div className="w-full md:w-4/12 lg:w-3/12">
                                 <Button 
                                     type="submit" 
-                                    className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center" 
+                                    className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase" 
                                     onClick={() => setMessage('')}
                                 >
                                     Update

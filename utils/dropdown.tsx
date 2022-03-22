@@ -216,3 +216,18 @@ export const trainings = [
         'value': 'VPA Meetings or Assemblies',
     },
 ];
+
+export const natureOfTrainings = [
+    {
+        'label': 'Managerial / Supervisory',
+        'value': 'Managerial',
+    },
+    {
+        'label': 'Technical',
+        'value': 'Technical',
+    },
+    {
+        'label': 'Foundation',
+        'value': 'Foundation',
+    },
+];
