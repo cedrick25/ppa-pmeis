@@ -210,7 +210,8 @@ export default function TableIIA1(props) {
                                     {
                                         rows && Object.values(rows).map(o => o.map((x, k) => {
                                             const {
-                                                date,
+                                                start_date,
+                                                end_date,
                                                 is_pwd,
                                                 is_senior_citizen,
                                                 names,
@@ -226,14 +227,14 @@ export default function TableIIA1(props) {
                                             return (
                                                 <tr key={k} className="">
                                                     <td className="table-data whitespace-nowrap border border-gray-100">{title}</td>
-                                                    <td className="table-data whitespace-nowrap border border-gray-100">{date}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{start_date} {end_date && start_date !== end_date && ` - ${end_date}`}</td>
                                                     <td className="table-data whitespace-nowrap border border-gray-100">{no_of_participants}</td>
                                                     <td className="table-data whitespace-nowrap border border-gray-100">{names}</td>
-                                                    <td className="table-data whitespace-nowrap border border-gray-100">{is_pwd == '1' && '/'}</td>
-                                                    <td className="table-data whitespace-nowrap border border-gray-100">{is_senior_citizen == '1' && '/'}</td>
-                                                    <td className="table-data whitespace-nowrap border border-gray-100">{not_managerial_supervisory}</td>
-                                                    <td className="table-data whitespace-nowrap border border-gray-100">{not_technical}</td>
-                                                    <td className="table-data whitespace-nowrap border border-gray-100">{not_foundation}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100 text-center">{is_pwd == '1' && '/'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100 text-center">{is_senior_citizen == '1' && '/'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100 text-center">{not_managerial_supervisory && '/'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100 text-center">{not_technical && '/'}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100 text-center">{not_foundation && '/'}</td>
                                                     <td className="table-data whitespace-nowrap border border-gray-100">{no_of_training_hours}</td>
                                                     <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
                                                 </tr>

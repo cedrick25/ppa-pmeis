@@ -9,7 +9,8 @@ import Button from '../../components/partials/Button';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
 import TrainingDropdown from '../../components/partials/TrainingDropdown';
-import BooleanDropdown from '../../components/partials/BooleanDropdown';
+import LocationOfTrainingDropdown from '../../components/partials/LocationOfTrainingDropdown';
+import VolunteerDropdown from '../../components/partials/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -19,21 +20,35 @@ export default function CBVpa({ id = null }) {
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
-    const [status, setStatus] = useState('Error');
+    
+    const MAX_PARTICIPANTS = 50;
+    const participant = {
+        id: '',
+        remarks: '',
+    };
+    const [participants, setParticipants] = useState([ participant ]);
 
+    const updateParticipantField = (index, fieldName = null) => e => {
+        const updatedParticipants = [...participants]; 
+        const field = e.target?.name || fieldName;
+
+        if (field) {
+            updatedParticipants[index][field] = e.target?.name ? e.target.value : e;
+
+            setParticipants(updatedParticipants);
+            console.log(participants)
+        }
+    }
+
+    const [status, setStatus] = useState('Error');
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
-
-    const { value: seniorCitizen, setValue: setSeniorCitizen } = useInput('');
-    const { value: pwd, setValue: setPwd } = useInput('');
-
     const { value: subtype, setValue: setSubtype } = useInput('');
     const { value: title, bind: bindTitle, reset: resetTitle } = useInput('');
-    const { value: date, bind: bindDate, reset: resetDate } = useInput('');
-    const { value: noOfParticipants, bind: bindNoOfParticipants, reset: resetNoOfParticipants } = useInput('');
-    const { value: names, bind: bindNames, reset: resetNames } = useInput('');
-    const { value: noOfTrainingHours, bind: bindNoOfTrainingHours, reset: resetNoOfTrainingHours } = useInput('');
-    const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
+    const { value: locationOfTraining, setValue: setLocationOfTraining } = useInput('');
+    const { value: startDate, bind: bindStartDate, reset: resetStartDate } = useInput('');
+    const { value: endDate, bind: bindEndDate, reset: resetEndDate } = useInput('');
+    const { value: noOfTrainingHours, setValue: setNoOfTrainingHours, reset: resetNoOfTrainingHours } = useInput('');
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -62,19 +77,15 @@ export default function CBVpa({ id = null }) {
             if (!res.data.errors) {
                 setStatus('Success');
                 setMessage('Record has been Created.');
-
                 setRegion(null);
                 setFieldOffice(null);
-                setPwd(null);
-                setSeniorCitizen(null);
-
                 setSubtype(null);
+                setLocationOfTraining(null);
                 resetTitle();
-                resetDate();
-                resetNoOfParticipants();
-                resetNames();
+                resetStartDate();
+                resetEndDate();
                 resetNoOfTrainingHours();
-                resetRemarks();
+                setParticipants([ participant ])
 
             } else {
                 setStatus('Error');
@@ -92,36 +103,36 @@ export default function CBVpa({ id = null }) {
         e.preventDefault();
 
         const fields = {
+            fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             type: 'VPA',  
             subtype: subtype && (typeof subtype === 'object' ? subtype.value : subtype),
             title,  
-            date,  
-            noOfParticipants,  
-            names,  
-            isSeniorCitizen: seniorCitizen && (typeof seniorCitizen === 'object' ? !!(seniorCitizen.value) : seniorCitizen),
-            isPwd: pwd && (typeof pwd === 'object' ? !!(pwd.value) : pwd),
-            tcInHouse: 'RO',  
-            tcOutHouse: 'PPA',  
             noOfTrainingHours,  
-            remarks,  
-            fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
+            tcInHouse: locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'In-House' : locationOfTraining === 'In-House'),  
+            tcOutHouse: locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'Out-House' : locationOfTraining === 'Out-House'),  
+            startDate,  
+            endDate,  
+            participants,
         }
 
         const validationConfig = [
             ['region', region, 'required'],
-            ['fieldOfficeId', fields.fieldOfficeId, 'required'],
-            
-            ['isSeniorCitizen', fields.isSeniorCitizen, 'required'],
-            ['isPwd', fields.isPwd, 'required'],
-
-            ['subtype', subtype, 'required'],  
+            ['fieldOffice', fields.fieldOfficeId, 'required'],
             ['title', title, 'required'],  
-            ['date', date, 'required'],  
-            ['noOfParticipants', noOfParticipants, 'required'],  
-            ['names', names, 'required'],  
+            ['subtype', subtype, 'required'],  
+            ['locationOfTraining', locationOfTraining, 'required'],  
+        
+            ['startDate', startDate, 'required'],  
+            ['endDate', endDate, 'required'],  
             ['noOfTrainingHours', noOfTrainingHours, 'required'],  
-            ['remarks', remarks, 'required'],  
         ];
+
+        if (participants) {
+            participants.forEach((p, i) => {
+                validationConfig.push([`participantId${i}`, p.id && (typeof p.id === 'object' ? p.id.value  : p.id), 'required']);
+                validationConfig.push([`remarks${i}`, p.remarks, 'required']);
+            });
+        }
 
         // Send request to API
         validateForm(
@@ -180,29 +191,6 @@ export default function CBVpa({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="senior_citizen" className="font-semibold text-gray-500">Senior Citizen</label>
-                        <BooleanDropdown
-                            id="senior_citizen"
-                            value={seniorCitizen}
-                            onChange={setSeniorCitizen}
-                            hasError={errors.seniorCitizen}
-                        />
-                        <p className="form-error-message">{errors.seniorCitizen}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="pwd" className="font-semibold text-gray-500">PWD</label>
-                        <BooleanDropdown
-                            id="pwd"
-                            value={pwd}
-                            onChange={setPwd}
-                            hasError={errors.pwd}
-                        />
-                        <p className="form-error-message">{errors.pwd}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="subtype" className="font-semibold text-gray-500">Category</label>
                         <TrainingDropdown
                             id="subtype"
@@ -215,7 +203,7 @@ export default function CBVpa({ id = null }) {
                         <p className="form-error-message">{errors.subtype}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="title" className="font-semibold text-gray-500">Title</label>
+                        <label htmlFor="title" className="font-semibold text-gray-500">Training Title</label>
                         <Input
                             type="text"
                             id="title"
@@ -227,58 +215,117 @@ export default function CBVpa({ id = null }) {
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="date" className="font-semibold text-gray-500">Date</label>
-                        <Input
-                            type="date"
-                            id="date"
-                            {...bindDate}
-                            hasError={errors.date}
+                        <label htmlFor="locationOfTraining" className="font-semibold text-gray-500">Location of Training</label>
+                        <LocationOfTrainingDropdown
+                            id="locationOfTraining"
+                            value={locationOfTraining}
+                            onChange={e => {
+                                setLocationOfTraining(e);
+                            }}
+                            hasError={errors.locationOfTraining}
                         />
-                        <p className="form-error-message">{errors.date}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="noOfParticipants" className="font-semibold text-gray-500">No. of Participants</label>
-                        <Input
-                            type="number"
-                            id="noOfParticipants"
-                            {...bindNoOfParticipants}
-                            hasError={errors.noOfParticipants}
-                        />
-                        <p className="form-error-message">{errors.noOfParticipants}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="names" className="font-semibold text-gray-500">Name/s</label>
-                        <Input
-                            type="text"
-                            id="names"
-                            {...bindNames}
-                            hasError={errors.names}
-                        />
-                        <p className="form-error-message">{errors.names}</p>
+                        <p className="form-error-message">{errors.locationOfTraining}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="noOfTrainingHours" className="font-semibold text-gray-500">No. of Training Hours</label>
                         <Input
                             type="number"
+                            min="1"
+                            max="50"
                             id="noOfTrainingHours"
-                            {...bindNoOfTrainingHours}
+                            value={noOfTrainingHours}
+                            onChange={e => setNoOfTrainingHours(e.target.value.replace(/[^\d]+/g, ''))}
                             hasError={errors.noOfTrainingHours}
                         />
                         <p className="form-error-message">{errors.noOfTrainingHours}</p>
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="startDate" className="font-semibold text-gray-500">Start Date</label>
                         <Input
-                            type="text"
-                            id="remarks"
-                            {...bindRemarks}
-                            hasError={errors.remarks}
+                            type="date"
+                            id="startDate"
+                            {...bindStartDate}
+                            hasError={errors.startDate}
                         />
-                        <p className="form-error-message">{errors.remarks}</p>
+                        <p className="form-error-message">{errors.startDate}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="endDate" className="font-semibold text-gray-500">End Date</label>
+                        <Input
+                            type="date"
+                            id="endDate"
+                            {...bindEndDate}
+                            hasError={errors.endDate}
+                        />
+                        <p className="form-error-message">{errors.endDate}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5 mt-8">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Participants ({participants.length})</div>
+                            {
+                                participants.length < MAX_PARTICIPANTS
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setParticipants([ ...participants, participant ])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+                            
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                participants
+                                && participants.map((participant, i) =>
+                                    <div key={i}>
+                                        <div className="md:flex md:space-x-5 items-end">
+                                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                <label htmlFor="personnel" className="font-semibold text-gray-500">Name</label>
+                                                <VolunteerDropdown
+                                                    isMulti={false}
+                                                    id={`participantId${i}`}
+                                                    name="id"
+                                                    value={participant.id}
+                                                    onChange={updateParticipantField(i, 'id')}
+                                                    hasError={errors[`participantId${i}`]}
+                                                />
+                                                <p className="form-error-message">{errors[`participantId${i}`]}</p>
+                                            </div>
+                                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                <label htmlFor="offense" className="font-semibold text-gray-500">Remarks</label>
+                                                <Input
+                                                    type="text"
+                                                    id={`remarks${i}`}
+                                                    name="remarks"
+                                                    {...bindTitle}
+                                                    value={participant.remarks}
+                                                    onChange={updateParticipantField(i)}
+                                                    hasError={errors[`remarks${i}`]}
+                                                />
+                                                <p className="form-error-message">{errors[`remarks${i}`]}</p>
+                                            </div>
+                                            {
+                                                participants.length > 1
+                                                && <div className="flex justify-end">
+                                                    <Button
+                                                        className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase p-0"
+                                                        onClick={() => {
+                                                            setParticipants(participants.filter((x, index) => index !== i && x))
+                                                        }}
+                                                    >
+                                                        Remove
+                                                    </Button>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                )
+                            }
+                        </div>
                     </div>
                 </div>
 

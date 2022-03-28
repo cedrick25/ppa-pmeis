@@ -20,7 +20,25 @@ export default function CBPersonnel({ id = null }) {
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
-    const [participants, setParticipants] = useState(1)
+
+    const MAX_PARTICIPANTS = 50;
+    const participant = {
+        id: '',
+        remarks: '',
+    };
+    const [participants, setParticipants] = useState([ participant ]);
+
+    const updateParticipantField = (index, fieldName = null) => e => {
+        const updatedParticipants = [...participants]; 
+        const field = e.target?.name || fieldName;
+
+        if (field) {
+            updatedParticipants[index][field] = e.target?.name ? e.target.value : e;
+
+            setParticipants(updatedParticipants);
+            console.log(participants)
+        }
+    }
 
     const [status, setStatus] = useState('Error');
     const { value: region, setValue: setRegion } = useInput('');
@@ -67,6 +85,7 @@ export default function CBPersonnel({ id = null }) {
                 resetStartDate();
                 resetEndDate();
                 resetNoOfTrainingHours();
+                setParticipants([ participant ])
 
             } else {
                 setStatus('Error');
@@ -88,13 +107,13 @@ export default function CBPersonnel({ id = null }) {
             type: 'Personnel',  
             subtype: subtype && (typeof subtype === 'object' ? subtype.value : subtype),
             title,  
-            notManagerialSupervisory: natureOfTraining == 'Managerial',  
-            notTechnical: natureOfTraining == 'Technical',  
-            notFoundation: natureOfTraining == 'Foundation',  
+            noOfTrainingHours,  
+            notManagerialSupervisory: natureOfTraining && (typeof natureOfTraining === 'object' ? natureOfTraining.value  === 'Managerial' : natureOfTraining  === 'Managerial'),  
+            notTechnical: natureOfTraining && (typeof natureOfTraining === 'object' ? natureOfTraining.value === 'Technical' : natureOfTraining === 'Technical'),  
+            notFoundation: natureOfTraining && (typeof natureOfTraining === 'object' ? natureOfTraining.value === 'Foundation' : natureOfTraining === 'Foundation'),  
             startDate,  
             endDate,  
-            noOfParticipants: participants,  
-            noOfTrainingHours,  
+            participants,
         }
 
         const validationConfig = [
@@ -108,6 +127,15 @@ export default function CBPersonnel({ id = null }) {
             ['endDate', endDate, 'required'],  
             ['noOfTrainingHours', noOfTrainingHours, 'required'],  
         ];
+
+        if (participants) {
+            participants.forEach((p, i) => {
+                validationConfig.push([`participantId${i}`, p.id && (typeof p.id === 'object' ? p.id.value  : p.id), 'required']);
+                validationConfig.push([`remarks${i}`, p.remarks, 'required']);
+            });
+        }
+
+        // console.log(fields)
 
         // Send request to API
         validateForm(
@@ -239,52 +267,66 @@ export default function CBPersonnel({ id = null }) {
                 </div>
                 <div className="md:flex md:space-x-5 mt-8">
                     <div className="w-full flex flex-col space-y-2 mt-3">
-                        <div className="flex justify-between items-center">
-                            <div className="font-semibold text-gray-700 uppercase">Participants</div>
-                            <Button
-                                type="submit"
-                                className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
-                                onClick={() => setMessage('')}
-                            >
-                                Add More
-                            </Button>
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Participants ({participants.length})</div>
+                            {
+                                participants.length < MAX_PARTICIPANTS
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setParticipants([ ...participants, participant ])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+                            
                         </div>
-                        <div>
+                        <div className="border-t border-gray-300">
                             {
                                 participants
-                                && <div className="border-t border-gray-300 mt-3 pt-3">
-                                    <div className="md:flex md:space-x-5 items-end">
-                                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                            <label htmlFor="personnel" className="font-semibold text-gray-500">Name</label>
-                                            <PersonnelDropdown
-                                                isMulti={false}
-                                                id="personnel"
-                                                // value={personnel}
-                                                // onChange={setPersonnel}
-                                                hasError={errors.personnel}
-                                            />
-                                            <p className="form-error-message">{errors.personnel}</p>
-                                        </div>
-                                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                            <label htmlFor="offense" className="font-semibold text-gray-500">Remarks</label>
-                                            <Input
-                                                type="text"
-                                                id="remarks"
-                                                {...bindTitle}
-                                                hasError={errors.remarks}
-                                            />
-                                            <p className="form-error-message">{errors.remarks}</p>
-                                        </div>
-                                        <div className="flex justify-end">
-                                            <Button
-                                                className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase p-0"
-                                                onClick={() => setMessage('')}
-                                            >
-                                                Remove
-                                            </Button>
+                                && participants.map((participant, i) =>
+                                    <div key={i}>
+                                        <div className="md:flex md:space-x-5 items-end">
+                                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                <label htmlFor="personnel" className="font-semibold text-gray-500">Name</label>
+                                                <PersonnelDropdown
+                                                    isMulti={false}
+                                                    id={`participantId${i}`}
+                                                    name="id"
+                                                    value={participant.id}
+                                                    onChange={updateParticipantField(i, 'id')}
+                                                    hasError={errors[`participantId${i}`]}
+                                                />
+                                                <p className="form-error-message">{errors[`participantId${i}`]}</p>
+                                            </div>
+                                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                <label htmlFor="offense" className="font-semibold text-gray-500">Remarks</label>
+                                                <Input
+                                                    type="text"
+                                                    id={`remarks${i}`}
+                                                    name="remarks"
+                                                    {...bindTitle}
+                                                    value={participant.remarks}
+                                                    onChange={updateParticipantField(i)}
+                                                    hasError={errors[`remarks${i}`]}
+                                                />
+                                                <p className="form-error-message">{errors[`remarks${i}`]}</p>
+                                            </div>
+                                            {
+                                                participants.length > 1
+                                                && <div className="flex justify-end">
+                                                    <Button
+                                                        className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase p-0"
+                                                        onClick={() => {
+                                                            setParticipants(participants.filter((x, index) => index !== i && x))
+                                                        }}
+                                                    >
+                                                        Remove
+                                                    </Button>
+                                                </div>
+                                            }
                                         </div>
                                     </div>
-                                </div>
+                                )
                             }
                         </div>
                     </div>

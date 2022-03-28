@@ -231,3 +231,14 @@ export const natureOfTrainings = [
         'value': 'Foundation',
     },
 ];
+
+export const locationOfTrainings = [
+    {
+        'label': 'In-House',
+        'value': 'In-House',
+    },
+    {
+        'label': 'Out-House',
+        'value': 'Out-House',
+    },
+];

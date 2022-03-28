@@ -224,15 +224,15 @@ export default function TableIC4(props) {
                                         <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.inactive}</td>
                                         <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.total_active_vpa}</td>
                                         <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.percentage_of_vpa_mobilized + '%'}</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0%</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0%</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0%</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
-                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">0</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.no_of_vpa_supervising_clients}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.no_of_vpa_supervising_clients_percentage}%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.no_of_vpa_acting_as_resource_individuals}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.no_of_vpa_acting_as_resource_individuals_percentage}%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.vpa_acting_both_supervising_and_resource_individual}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.percentage_of_vpa_acting_both_supervising_and_resource_individual}%</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.total_number_of_clients_supervised}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.no_of_services_rendered_by_vpa}</td>
+                                        <td className="table-data whitespace-nowrap border text-center border-gray-100">{rows.no_of_services_rendered_by_vpa_percentage}%</td>
                                     </tr>
                                     }
                                 </tbody>
