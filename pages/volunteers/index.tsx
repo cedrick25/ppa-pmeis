@@ -96,6 +96,7 @@ export default function Volunteers(props) {
 
             tempLink.href = fileStr;
             tempLink.setAttribute('download', 'VPA Certificate.pdf');
+            tempLink.setAttribute('target', '_blank');
             document.body.appendChild(tempLink);
             tempLink.click();
             tempLink.remove();
