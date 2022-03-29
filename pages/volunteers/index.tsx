@@ -204,7 +204,7 @@ export default function Volunteers(props) {
                                                                             setIsOperationVisible(true);
                                                                             setId(volunteer_id);
                                                                         } else {
-                                                                            changeStatus(volunteer_id, 'APPOINTED');
+                                                                            changeStatus(volunteer_id, 'REAPPOINTED');
                                                                         }
                                                                     }}
                                                                 >
