@@ -87,16 +87,18 @@ export default function Volunteers(props) {
         },
     });
 
-    const downloadCertificate = useMutation(data => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/download-certificate/by/id/${data.id}`), {
+    const downloadCertificate = useMutation(data => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-cert/${data.id}`), {
         onSuccess: res => {
-            console.log(res)
-            const file = res.data.data.file;
+            const file = res.data;
+            const fileData = file.split('"mark.pdf"')[2].replace("\\r\\n\\r\\n",'');
+            const fileStr = 'data:application/pdf;base64,' + fileData;
             const tempLink = document.createElement('a');
 
-            tempLink.href = file;
+            tempLink.href = fileStr;
             tempLink.setAttribute('download', 'VPA Certificate.pdf');
             document.body.appendChild(tempLink);
             tempLink.click();
+            tempLink.remove();
         },
     });
 
