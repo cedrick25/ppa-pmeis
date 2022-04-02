@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
+import RemoveIcon from '../../components/partials/icons/X';
 import Button from '../../components/partials/Button';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
@@ -36,7 +37,6 @@ export default function CBPersonnel({ id = null }) {
             updatedParticipants[index][field] = e.target?.name ? e.target.value : e;
 
             setParticipants(updatedParticipants);
-            console.log(participants)
         }
     }
 
@@ -285,7 +285,7 @@ export default function CBPersonnel({ id = null }) {
                                 participants
                                 && participants.map((participant, i) =>
                                     <div key={i}>
-                                        <div className="md:flex md:space-x-5 items-end">
+                                        <div className="md:flex md:space-x-5 items-center">
                                             <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                                 <label htmlFor="personnel" className="font-semibold text-gray-500">Name</label>
                                                 <PersonnelDropdown
@@ -315,12 +315,13 @@ export default function CBPersonnel({ id = null }) {
                                                 participants.length > 1
                                                 && <div className="flex justify-end">
                                                     <Button
-                                                        className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase p-0"
+                                                        className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
                                                         onClick={() => {
                                                             setParticipants(participants.filter((x, index) => index !== i && x))
                                                         }}
+                                                        title="Remove Participant"
                                                     >
-                                                        Remove
+                                                        <RemoveIcon/>
                                                     </Button>
                                                 </div>
                                             }

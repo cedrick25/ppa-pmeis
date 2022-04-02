@@ -58,6 +58,21 @@ export const userTypes = [
     // },
 ];
 
+export const facilitatorTypes = [
+    {
+        'label': 'PPO (Parole Probation Officer)',
+        'value': 'PPO',
+    },
+    {
+        'label': 'VPA (Volunteer Probation Assistant)',
+        'value': 'VPA',
+    },
+    {
+        'label': 'ERP (External Resource Person)',
+        'value': 'ERP',
+    },
+];
+
 export const offenseCategories = [
     {
         'label': 'Drug Offense (DO)',

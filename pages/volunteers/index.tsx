@@ -9,14 +9,12 @@ import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
-import CreateButton from '../../components/partials/CreateButton';
 import DeleteLink from '../../components/partials/DeleteLink';
 import EditLink from '../../components/partials/EditLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Modal from '../../components/partials/Modal';
 import Button from '../../components/partials/Button';
 import Input from '../../components/partials/Input';
-import SelectBox from '../../components/partials/SelectBox';
 import Pagination from '../../components/partials/Pagination';
 import { alertIcon } from '../../components/partials/Alert';
 

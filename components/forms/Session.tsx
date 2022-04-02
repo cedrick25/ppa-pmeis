@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
-import TextArea from '../../components/partials/TextArea';
+import RemoveIcon from '../../components/partials/icons/X';
 import Button from '../../components/partials/Button';
 import RemarksDropdown from '../../components/partials/RemarksDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
@@ -16,7 +16,10 @@ import TreatmentCategoryDropdown from '../../components/partials/TreatmentCatego
 import VenueDropdown from '../../components/partials/VenueDropdown';
 import PeriodDropdown from '../../components/partials/PeriodDropdown';
 import SessionTypeDropdown from '../../components/partials/SessionTypeDropdown';
+import FacilitatorTypeDropdown from '../../components/partials/FacilitatorTypeDropdown';
+import ClientTypeDropdown from '../../components/partials/ClientTypeDropdown';
 import ClientDropdown from '../../components/partials/ClientDropdown';
+import ClientRemarksDropdown from '../../components/partials/ClientRemarksDropdown';
 import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
 import VolunteerDropdown from '../../components/partials/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
@@ -43,6 +46,7 @@ export default function Session({ id = null }) {
     const { value: sessionType, setValue: setSessionType } = useInput('');
     const { value: remarks, setValue: setRemarks } = useInput('');
     const { value: treesPlanted, setValue: setTreesPlanted, bind: bindTreesPlanted, reset: resetTreesPlanted } = useInput('');
+
     const { value: probationers, setValue: setProbationers } = useInput('');
     const { value: parolees, setValue: setParolees } = useInput('');
     const { value: pardonees, setValue: setPardonees } = useInput('');
@@ -50,8 +54,46 @@ export default function Session({ id = null }) {
     const { value: ftmdo, setValue: setFtmdo } = useInput('');
     const { value: petitioners, setValue: setPetitioners } = useInput('');
     const { value: terminatedClients, setValue: setTerminatedClients } = useInput('');
-    const { value: resourcePersons, setValue: setResourcePersons } = useInput('');
-    const { value: facilitators, setValue: setFacilitators } = useInput('');
+
+    const MAX_CLIENTS = 50;
+    const client = {
+        type: '',
+        id: '',
+        remarks: '',
+        otherRemarks: '',
+    };
+    const [clients, setClients] = useState([ client ]);
+
+    const updateClientField = (index, fieldName = null) => e => {
+        const updatedClients = [...clients]; 
+        const field = e?.target?.name || fieldName;
+
+        if (field) {
+            updatedClients[index][field] = e?.target?.name ? e?.target.value : e;
+
+            setClients(updatedClients);
+        }
+    }
+
+    const MAX_FACILITATORS = 50;
+    const facilitator = {
+        type: 'PPO',
+        id: '',
+        name: '',
+        role: '',
+    };
+    const [facilitators, setFacilitators] = useState([ facilitator ]);
+
+    const updateFacilitatorField = (index, fieldName = null) => e => {
+        const updatedFacilitators = [...facilitators]; 
+        const field = e?.target?.name || fieldName;
+
+        if (field) {
+            updatedFacilitators[index][field] = e?.target?.name ? e?.target.value : e;
+
+            setFacilitators(updatedFacilitators);
+        }
+    }
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -72,7 +114,6 @@ export default function Session({ id = null }) {
         // retry: false,
         onSuccess: response => {
             const {
-                remarks_id, 
                 region_id, 
                 field_office_id, 
                 phase_id, 
@@ -84,9 +125,11 @@ export default function Session({ id = null }) {
                 period, 
                 fsg, 
                 li_lo, 
-                client_session,
-                resource_facilitator,
+                remarks_id, 
                 trees_planted,
+                client_session,
+                clients,
+                facilitators,
             } = response.data.data;
 
             window.scrollTo(0, 0);
@@ -103,6 +146,7 @@ export default function Session({ id = null }) {
             setPeriod(period);
             setFsgParticipants(fsg);
             setSessionType(li_lo);
+
             setProbationers(client_session?.PS);
             setParolees(client_session?.PR);
             setPardonees(client_session?.PD);
@@ -110,8 +154,9 @@ export default function Session({ id = null }) {
             setFtmdo(client_session?.FTMDO);
             setPetitioners(client_session?.PET);
             setTerminatedClients(client_session?.TERM);
-            setResourcePersons(resource_facilitator.PPO);
-            setFacilitators(resource_facilitator.VPA);
+
+            setClients([ ...clients ])
+            setFacilitators([ ...facilitators ])
         },
         onError: () => router.push('/forms'),
     });
@@ -145,6 +190,7 @@ export default function Session({ id = null }) {
                 setSessionType(null);
                 setRemarks(null);
                 resetTreesPlanted();
+
                 setProbationers(null);
                 setParolees(null);
                 setPardonees(null);
@@ -152,8 +198,9 @@ export default function Session({ id = null }) {
                 setFtmdo(null);
                 setPetitioners(null);
                 setTerminatedClients(null);
-                setResourcePersons(null);
-                setFacilitators(null);
+
+                setClients([ client ])
+                setFacilitators([ facilitator ])
             } else {
                 setStatus('Error');
 
@@ -164,15 +211,6 @@ export default function Session({ id = null }) {
                 }
             }
         },
-        // onError: error => {
-        //     const { errors, message } = error.response.data;
-
-        //     setStatus('Error');
-        //     setMessage(errors
-        //         ? Object.values(errors)
-        //         : [message]
-        //     );
-        // },
     });
 
     const updateRow = useMutation(({id, ...payload} = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/update-with-client-facilitators/${id}`, payload), {
@@ -190,15 +228,6 @@ export default function Session({ id = null }) {
                 }
             }
         },
-        // onError: error => {
-        //     const { errors, message } = error.response.data;
-
-        //     setStatus('Error');
-        //     setMessage(errors
-        //         ? Object.values(errors)
-        //         : [message]
-        //     );
-        // },
     });
 
     const onFormSubmit = e => {
@@ -226,12 +255,9 @@ export default function Session({ id = null }) {
                 Pet: petitioners && (typeof petitioners === 'object' ? petitioners.map(x => parseInt(typeof x === 'object' ? x.value : x)) : petitioners) || [],
                 Term: terminatedClients && (typeof terminatedClients === 'object' ? terminatedClients.map(x => parseInt(typeof x === 'object' ? x.value : x)) : terminatedClients) || [],
             },
-            resourceFacilitator: {
-                VPA: resourcePersons && (typeof resourcePersons === 'object' ? resourcePersons.map(x => parseInt(typeof x === 'object' ? x.value : x)) : resourcePersons) || [],
-                PPO: facilitators && (typeof facilitators === 'object' ? facilitators.map(x => parseInt(typeof x === 'object' ? x.value : x)) : facilitators) || [],
-            },
-            role: 'Facilitator',
-            createdBy: 1
+            absentees: clients,
+            facilitators,
+            createdBy: 1,
         };
 
         const validationConfig = [
@@ -246,8 +272,8 @@ export default function Session({ id = null }) {
             ['period', fields.period, 'required', 'Period'],
             ['fsgParticipants', fields.fsg, 'required', 'No. of FSG Participants'],
             ['sessionType', fields.liLo, 'required', 'Session'],
-            ['remarks', fields.remarksId, 'Remarks'],
-            ['treesPlanted', fields.treesPlanted, 'Trees Planted'],
+            ['remarks', fields.remarksId, 'required', 'Remarks'],
+
             ['probationers', fields.clientSession.PS, null, 'Probationers'],
             ['parolees', fields.clientSession.PR, null, 'Parolees'],
             ['pardonees', fields.clientSession.PD, null, 'Pardonees'],
@@ -255,17 +281,48 @@ export default function Session({ id = null }) {
             ['ftmdo', fields.clientSession.FTMDO, null, 'First-Time Minor Drug Offenders on Suspended Sentence (FTMDO/SS)'],
             ['petitioners', fields.clientSession.Pet, null, 'Petitioners'],
             ['terminatedClients', fields.clientSession.Term, null, 'Terminated Clients'],
-            ['resourcePersons', fields.resourceFacilitator.VPA, null, 'Resource Person/s'],
-            ['facilitators', fields.resourceFacilitator.PPO, null, 'Facilitator/s'],
-
         ];
+
+        if (fields.remarksId === 1) {
+            // Tree Planting
+            validationConfig.push(['treesPlanted', fields.treesPlanted, 'Trees Planted']);
+        }
+
+        if (clients) {
+            clients.forEach((x, i) => {
+                validationConfig.push([`clientType${i}`, x.type && (typeof x.type === 'object' ? x.type.value  : x.type), 'required']);
+                validationConfig.push([`clientId${i}`, x.id && (typeof x.id === 'object' ? x.id.value  : x.id), 'required']);
+                validationConfig.push([`clientRemarks${i}`, x.remarks && (typeof x.remarks === 'object' ? x.remarks.value  : x.remarks), 'required']);
+
+                if (x.remarks === 12) {
+                    // Others
+                    validationConfig.push([`clientOtherRemarks${i}`, x.otherRemarks, 'required']);
+                }
+            });
+        }
+
+        if (facilitators) {
+            facilitators.forEach((x, i) => {
+                validationConfig.push([`facilitatorType${i}`, x.type && (typeof x.type === 'object' ? x.type.value  : x.type), 'required']);
+                
+                // Manual input for External Resource Person
+                if (x.type && x.type !== 'ERP') {
+                    validationConfig.push([`facilitatorId${i}`, x.id && (typeof x.id === 'object' ? x.id.value  : x.id), 'required']);
+                } else {
+                    validationConfig.push([`facilitatorName${i}`, x.name, 'required']);
+                }
+
+                validationConfig.push([`facilitatorRole${i}`, x.role, 'required']);
+            });
+        }
 
         // Send request to API
         validateForm(
             validationConfig,
-            () => id
-                ? updateRow.mutate({ id, ...fields })
-                : createRow.mutate({ ...fields })
+            console.log(fields)
+            // () => id
+                // ? updateRow.mutate({ id, ...fields })
+                // : createRow.mutate({ ...fields })
         );
     };
 
@@ -283,18 +340,6 @@ export default function Session({ id = null }) {
                 }
 
                 <div className="md:flex md:space-x-5">
-                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
-                        <QuarterDropdown
-                            id="quarter"
-                            value={quarter}
-                            onChange={setQuarter}
-                            hasError={errors.quarter}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.quarter}</p>
-                    </div> */}
-
                     {
                         session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
@@ -351,7 +396,6 @@ export default function Session({ id = null }) {
                             {...bindBatch}
                             hasError={errors.batch}
                             isLoading={isLoading}
-                            required
                         />
                         <p className="form-error-message">{errors.batch}</p>
                     </div>
@@ -402,7 +446,6 @@ export default function Session({ id = null }) {
                             {...bindDate}
                             hasError={errors.date}
                             isLoading={isLoading}
-                            required
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
@@ -427,7 +470,6 @@ export default function Session({ id = null }) {
                             {...bindFsgParticipants}
                             hasError={errors.fsgParticipants}
                             isLoading={isLoading}
-                            required
                         />
                         <p className="form-error-message">{errors.fsgParticipants}</p>
                     </div>
@@ -456,7 +498,7 @@ export default function Session({ id = null }) {
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>
                     {
-                        (remarks && (remarks == '1' || remarks.value == '1'))
+                        (remarks && (remarks === 1 || remarks.value === 1))
                         &&  <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="trees_planted" className="font-semibold text-gray-500">Trees Planted</label>
                             <Input
@@ -465,13 +507,12 @@ export default function Session({ id = null }) {
                                 {...bindTreesPlanted}
                                 hasError={errors.treesPlanted}
                                 isLoading={isLoading}
-                                required
                             />
                             <p className="form-error-message">{errors.treesPlanted}</p>
                         </div>
                     }
-                    
                 </div>
+                <div className="font-semibold text-gray-700 uppercase mt-10">Attendees</div>
                 <hr className="my-5 text-gray-300"/>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
@@ -571,35 +612,229 @@ export default function Session({ id = null }) {
                         <p className="form-error-message">{errors.terminatedClients}</p>
                     </div>
                 </div>
-                <div className="md:flex md:space-x-5">
+                <div className="md:flex md:space-x-5 mt-8">
                     <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label className="font-semibold text-gray-500">Resource Person/s / Facilitator/s</label>
-                        <label htmlFor="resourcePersons" className="font-semibold text-gray-500">VPA</label>
-                        <VolunteerDropdown
-                            id="resourcePersons"
-                            value={resourcePersons}
-                            onChange={setResourcePersons}
-                            hasError={errors.resourcePersons}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.resourcePersons}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="facilitators" className="font-semibold text-gray-500">PPO</label>
-                        <PersonnelDropdown
-                            id="facilitators"
-                            value={facilitators}
-                            onChange={setFacilitators}
-                            hasError={errors.facilitators}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.facilitators}</p>
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Absentees ({clients.length})</div>
+                            {
+                                clients.length < MAX_CLIENTS
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setClients([ ...clients, client ])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+                            
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                clients
+                                && clients.map((client, i) => {
+                                    const remarks = client.remarks && (typeof client.remarks === 'object' ? client.remarks.value : client.remarks);
+
+                                    return (
+                                        <div key={i} className="border-b border-gray-300 pt-3 pb-4 last:border-b-0 last:pb-0">
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`clientType${i}`} className="font-semibold text-gray-500">Client Type</label>
+                                                    <ClientTypeDropdown
+                                                        isMulti={false}
+                                                        id={`clientType${i}`}
+                                                        name="type"
+                                                        value={client.type}
+                                                        onChange={updateClientField(i, 'type')}
+                                                        hasError={errors[`clientType${i}`]}
+                                                    />
+                                                    <p className="form-error-message">{errors[`clientType${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`clientId${i}`} className="font-semibold text-gray-500">Name</label>
+                                                    <ClientDropdown
+                                                        isMulti={false}
+                                                        id={`clientId${i}`}
+                                                        name="id"
+                                                        value={client.id}
+                                                        clientType={client.type && (typeof client.type === 'object' ? client.type.value : client.type)}
+                                                        onChange={updateClientField(i, 'id')}
+                                                        hasError={errors[`clientId${i}`]}
+                                                    />
+                                                    <p className="form-error-message">{errors[`clientId${i}`]}</p>
+                                                </div>
+                                                {
+                                                    clients.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                            title="Remove Client"
+                                                            onClick={() => {
+                                                                setClients(clients.filter((x, index) => index !== i && x))
+                                                            }}
+                                                        >
+                                                            <RemoveIcon/>
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`clientRemarks${i}`} className="font-semibold text-gray-500">Remarks</label>
+                                                    <ClientRemarksDropdown
+                                                        isMulti={false}
+                                                        id={`clientRemarks${i}`}
+                                                        name="remarks"
+                                                        value={client.remarks}
+                                                        onChange={updateClientField(i, 'remarks')}
+                                                        hasError={errors[`clientRemarks${i}`]}
+                                                    />
+                                                    <p className="form-error-message">{errors[`clientRemarks${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    {
+                                                        remarks === 12 // Others
+                                                        && <>
+                                                            <label htmlFor={`clientOtherRemarks${i}`} className="font-semibold text-gray-500">Other Remarks</label>
+                                                            <Input
+                                                                type="text"
+                                                                id={`clientOtherRemarks${i}`}
+                                                                name="otherRemarks"
+                                                                value={client.otherRemarks}
+                                                                onChange={updateClientField(i)}
+                                                                hasError={errors[`clientOtherRemarks${i}`]}
+                                                            />
+                                                            <p className="form-error-message">{errors[`clientOtherRemarks${i}`]}</p>
+                                                        </>
+                                                    }
+                                                    
+                                                </div>
+                                                {
+                                                    clients.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
+                                                        >
+                                                            <RemoveIcon/>
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            }
+                        </div>
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5 justify-end">
+                <div className="md:flex md:space-x-5 mt-8">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Resource Person / Facilitators ({facilitators.length})</div>
+                            {
+                                facilitators.length < MAX_FACILITATORS
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setFacilitators([ ...facilitators, facilitator ])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+                            
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                facilitators
+                                && facilitators.map((facilitator, i) => {
+                                    const type = facilitator.type && (typeof facilitator.type === 'object' ? facilitator.type.value : facilitator.type)
+
+                                    return (
+                                        <div key={i}>
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`facilitatorType${i}`} className="font-semibold text-gray-500">Type</label>
+                                                    <FacilitatorTypeDropdown
+                                                        isMulti={false}
+                                                        id={`facilitatorType${i}`}
+                                                        name="type"
+                                                        value={facilitator.type}
+                                                        onChange={updateFacilitatorField(i, 'type')}
+                                                        hasError={errors[`facilitatorType${i}`]}
+                                                    />
+                                                    <p className="form-error-message">{errors[`facilitatorType${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`facilitatorId${i}`} className="font-semibold text-gray-500">Name</label>
+                                                    {
+                                                        type === 'PPO'
+                                                        && <PersonnelDropdown
+                                                            isMulti={false}
+                                                            id={`facilitatorId${i}`}
+                                                            name="id"
+                                                            value={facilitator.id}
+                                                            onChange={updateFacilitatorField(i, 'id')}
+                                                            hasError={errors[`facilitatorId${i}`]}
+                                                        />
+                                                    }
+                                                    {
+                                                        type === 'VPA'
+                                                        && <VolunteerDropdown
+                                                            isMulti={false}
+                                                            id={`facilitatorId${i}`}
+                                                            name="id"
+                                                            value={facilitator.id}
+                                                            onChange={updateFacilitatorField(i, 'id')}
+                                                            hasError={errors[`facilitatorId${i}`]}
+                                                        />
+                                                    }
+                                                    {
+                                                        type === 'ERP'
+                                                        && <Input
+                                                            type="text"
+                                                            id={`facilitatorId${i}`}
+                                                            name="name"
+                                                            value={facilitator.name}
+                                                            onChange={updateFacilitatorField(i)}
+                                                            hasError={errors[`facilitatorName${i}`]}
+                                                        />
+                                                    }
+                                                    <p className="form-error-message">{errors[`facilitatorId${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`facilitatorRole${i}`} className="font-semibold text-gray-500">Role</label>
+                                                    <Input
+                                                        type="text"
+                                                        id={`facilitatorRole${i}`}
+                                                        name="role"
+                                                        value={facilitator.role}
+                                                        onChange={updateFacilitatorField(i)}
+                                                        hasError={errors[`facilitatorRole${i}`]}
+                                                    />
+                                                    <p className="form-error-message">{errors[`facilitatorRole${i}`]}</p>
+                                                </div>
+                                                {
+                                                    facilitators.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                            onClick={() => {
+                                                                setFacilitators(facilitators.filter((x, index) => index !== i && x))
+                                                            }}
+                                                            title="Remove Facilitator"
+                                                        >
+                                                            <RemoveIcon/>
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    )
+                                })
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 justify-end mb-24">
                     <div className="w-full md:w-4/12 lg:w-3/12">
                         <Button
                             type="submit"

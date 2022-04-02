@@ -13,11 +13,13 @@ const Button = ({
     children = 'Button',
     onClick = () => void 0,
     type = 'button',
+    ...rest
 }: Props) =>
     <button 
         type={type}
         className={cn('btn', className)}
         onClick={onClick}
+        {...rest}
     >
         {children}
     </button>
