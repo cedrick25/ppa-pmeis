@@ -77,7 +77,10 @@ export default function Session({ id = null }) {
 
     const MAX_FACILITATORS = 50;
     const facilitator = {
-        type: 'PPO',
+        type: {
+            label: "PPO (Parole Probation Officer)",
+            value: "PPO"
+        },
         id: '',
         name: '',
         role: '',
@@ -90,6 +93,11 @@ export default function Session({ id = null }) {
 
         if (field) {
             updatedFacilitators[index][field] = e?.target?.name ? e?.target.value : e;
+
+            // console.log(e)
+            // console.log(field)
+            // console.log(updatedFacilitators[index][field])
+            // console.log(updatedFacilitators)
 
             setFacilitators(updatedFacilitators);
         }
@@ -128,7 +136,7 @@ export default function Session({ id = null }) {
                 remarks_id, 
                 trees_planted,
                 client_session,
-                clients,
+                absentees: clients,
                 facilitators,
             } = response.data.data;
 
@@ -245,7 +253,7 @@ export default function Session({ id = null }) {
             fsg: fsgParticipants,
             liLo: sessionType && (typeof sessionType === 'object' ? sessionType.value : sessionType),
             remarksId: remarks && (typeof remarks === 'object' ? remarks.value : remarks),
-            treesPlanted: treesPlanted || 0,
+            treesPlanted: treesPlanted ? parseInt(treesPlanted) : 0,
             clientSession: {
                 PS: probationers && (typeof probationers === 'object' ? probationers.map(x => parseInt(typeof x === 'object' ? x.value : x)) : probationers) || [],
                 PR: parolees && (typeof parolees === 'object' ? parolees.map(x => parseInt(typeof x === 'object' ? x.value : x)) : parolees) || [],
@@ -306,23 +314,25 @@ export default function Session({ id = null }) {
                 validationConfig.push([`facilitatorType${i}`, x.type && (typeof x.type === 'object' ? x.type.value  : x.type), 'required']);
                 
                 // Manual input for External Resource Person
-                if (x.type && x.type !== 'ERP') {
-                    validationConfig.push([`facilitatorId${i}`, x.id && (typeof x.id === 'object' ? x.id.value  : x.id), 'required']);
-                } else {
-                    validationConfig.push([`facilitatorName${i}`, x.name, 'required']);
-                }
+                const type = x.type && (typeof x.type === 'object' ? x.type.value  : x.type)
+                const facilitatorId = (type && type !== 'ERP') 
+                    ? (x.id && (typeof x.id === 'object' ? x.id.value  : x.id))
+                    : x.name;
+
+                validationConfig.push([`facilitatorId${i}`, facilitatorId, 'required']);
 
                 validationConfig.push([`facilitatorRole${i}`, x.role, 'required']);
             });
         }
 
+        console.log(fields)
+
         // Send request to API
         validateForm(
             validationConfig,
-            console.log(fields)
-            // () => id
-                // ? updateRow.mutate({ id, ...fields })
-                // : createRow.mutate({ ...fields })
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -793,8 +803,8 @@ export default function Session({ id = null }) {
                                                             id={`facilitatorId${i}`}
                                                             name="name"
                                                             value={facilitator.name}
-                                                            onChange={updateFacilitatorField(i)}
-                                                            hasError={errors[`facilitatorName${i}`]}
+                                                            onChange={updateFacilitatorField(i, 'name')}
+                                                            hasError={errors[`facilitatorId${i}`]}
                                                         />
                                                     }
                                                     <p className="form-error-message">{errors[`facilitatorId${i}`]}</p>
