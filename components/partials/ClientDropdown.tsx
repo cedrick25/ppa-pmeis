@@ -7,18 +7,20 @@ interface Props {
     isLoading?: boolean,
     value?: number | object | null,
     clientType?: number,
+    exclude?: array,
     rest?: any,
 }
 
 const ClientDropdown = ({
     isMulti = true,
-    isDisabled = false, 
-    isLoading = false, 
-    value = null, 
-    clientType = null, 
+    isDisabled = false,
+    isLoading = false,
+    value = null,
+    clientType = null,
+    exclude = [],
     ...rest
 }: Props) => {
-    const url = clientType 
+    const url = clientType
         ? `api/tc/client/by/type/${clientType}`
         : 'api/tc/client/list';
 
@@ -55,21 +57,25 @@ const ClientDropdown = ({
     return (
         <SelectBox
             isMulti={isMulti}
-            options={response?.data?.data?.map(data => ({ 
-                label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
-                value: data[properties.id],
-            }))}
-            value={
-                Array.isArray(value)
-                ? value.map(v =>
-                    typeof v === 'object' 
-                    ? v
-                    : response?.data?.data?.map(data => ({ 
+            options={
+                response?.data?.data
+                    ?.map(data => ({
                         label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
                         value: data[properties.id],
-                    }))?.find(obj => obj.value == v)
-                )
-                : value
+                    }))
+                    .filter(data => !exclude.map(x => x.value).includes(data.value))
+            }
+            value={
+                Array.isArray(value)
+                    ? value.map(v =>
+                        typeof v === 'object'
+                            ? v
+                            : response?.data?.data?.map(data => ({
+                                label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
+                                value: data[properties.id],
+                            }))?.find(obj => obj.value == v)
+                    )
+                    : value
             }
             isDisabled={isDisabled || isError}
             isLoading={isLoading || isFetching}

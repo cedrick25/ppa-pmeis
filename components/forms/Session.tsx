@@ -62,10 +62,10 @@ export default function Session({ id = null }) {
         remarks: '',
         otherRemarks: '',
     };
-    const [clients, setClients] = useState([ client ]);
+    const [clients, setClients] = useState([client]);
 
     const updateClientField = (index, fieldName = null) => e => {
-        const updatedClients = [...clients]; 
+        const updatedClients = [...clients];
         const field = e?.target?.name || fieldName;
 
         if (field) {
@@ -78,17 +78,17 @@ export default function Session({ id = null }) {
     const MAX_FACILITATORS = 50;
     const facilitator = {
         type: {
-            label: "PPO (Parole Probation Officer)",
-            value: "PPO"
+            label: 'PPO (Parole Probation Officer)',
+            value: 'PPO'
         },
         id: '',
         name: '',
         role: '',
     };
-    const [facilitators, setFacilitators] = useState([ facilitator ]);
+    const [facilitators, setFacilitators] = useState([facilitator]);
 
     const updateFacilitatorField = (index, fieldName = null) => e => {
-        const updatedFacilitators = [...facilitators]; 
+        const updatedFacilitators = [...facilitators];
         const field = e?.target?.name || fieldName;
 
         if (field) {
@@ -108,7 +108,7 @@ export default function Session({ id = null }) {
             if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
                 setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
             }
-            
+
             if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
                 setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
             }
@@ -122,18 +122,18 @@ export default function Session({ id = null }) {
         // retry: false,
         onSuccess: response => {
             const {
-                region_id, 
-                field_office_id, 
-                phase_id, 
-                batch, 
-                session_activity_id, 
-                treatment_category_id, 
+                region_id,
+                field_office_id,
+                phase_id,
+                batch,
+                session_activity_id,
+                treatment_category_id,
                 date,
-                venue_id, 
-                period, 
-                fsg, 
-                li_lo, 
-                remarks_id, 
+                venue_id,
+                period,
+                fsg,
+                li_lo,
+                remarks_id,
                 trees_planted,
                 client_session,
                 absentees: clients,
@@ -163,8 +163,8 @@ export default function Session({ id = null }) {
             setPetitioners(client_session?.PET);
             setTerminatedClients(client_session?.TERM);
 
-            setClients([ ...clients ])
-            setFacilitators([ ...facilitators ])
+            setClients([...clients])
+            setFacilitators([...facilitators])
         },
         onError: () => router.push('/forms'),
     });
@@ -207,8 +207,8 @@ export default function Session({ id = null }) {
                 setPetitioners(null);
                 setTerminatedClients(null);
 
-                setClients([ client ])
-                setFacilitators([ facilitator ])
+                setClients([client])
+                setFacilitators([facilitator])
             } else {
                 setStatus('Error');
 
@@ -221,7 +221,7 @@ export default function Session({ id = null }) {
         },
     });
 
-    const updateRow = useMutation(({id, ...payload} = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/update-with-client-facilitators/${id}`, payload), {
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/update-with-client-facilitators/${id}`, payload), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
@@ -298,9 +298,9 @@ export default function Session({ id = null }) {
 
         if (clients) {
             clients.forEach((x, i) => {
-                validationConfig.push([`clientType${i}`, x.type && (typeof x.type === 'object' ? x.type.value  : x.type), 'required']);
-                validationConfig.push([`clientId${i}`, x.id && (typeof x.id === 'object' ? x.id.value  : x.id), 'required']);
-                validationConfig.push([`clientRemarks${i}`, x.remarks && (typeof x.remarks === 'object' ? x.remarks.value  : x.remarks), 'required']);
+                validationConfig.push([`clientType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
+                validationConfig.push([`clientId${i}`, x.id && (typeof x.id === 'object' ? x.id.value : x.id), 'required']);
+                validationConfig.push([`clientRemarks${i}`, x.remarks && (typeof x.remarks === 'object' ? x.remarks.value : x.remarks), 'required']);
 
                 if (x.remarks === 12) {
                     // Others
@@ -311,12 +311,12 @@ export default function Session({ id = null }) {
 
         if (facilitators) {
             facilitators.forEach((x, i) => {
-                validationConfig.push([`facilitatorType${i}`, x.type && (typeof x.type === 'object' ? x.type.value  : x.type), 'required']);
-                
+                validationConfig.push([`facilitatorType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
+
                 // Manual input for External Resource Person
-                const type = x.type && (typeof x.type === 'object' ? x.type.value  : x.type)
-                const facilitatorId = (type && type !== 'ERP') 
-                    ? (x.id && (typeof x.id === 'object' ? x.id.value  : x.id))
+                const type = x.type && (typeof x.type === 'object' ? x.type.value : x.type)
+                const facilitatorId = (type && type !== 'ERP')
+                    ? (x.id && (typeof x.id === 'object' ? x.id.value : x.id))
                     : x.name;
 
                 validationConfig.push([`facilitatorId${i}`, facilitatorId, 'required']);
@@ -384,7 +384,7 @@ export default function Session({ id = null }) {
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
                     }
-                    
+
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
@@ -509,7 +509,7 @@ export default function Session({ id = null }) {
                     </div>
                     {
                         (remarks && (remarks === 1 || remarks.value === 1))
-                        &&  <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="trees_planted" className="font-semibold text-gray-500">Trees Planted</label>
                             <Input
                                 type="number"
@@ -523,7 +523,7 @@ export default function Session({ id = null }) {
                     }
                 </div>
                 <div className="font-semibold text-gray-700 uppercase mt-10">Attendees</div>
-                <hr className="my-5 text-gray-300"/>
+                <hr className="my-5 text-gray-300" />
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="probationers" className="font-semibold text-gray-500">Probationers</label>
@@ -630,12 +630,12 @@ export default function Session({ id = null }) {
                                 clients.length < MAX_CLIENTS
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
-                                    onClick={() => setClients([ ...clients, client ])}
+                                    onClick={() => setClients([...clients, client])}
                                 >
                                     Add More
                                 </Button>
                             }
-                            
+
                         </div>
                         <div className="border-t border-gray-300">
                             {
@@ -666,6 +666,15 @@ export default function Session({ id = null }) {
                                                         name="id"
                                                         value={client.id}
                                                         clientType={client.type && (typeof client.type === 'object' ? client.type.value : client.type)}
+                                                        exclude={[
+                                                            ...probationers,
+                                                            ...parolees,
+                                                            ...pardonees,
+                                                            ...jicl,
+                                                            ...ftmdo,
+                                                            ...petitioners,
+                                                            ...terminatedClients,
+                                                        ]}
                                                         onChange={updateClientField(i, 'id')}
                                                         hasError={errors[`clientId${i}`]}
                                                     />
@@ -681,7 +690,7 @@ export default function Session({ id = null }) {
                                                                 setClients(clients.filter((x, index) => index !== i && x))
                                                             }}
                                                         >
-                                                            <RemoveIcon/>
+                                                            <RemoveIcon />
                                                         </Button>
                                                     </div>
                                                 }
@@ -715,7 +724,7 @@ export default function Session({ id = null }) {
                                                             <p className="form-error-message">{errors[`clientOtherRemarks${i}`]}</p>
                                                         </>
                                                     }
-                                                    
+
                                                 </div>
                                                 {
                                                     clients.length > 1
@@ -723,7 +732,7 @@ export default function Session({ id = null }) {
                                                         <Button
                                                             className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
                                                         >
-                                                            <RemoveIcon/>
+                                                            <RemoveIcon />
                                                         </Button>
                                                     </div>
                                                 }
@@ -744,12 +753,12 @@ export default function Session({ id = null }) {
                                 facilitators.length < MAX_FACILITATORS
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
-                                    onClick={() => setFacilitators([ ...facilitators, facilitator ])}
+                                    onClick={() => setFacilitators([...facilitators, facilitator])}
                                 >
                                     Add More
                                 </Button>
                             }
-                            
+
                         </div>
                         <div className="border-t border-gray-300">
                             {
@@ -831,7 +840,7 @@ export default function Session({ id = null }) {
                                                             }}
                                                             title="Remove Facilitator"
                                                         >
-                                                            <RemoveIcon/>
+                                                            <RemoveIcon />
                                                         </Button>
                                                     </div>
                                                 }
