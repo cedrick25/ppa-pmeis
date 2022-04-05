@@ -95,6 +95,46 @@ export const personTypes = [
     },
 ];
 
+export const reports = [
+    {
+        label: 'I. PROGRAM IMPLEMENTATIION',
+        options: [
+            {
+                label: 'Table I.A.1 - CLIENT\'S/FSG INVOLVEMENT BY PHASE/SESSION/ACTIVITY/TREATMENT CATEGORY',
+                value: 'TCIA1',
+            },
+            {
+                label: 'Table I.A.2 - PROBATIONERS',
+                value: 'TCIA2',
+            },
+            {
+                label: 'Table I.A.3 - PAROLEES',
+                value: 'TCIA3',
+            },
+            {
+                label: 'Table I.A.4 - PARDONEES',
+                value: 'TCIA4',
+            },
+            {
+                label: 'Table I.A.5 - JUVENILE IN CONFLICT WITH THE LAW (JICLs)',
+                value: 'TCIA5',
+            },
+            {
+                label: 'Table I.A.6 - FIRST TIME MINOR DRUG OFFENDERS (FTMDOs)/SUSPENDED SENTENCE (SS)',
+                value: 'TCIA6',
+            },
+            {
+                label: 'Table I.A.7 - COMPUTATION',
+                value: 'TCIA7',
+            },
+            {
+                label: 'Table I.A.8 - PETITIONERS AND TERMINATED CLIENTS WHO CONTINUE TO PARTICIPATE IN THE THERAPEUTIC COMMUNITY (TC) PROGRAM',
+                value: 'TCIA8',
+            },
+        ]
+    },
+];
+
 export const reportTypes = [
     {
         'label': 'TC',

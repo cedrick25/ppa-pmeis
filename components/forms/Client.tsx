@@ -38,7 +38,7 @@ export default function Client({ id = null }) {
     const { value: clientType, setValue: setClientType } = useInput('');
     const { value: supervisionStart, setValue: setSupervisionStart, bind: bindSupervisionStart, reset: resetSupervisionStart } = useInput('');
     const { value: supervisionEnd, setValue: setSupervisionEnd, bind: bindSupervisionEnd, reset: resetSupervisionEnd } = useInput('');
-    const { value: clientRemarks, setValue: setClientRemarks } = useInput('');
+    // const { value: clientRemarks, setValue: setClientRemarks } = useInput('');
 
     useEffect(() => {
         if (session?.user?.roles && !Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
@@ -117,7 +117,7 @@ export default function Client({ id = null }) {
                 setPwd(null);
                 setClientType(null);
                 setOffenseCategory(null);
-                setClientRemarks(null);
+                // setClientRemarks(null);
                 resetSupervisionStart();
                 resetSupervisionEnd();
             } else {
@@ -141,7 +141,7 @@ export default function Client({ id = null }) {
         // },
     });
 
-    const updateRow = useMutation(({id, ...payload} = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/client/update/${id}`, payload), {
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/client/update/${id}`, payload), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
@@ -185,7 +185,8 @@ export default function Client({ id = null }) {
             offenseCategory: offenseCategory && (typeof offenseCategory === 'object' ? offenseCategory.value : offenseCategory),
             supervisionStart,
             supervisionEnd,
-            clientRemarksId: clientRemarks && (typeof clientRemarks === 'object' ? clientRemarks.value : clientRemarks),
+            // clientRemarksId: clientRemarks && (typeof clientRemarks === 'object' ? clientRemarks.value : clientRemarks),
+            clientRemarksId: 1,
             cmisId: 1,
         };
 
@@ -206,7 +207,7 @@ export default function Client({ id = null }) {
             ['offenseCategory', fields.offenseCategory, 'required', 'Offense Category'],
             ['supervisionStart', fields.supervisionStart, 'required', 'Supervision Start'],
             ['supervisionEnd', fields.supervisionEnd, 'required', 'Supervision End'],
-            ['clientRemarks', fields.clientRemarksId, 'required', 'Client Remarks'],
+            // ['clientRemarks', fields.clientRemarksId, 'required', 'Client Remarks'],
         ];
 
         console.log(fields)
@@ -418,7 +419,7 @@ export default function Client({ id = null }) {
                         <p className="form-error-message">{errors.supervisionEnd}</p>
                     </div>
                 </div>
-                <div className="md:flex md:space-x-5">
+                {/* <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="client_remarks" className="font-semibold text-gray-500">Client Remarks</label>
                         <ClientRemarksDropdown
@@ -430,7 +431,7 @@ export default function Client({ id = null }) {
                         />
                         <p className="form-error-message">{errors.clientRemarks}</p>
                     </div>
-                </div>
+                </div> */}
 
                 <div className="md:flex md:space-x-5 justify-end">
                     <div className="w-full md:w-4/12 lg:w-3/12">
