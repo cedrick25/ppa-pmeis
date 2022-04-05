@@ -93,7 +93,7 @@ export default function TableIA1(props) {
             value: 'TCIA8',
             previewUrl: [
                 `api/tc/session/tca2-6-8/full/${selectedQuarter}/${selectedOffice}/Pet`,
-                `api/tc/session/tca2-6-8/full/${selectedQuarter}/${selectedOffice}/Term`,
+                `api/tc/session/tca2-6-8/full/${selectedQuarter}/${selectedOffice}/Tern`,
             ]
         },
     ];
@@ -148,7 +148,6 @@ export default function TableIA1(props) {
             staleTime: 'Infinity',
             onSuccess: response => {
                 if (response?.data?.data) {
-                    const reportName = previewUrls.find(r => r.value === report.value).label;
                     const rows = response.data.data;
                     let payload = {
                         table_name: report.value,
@@ -162,7 +161,6 @@ export default function TableIA1(props) {
                         }));
                     }
 
-                    setFileName(reportName);
                     setEnabled(false);
                     download.mutate(payload);
                 }
@@ -203,7 +201,10 @@ export default function TableIA1(props) {
                             <ReportsDropdown
                                 id="report"
                                 value={report}
-                                onChange={setReport}
+                                onChange={e => {
+                                    setReport(e)
+                                    setFileName(e.label)
+                                }}
                                 hasError={errors.report}
                             />
                             <p className="form-error-message">{errors.report}</p>

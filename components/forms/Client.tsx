@@ -12,9 +12,10 @@ import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
 import BooleanDropdown from '../../components/partials/BooleanDropdown';
 import OffenseCategoryDropdown from '../../components/partials/OffenseCategoryDropdown';
 import ClientTypeDropdown from '../../components/partials/ClientTypeDropdown';
-import ClientRemarksDropdown from '../../components/partials/ClientRemarksDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
+import { getAge } from '../../utils/date';
+
 
 export default function Client({ id = null }) {
     const router = useRouter();
@@ -28,7 +29,7 @@ export default function Client({ id = null }) {
     const { value: lastName, setValue: setLastName, bind: bindLastName, reset: resetLastName } = useInput('');
     const { value: middleName, setValue: setMiddleName, bind: bindMiddleName, reset: resetMiddleName } = useInput('');
     const { value: suffix, setValue: setSuffix, bind: bindSuffix, reset: resetSuffix } = useInput('');
-    const { value: dateOfBirth, setValue: setDateOfBirth, bind: bindDateOfBirth, reset: resetDateOfBirth } = useInput('');
+    const { value: dateOfBirth, setValue: setDateOfBirth, reset: resetDateOfBirth } = useInput('');
     const { value: gender, setValue: setGender } = useInput('');
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
@@ -67,7 +68,7 @@ export default function Client({ id = null }) {
                 offense_category,
                 supervision_start,
                 supervision_end,
-                client_remarks_id
+                // client_remarks_id
             } = response.data.data;
 
             setFirstName(first_name);
@@ -82,7 +83,6 @@ export default function Client({ id = null }) {
             setSupervisionEnd(supervision_end);
             setRegion(region_id);
             setFieldOffice(field_office_id);
-            setClientRemarks(client_remarks_id);
             setSeniorCitizen(!!parseInt(is_senior_citizen));
             setPwd(!!parseInt(is_pwd));
         },
@@ -294,7 +294,21 @@ export default function Client({ id = null }) {
                         <Input
                             type="date"
                             id="date_of_birth"
-                            {...bindDateOfBirth}
+                            onChange={e => {
+                                const { value } = e.target;
+                                const age = getAge(value);
+
+                                setDateOfBirth(value);
+                                setSeniorCitizen(age > 60
+                                    ? {
+                                        'label': 'Yes',
+                                        'value': true,
+                                    }
+                                    : {
+                                        'label': 'No',
+                                        'value': false,
+                                    })
+                            }}
                             hasError={errors.dateOfBirth}
                             isLoading={isLoading}
                             required
@@ -354,6 +368,7 @@ export default function Client({ id = null }) {
                             onChange={setSeniorCitizen}
                             hasError={errors.seniorCitizen}
                             isLoading={isLoading}
+                            isDisabled={true}
                         />
                         <p className="form-error-message">{errors.seniorCitizen}</p>
                     </div>

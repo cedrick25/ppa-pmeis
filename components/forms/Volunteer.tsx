@@ -16,6 +16,7 @@ import OccupationDropdown from '../../components/partials/OccupationDropdown';
 import EducationalBackgroundDropdown from '../../components/partials/EducationalBackgroundDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
+import { getAge } from '../../utils/date';
 
 export default function Volunteer({ id = null }) {
     const router = useRouter();
@@ -226,20 +227,6 @@ export default function Volunteer({ id = null }) {
         },
     });
 
-    const getAge = (dateString) => {
-        const today = new Date();
-        const birthDate = new Date(dateString);
-        const m = today.getMonth() - birthDate.getMonth();
-
-        let age = today.getFullYear() - birthDate.getFullYear();
-
-        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-            age--;
-        }
-
-        return age;
-    };
-
     const onFormSubmit = e => {
         e.preventDefault();
 
@@ -434,9 +421,19 @@ export default function Volunteer({ id = null }) {
                             id="date_of_birth"
                             onChange={e => {
                                 const { value } = e.target;
+                                const age = getAge(value);
 
                                 setDateOfBirth(value);
-                                setAge(getAge(value));
+                                setAge(age);
+                                setSeniorCitizen(age > 60
+                                    ? {
+                                        'label': 'Yes',
+                                        'value': true,
+                                    }
+                                    : {
+                                        'label': 'No',
+                                        'value': false,
+                                    })
                             }}
                             hasError={errors.dateOfBirth}
                             isLoading={isLoading}
@@ -477,8 +474,8 @@ export default function Volunteer({ id = null }) {
                             {...bindAge}
                             hasError={errors.age}
                             isLoading={isLoading}
-                            required
                             disabled
+                            required
                         />
                         <p className="form-error-message">{errors.age}</p>
                     </div>
@@ -492,6 +489,7 @@ export default function Volunteer({ id = null }) {
                             onChange={setSeniorCitizen}
                             hasError={errors.seniorCitizen}
                             isLoading={isLoading}
+                            isDisabled={true}
                         />
                         <p className="form-error-message">{errors.seniorCitizen}</p>
                     </div>

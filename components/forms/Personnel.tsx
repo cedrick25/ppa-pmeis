@@ -14,6 +14,7 @@ import UserTypeDropdown from '../../components/partials/UserTypeDropdown';
 import BooleanDropdown from '../../components/partials/BooleanDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
+import { getAge } from '../../utils/date';
 
 export default function Personnel({ id = null }) {
     const router = useRouter();
@@ -27,7 +28,7 @@ export default function Personnel({ id = null }) {
     const { value: lastName, setValue: setLastName, bind: bindLastName, reset: resetLastName } = useInput('');
     const { value: middleName, setValue: setMiddleName, bind: bindMiddleName, reset: resetMiddleName } = useInput('');
     const { value: suffix, setValue: setSuffix, bind: bindSuffix, reset: resetSuffix } = useInput('');
-    const { value: dateOfBirth, setValue: setDateOfBirth, bind: bindDateOfBirth, reset: resetDateOfBirth } = useInput('');
+    const { value: dateOfBirth, setValue: setDateOfBirth, reset: resetDateOfBirth } = useInput('');
     const { value: gender, setValue: setGender, reset: resetGender } = useInput('');
     const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
@@ -130,18 +131,9 @@ export default function Personnel({ id = null }) {
                 }
             }
         },
-        // onError: error => {
-        //     const { errors, message } = error.response.data;
-
-        //     setStatus('Error');
-        //     setMessage(errors
-        //         ? Object.values(errors)
-        //         : [message]
-        //     );
-        // },
     });
 
-    const updateRow = useMutation(({id, ...payload} = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/update/${id}`, payload), {
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/update/${id}`, payload), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
@@ -156,15 +148,6 @@ export default function Personnel({ id = null }) {
                 }
             }
         },
-        // onError: error => {
-        //     const { errors, message } = error.response.data;
-
-        //     setStatus('Error');
-        //     setMessage(errors
-        //         ? Object.values(errors)
-        //         : [message]
-        //     );
-        // },
     });
 
     const onFormSubmit = e => {
@@ -192,7 +175,7 @@ export default function Personnel({ id = null }) {
 
         console.log(fields);
 
-        const isEditing = !id ? 'required': '';
+        const isEditing = !id ? 'required' : '';
 
         const validationConfig = [
             ['firstName', fields.firstName, 'required', 'First Name'],
@@ -295,7 +278,21 @@ export default function Personnel({ id = null }) {
                         <Input
                             type="date"
                             id="date_of_birth"
-                            {...bindDateOfBirth}
+                            onChange={e => {
+                                const { value } = e.target;
+                                const age = getAge(value);
+
+                                setDateOfBirth(value);
+                                setSeniorCitizen(age > 60
+                                    ? {
+                                        'label': 'Yes',
+                                        'value': true,
+                                    }
+                                    : {
+                                        'label': 'No',
+                                        'value': false,
+                                    })
+                            }}
                             hasError={errors.dateOfBirth}
                             isLoading={isLoading}
                             required
@@ -379,6 +376,7 @@ export default function Personnel({ id = null }) {
                             onChange={setSeniorCitizen}
                             hasError={errors.seniorCitizen}
                             isLoading={isLoading}
+                            isDisabled={true}
                         />
                         <p className="form-error-message">{errors.seniorCitizen}</p>
                     </div>

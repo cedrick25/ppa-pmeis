@@ -1,8 +1,8 @@
 export function generateYears(
-    startYear: number = parseInt(process.env.NEXT_PUBLIC_START_YEAR!) || 2021, 
-    endYear: number = parseInt(process.env.NEXT_PUBLIC_END_YEAR!) || new Date().getFullYear(), 
+    startYear: number = parseInt(process.env.NEXT_PUBLIC_START_YEAR!) || 2021,
+    endYear: number = parseInt(process.env.NEXT_PUBLIC_END_YEAR!) || new Date().getFullYear(),
 ) {
-    const diff  = (++endYear) - startYear;
+    const diff = (++endYear) - startYear;
     const years = Array
         .from({ length: diff }, (x, i) => ({
             'label': startYear + i,
@@ -11,7 +11,21 @@ export function generateYears(
         .reverse();
 
     return years;
-}
+};
+
+export function getAge(dateString: string) {
+    const today = new Date();
+    const birthDate = new Date(dateString);
+    const m = today.getMonth() - birthDate.getMonth();
+
+    let age = today.getFullYear() - birthDate.getFullYear();
+
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+    }
+
+    return age;
+};
 
 export const quarterNames = [
     {
