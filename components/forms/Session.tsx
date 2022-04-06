@@ -667,13 +667,13 @@ export default function Session({ id = null }) {
                                                         value={client.id}
                                                         clientType={client.type && (typeof client.type === 'object' ? client.type.value : client.type)}
                                                         exclude={[
-                                                            ...probationers,
-                                                            ...parolees,
-                                                            ...pardonees,
-                                                            ...jicl,
-                                                            ...ftmdo,
-                                                            ...petitioners,
-                                                            ...terminatedClients,
+                                                            ...probationers??[],
+                                                            ...parolees??[],
+                                                            ...pardonees??[],
+                                                            ...jicl??[],
+                                                            ...ftmdo??[],
+                                                            ...petitioners??[],
+                                                            ...terminatedClients??[],
                                                         ]}
                                                         onChange={updateClientField(i, 'id')}
                                                         hasError={errors[`clientId${i}`]}
