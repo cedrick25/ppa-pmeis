@@ -163,8 +163,8 @@ export default function Session({ id = null }) {
             setPetitioners(client_session?.PET);
             setTerminatedClients(client_session?.TERM);
 
-            setClients([...clients])
-            setFacilitators([...facilitators])
+            setClients([...clients??[]])
+            setFacilitators([...facilitators??[]])
         },
         onError: () => router.push('/forms'),
     });
