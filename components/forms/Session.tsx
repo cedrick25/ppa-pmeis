@@ -10,6 +10,7 @@ import Button from '../../components/partials/Button';
 import RemarksDropdown from '../../components/partials/RemarksDropdown';
 import RegionDropdown from '../../components/partials/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
+import BooleanDropdown from '../../components/partials/BooleanDropdown';
 import PhaseDropdown from '../../components/partials/PhaseDropdown';
 import SessionActivityDropdown from '../../components/partials/SessionActivityDropdown';
 import TreatmentCategoryDropdown from '../../components/partials/TreatmentCategoryDropdown';
@@ -42,36 +43,47 @@ export default function Session({ id = null }) {
     const { value: venue, setValue: setVenue } = useInput('');
     const { value: date, setValue: setDate, bind: bindDate, reset: resetDate } = useInput('');
     const { value: period, setValue: setPeriod } = useInput('');
-    const { value: fsgParticipants, setValue: setFsgParticipants, bind: bindFsgParticipants, reset: resetFsgParticipants } = useInput('');
     const { value: sessionType, setValue: setSessionType } = useInput('');
     const { value: remarks, setValue: setRemarks } = useInput('');
     const { value: treesPlanted, setValue: setTreesPlanted, bind: bindTreesPlanted, reset: resetTreesPlanted } = useInput('');
 
-    const { value: probationers, setValue: setProbationers } = useInput('');
-    const { value: parolees, setValue: setParolees } = useInput('');
-    const { value: pardonees, setValue: setPardonees } = useInput('');
-    const { value: jicl, setValue: setJicl } = useInput('');
-    const { value: ftmdo, setValue: setFtmdo } = useInput('');
-    const { value: petitioners, setValue: setPetitioners } = useInput('');
-    const { value: terminatedClients, setValue: setTerminatedClients } = useInput('');
-
-    const MAX_CLIENTS = 50;
-    const client = {
+    const MAX_ATTENDEES = 50;
+    const attendee = {
         type: '',
         id: '',
-        remarks: '',
-        otherRemarks: '',
+        fsi: '',
     };
-    const [clients, setClients] = useState([client]);
+    const [attendees, setAttendees] = useState([attendee]);
 
-    const updateClientField = (index, fieldName = null) => e => {
-        const updatedClients = [...clients];
+    const updateAttendeeField = (index, fieldName = null) => e => {
+        const updatedAttendees = [...attendees];
         const field = e?.target?.name || fieldName;
 
         if (field) {
-            updatedClients[index][field] = e?.target?.name ? e?.target.value : e;
+            updatedAttendees[index][field] = e?.target?.name ? e?.target.value : e;
 
-            setClients(updatedClients);
+            setAttendees(updatedAttendees);
+        }
+    }
+
+    const MAX_ABSENTEES = 50;
+    const absentee = {
+        type: '',
+        id: '',
+        remarks: '',
+        remarksDate: '',
+        otherRemarks: '',
+    };
+    const [absentees, setAbsentees] = useState([absentee]);
+
+    const updateAbsenteeField = (index, fieldName = null) => e => {
+        const updatedAbsentees = [...absentees];
+        const field = e?.target?.name || fieldName;
+
+        if (field) {
+            updatedAbsentees[index][field] = e?.target?.name ? e?.target.value : e;
+
+            setAbsentees(updatedAbsentees);
         }
     }
 
@@ -135,8 +147,8 @@ export default function Session({ id = null }) {
                 li_lo,
                 remarks_id,
                 trees_planted,
-                client_session,
-                absentees: clients,
+                attendees,
+                absentees,
                 facilitators,
             } = response.data.data;
 
@@ -155,16 +167,9 @@ export default function Session({ id = null }) {
             setFsgParticipants(fsg);
             setSessionType(li_lo);
 
-            setProbationers(client_session?.PS);
-            setParolees(client_session?.PR);
-            setPardonees(client_session?.PD);
-            setJicl(client_session?.JICL);
-            setFtmdo(client_session?.FTMDO);
-            setPetitioners(client_session?.PET);
-            setTerminatedClients(client_session?.TERM);
-
-            setClients([...clients??[]])
-            setFacilitators([...facilitators??[]])
+            setAttendees([...attendees ?? []])
+            setAbsentees([...absentees ?? []])
+            setFacilitators([...facilitators ?? []])
         },
         onError: () => router.push('/forms'),
     });
@@ -179,7 +184,7 @@ export default function Session({ id = null }) {
         }
     };
 
-    const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/create-with-clients-and-facilitators`, data), {
+    const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/create-with-absentees-and-facilitators`, data), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
@@ -199,15 +204,8 @@ export default function Session({ id = null }) {
                 setRemarks(null);
                 resetTreesPlanted();
 
-                setProbationers(null);
-                setParolees(null);
-                setPardonees(null);
-                setJicl(null);
-                setFtmdo(null);
-                setPetitioners(null);
-                setTerminatedClients(null);
-
-                setClients([client])
+                setAttendees([attendee])
+                setAbsentees([absentee])
                 setFacilitators([facilitator])
             } else {
                 setStatus('Error');
@@ -250,20 +248,11 @@ export default function Session({ id = null }) {
             date,
             venueId: venue && (typeof venue === 'object' ? venue.value : venue),
             period: period && (typeof period === 'object' ? period.value : period),
-            fsg: fsgParticipants,
             liLo: sessionType && (typeof sessionType === 'object' ? sessionType.value : sessionType),
             remarksId: remarks && (typeof remarks === 'object' ? remarks.value : remarks),
             treesPlanted: treesPlanted ? parseInt(treesPlanted) : 0,
-            clientSession: {
-                PS: probationers && (typeof probationers === 'object' ? probationers.map(x => parseInt(typeof x === 'object' ? x.value : x)) : probationers) || [],
-                PR: parolees && (typeof parolees === 'object' ? parolees.map(x => parseInt(typeof x === 'object' ? x.value : x)) : parolees) || [],
-                PD: pardonees && (typeof pardonees === 'object' ? pardonees.map(x => parseInt(typeof x === 'object' ? x.value : x)) : pardonees) || [],
-                JICL: jicl && (typeof jicl === 'object' ? jicl.map(x => parseInt(typeof x === 'object' ? x.value : x)) : jicl) || [],
-                FTMDO: ftmdo && (typeof ftmdo === 'object' ? ftmdo.map(x => parseInt(typeof x === 'object' ? x.value : x)) : ftmdo) || [],
-                Pet: petitioners && (typeof petitioners === 'object' ? petitioners.map(x => parseInt(typeof x === 'object' ? x.value : x)) : petitioners) || [],
-                Term: terminatedClients && (typeof terminatedClients === 'object' ? terminatedClients.map(x => parseInt(typeof x === 'object' ? x.value : x)) : terminatedClients) || [],
-            },
-            absentees: clients,
+            attendees,
+            absentees,
             facilitators,
             createdBy: 1,
         };
@@ -278,17 +267,8 @@ export default function Session({ id = null }) {
             ['venue', fields.venueId, 'required', 'Venue'],
             ['date', fields.date, 'required', 'Date'],
             ['period', fields.period, 'required', 'Period'],
-            ['fsgParticipants', fields.fsg, 'required', 'No. of FSG Participants'],
             ['sessionType', fields.liLo, 'required', 'Session'],
             ['remarks', fields.remarksId, 'required', 'Remarks'],
-
-            ['probationers', fields.clientSession.PS, null, 'Probationers'],
-            ['parolees', fields.clientSession.PR, null, 'Parolees'],
-            ['pardonees', fields.clientSession.PD, null, 'Pardonees'],
-            ['jicl', fields.clientSession.JICL, null, 'Juveniles in Conflict with the Law (JICL)'],
-            ['ftmdo', fields.clientSession.FTMDO, null, 'First-Time Minor Drug Offenders on Suspended Sentence (FTMDO/SS)'],
-            ['petitioners', fields.clientSession.Pet, null, 'Petitioners'],
-            ['terminatedClients', fields.clientSession.Term, null, 'Terminated Clients'],
         ];
 
         if (fields.remarksId === 1) {
@@ -296,15 +276,23 @@ export default function Session({ id = null }) {
             validationConfig.push(['treesPlanted', fields.treesPlanted, 'Trees Planted']);
         }
 
-        if (clients) {
-            clients.forEach((x, i) => {
-                validationConfig.push([`clientType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
-                validationConfig.push([`clientId${i}`, x.id && (typeof x.id === 'object' ? x.id.value : x.id), 'required']);
-                validationConfig.push([`clientRemarks${i}`, x.remarks && (typeof x.remarks === 'object' ? x.remarks.value : x.remarks), 'required']);
+        if (attendees) {
+            attendees.forEach((x, i) => {
+                validationConfig.push([`attendeeType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
+                validationConfig.push([`attendeeId${i}`, x.id && (typeof x.id === 'object' ? x.id.value : x.id), 'required']);
+                validationConfig.push([`attendeeFsi${i}`, x.fsi && (typeof x.fsi === 'object' ? x.fsi.value : x.fsi), 'required']);
+            });
+        }
+
+        if (absentees) {
+            absentees.forEach((x, i) => {
+                validationConfig.push([`absenteeType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
+                validationConfig.push([`absenteeId${i}`, x.id && (typeof x.id === 'object' ? x.id.value : x.id), 'required']);
+                validationConfig.push([`absenteeRemarks${i}`, x.remarks && (typeof x.remarks === 'object' ? x.remarks.value : x.remarks), 'required']);
 
                 if (x.remarks === 12) {
                     // Others
-                    validationConfig.push([`clientOtherRemarks${i}`, x.otherRemarks, 'required']);
+                    validationConfig.push([`absenteeOtherRemarks${i}`, x.otherRemarks, 'required']);
                 }
             });
         }
@@ -330,9 +318,10 @@ export default function Session({ id = null }) {
         // Send request to API
         validateForm(
             validationConfig,
-            () => id
-                ? updateRow.mutate({ id, ...fields })
-                : createRow.mutate({ ...fields })
+            () => console.log(fields)
+            // () => id
+            //     ? updateRow.mutate({ id, ...fields })
+            //     : createRow.mutate({ ...fields })
         );
     };
 
@@ -473,17 +462,6 @@ export default function Session({ id = null }) {
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="session_activity" className="font-semibold text-gray-500">No. of <abbr title="Family Support Group">FSG</abbr> Participants</label>
-                        <Input
-                            type="number"
-                            id="fsgParticipants"
-                            {...bindFsgParticipants}
-                            hasError={errors.fsgParticipants}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.fsgParticipants}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="sessionType" className="font-semibold text-gray-500">Session</label>
                         <SessionTypeDropdown
                             id="sessionType"
@@ -494,8 +472,6 @@ export default function Session({ id = null }) {
                         />
                         <p className="form-error-message">{errors.sessionType}</p>
                     </div>
-                </div>
-                <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
                         <RemarksDropdown
@@ -507,6 +483,8 @@ export default function Session({ id = null }) {
                         />
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>
+                </div>
+                <div className="md:flex md:space-x-5">
                     {
                         (remarks && (remarks === 1 || remarks.value === 1))
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
@@ -522,115 +500,16 @@ export default function Session({ id = null }) {
                         </div>
                     }
                 </div>
-                <div className="font-semibold text-gray-700 uppercase mt-10">Attendees</div>
-                <hr className="my-5 text-gray-300" />
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="probationers" className="font-semibold text-gray-500">Probationers</label>
-                        <ClientDropdown
-                            id="probationers"
-                            value={probationers}
-                            onChange={setProbationers}
-                            hasError={errors.probationers}
-                            isLoading={isLoading}
-                            clientType={1}
-                        />
-                        <p className="form-error-message">{errors.probationers}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="parolees" className="font-semibold text-gray-500">Parolees</label>
-                        <ClientDropdown
-                            id="parolees"
-                            value={parolees}
-                            onChange={setParolees}
-                            hasError={errors.parolees}
-                            isLoading={isLoading}
-                            clientType={2}
-                        />
-                        <p className="form-error-message">{errors.parolees}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="pardonees" className="font-semibold text-gray-500">Pardonees</label>
-                        <ClientDropdown
-                            id="pardonees"
-                            value={pardonees}
-                            onChange={setPardonees}
-                            hasError={errors.pardonees}
-                            isLoading={isLoading}
-                            clientType={3}
-                        />
-                        <p className="form-error-message">{errors.pardonees}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="jicl" className="font-semibold text-gray-500">Juveniles in Conflict with the Law (JICL)</label>
-                        <ClientDropdown
-                            id="jicl"
-                            value={jicl}
-                            onChange={setJicl}
-                            hasError={errors.jicl}
-                            isLoading={isLoading}
-                            clientType={4}
-                        />
-                        <p className="form-error-message">{errors.jicl}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="ftmdo" className="font-semibold text-gray-500">First-Time Minor Drug Offenders on Suspended Sentence (FTMDO/SS)</label>
-                        <ClientDropdown
-                            id="ftmdo"
-                            value={ftmdo}
-                            onChange={setFtmdo}
-                            hasError={errors.ftmdo}
-                            isLoading={isLoading}
-                            clientType={5}
-                        />
-                        <p className="form-error-message">{errors.ftmdo}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="petitioners" className="font-semibold text-gray-500">Petitioners</label>
-                        <ClientDropdown
-                            id="petitioners"
-                            value={petitioners}
-                            onChange={setPetitioners}
-                            hasError={errors.petitioners}
-                            isLoading={isLoading}
-                            clientType={6}
-                        />
-                        <p className="form-error-message">{errors.petitioners}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="terminatedClients" className="font-semibold text-gray-500">Terminated Clients</label>
-                        <ClientDropdown
-                            id="terminatedClients"
-                            value={terminatedClients}
-                            onChange={setTerminatedClients}
-                            hasError={errors.terminatedClients}
-                            isLoading={isLoading}
-                            clientType={7}
-                        />
-                        <p className="form-error-message">{errors.terminatedClients}</p>
-                    </div>
-                </div>
+
                 <div className="md:flex md:space-x-5 mt-8">
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <div className="flex justify-between items-center pb-3">
-                            <div className="font-semibold text-gray-700 uppercase">Absentees ({clients.length})</div>
+                            <div className="font-semibold text-gray-700 uppercase">Attendees ({attendees.length})</div>
                             {
-                                clients.length < MAX_CLIENTS
+                                attendees.length < MAX_ATTENDEES
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
-                                    onClick={() => setClients([...clients, client])}
+                                    onClick={() => setAttendees([...attendees, attendee])}
                                 >
                                     Add More
                                 </Button>
@@ -639,55 +518,55 @@ export default function Session({ id = null }) {
                         </div>
                         <div className="border-t border-gray-300">
                             {
-                                clients
-                                && clients.map((client, i) => {
+                                attendees
+                                && attendees.map((client, i) => {
                                     const remarks = client.remarks && (typeof client.remarks === 'object' ? client.remarks.value : client.remarks);
 
                                     return (
                                         <div key={i} className="border-b border-gray-300 pt-3 pb-4 last:border-b-0 last:pb-0">
                                             <div className="md:flex md:space-x-5 items-center">
                                                 <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                                    <label htmlFor={`clientType${i}`} className="font-semibold text-gray-500">Client Type</label>
+                                                    <label htmlFor={`attendeeType${i}`} className="font-semibold text-gray-500">Client Type</label>
                                                     <ClientTypeDropdown
                                                         isMulti={false}
-                                                        id={`clientType${i}`}
+                                                        id={`attendeeType${i}`}
                                                         name="type"
                                                         value={client.type}
-                                                        onChange={updateClientField(i, 'type')}
-                                                        hasError={errors[`clientType${i}`]}
+                                                        onChange={updateAttendeeField(i, 'type')}
+                                                        hasError={errors[`attendeeType${i}`]}
                                                     />
-                                                    <p className="form-error-message">{errors[`clientType${i}`]}</p>
+                                                    <p className="form-error-message">{errors[`attendeeType${i}`]}</p>
                                                 </div>
                                                 <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                                    <label htmlFor={`clientId${i}`} className="font-semibold text-gray-500">Name</label>
+                                                    <label htmlFor={`attendeeId${i}`} className="font-semibold text-gray-500">Name</label>
                                                     <ClientDropdown
                                                         isMulti={false}
-                                                        id={`clientId${i}`}
+                                                        id={`attendeeId${i}`}
                                                         name="id"
                                                         value={client.id}
                                                         clientType={client.type && (typeof client.type === 'object' ? client.type.value : client.type)}
-                                                        exclude={[
-                                                            ...probationers??[],
-                                                            ...parolees??[],
-                                                            ...pardonees??[],
-                                                            ...jicl??[],
-                                                            ...ftmdo??[],
-                                                            ...petitioners??[],
-                                                            ...terminatedClients??[],
-                                                        ]}
-                                                        onChange={updateClientField(i, 'id')}
-                                                        hasError={errors[`clientId${i}`]}
+                                                        // exclude={[
+                                                        //     ...probationers ?? [],
+                                                        //     ...parolees ?? [],
+                                                        //     ...pardonees ?? [],
+                                                        //     ...jicl ?? [],
+                                                        //     ...ftmdo ?? [],
+                                                        //     ...petitioners ?? [],
+                                                        //     ...terminatedClients ?? [],
+                                                        // ]}
+                                                        onChange={updateAttendeeField(i, 'id')}
+                                                        hasError={errors[`attendeeId${i}`]}
                                                     />
-                                                    <p className="form-error-message">{errors[`clientId${i}`]}</p>
+                                                    <p className="form-error-message">{errors[`attendeeId${i}`]}</p>
                                                 </div>
                                                 {
-                                                    clients.length > 1
+                                                    attendees.length > 1
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
                                                             title="Remove Client"
                                                             onClick={() => {
-                                                                setClients(clients.filter((x, index) => index !== i && x))
+                                                                setAbsentees(attendees.filter((x, index) => index !== i && x))
                                                             }}
                                                         >
                                                             <RemoveIcon />
@@ -697,37 +576,164 @@ export default function Session({ id = null }) {
                                             </div>
                                             <div className="md:flex md:space-x-5 items-center">
                                                 <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                                    <label htmlFor={`clientRemarks${i}`} className="font-semibold text-gray-500">Remarks</label>
-                                                    <ClientRemarksDropdown
-                                                        isMulti={false}
-                                                        id={`clientRemarks${i}`}
-                                                        name="remarks"
-                                                        value={client.remarks}
-                                                        onChange={updateClientField(i, 'remarks')}
-                                                        hasError={errors[`clientRemarks${i}`]}
+                                                    <label htmlFor={`attendeeFsi${i}`} className="font-semibold text-gray-500">with Family Support Involvement?</label>
+                                                    <BooleanDropdown
+                                                        id={`attendeeFsi${i}`}
+                                                        value={client.fsi}
+                                                        onChange={updateAttendeeField(i, 'fsi')}
+                                                        hasError={errors[`attendeeFsi${i}`]}
                                                     />
-                                                    <p className="form-error-message">{errors[`clientRemarks${i}`]}</p>
+                                                    <p className="form-error-message">{errors[`attendeeFsi${i}`]}</p>
+                                                </div>
+                                                {
+                                                    attendees.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
+                                                        >
+                                                            <RemoveIcon />
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    );
+                                })
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 mt-8">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Absentees ({absentees.length})</div>
+                            {
+                                absentees.length < MAX_ABSENTEES
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setAbsentees([...absentees, absentee])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                absentees
+                                && absentees.map((client, i) => {
+                                    const remarks = client.remarks && (typeof client.remarks === 'object' ? client.remarks.value : client.remarks);
+
+                                    return (
+                                        <div key={i} className="border-b border-gray-300 pt-3 pb-4 last:border-b-0 last:pb-0">
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`absenteeType${i}`} className="font-semibold text-gray-500">Client Type</label>
+                                                    <ClientTypeDropdown
+                                                        isMulti={false}
+                                                        id={`absenteeType${i}`}
+                                                        name="type"
+                                                        value={client.type}
+                                                        onChange={updateAbsenteeField(i, 'type')}
+                                                        hasError={errors[`absenteeType${i}`]}
+                                                    />
+                                                    <p className="form-error-message">{errors[`absenteeType${i}`]}</p>
                                                 </div>
                                                 <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`absenteeId${i}`} className="font-semibold text-gray-500">Name</label>
+                                                    <ClientDropdown
+                                                        isMulti={false}
+                                                        id={`absenteeId${i}`}
+                                                        name="id"
+                                                        value={client.id}
+                                                        clientType={client.type && (typeof client.type === 'object' ? client.type.value : client.type)}
+                                                        // exclude={[
+                                                        //     ...probationers ?? [],
+                                                        //     ...parolees ?? [],
+                                                        //     ...pardonees ?? [],
+                                                        //     ...jicl ?? [],
+                                                        //     ...ftmdo ?? [],
+                                                        //     ...petitioners ?? [],
+                                                        //     ...terminatedClients ?? [],
+                                                        // ]}
+                                                        onChange={updateAbsenteeField(i, 'id')}
+                                                        hasError={errors[`absenteeId${i}`]}
+                                                    />
+                                                    <p className="form-error-message">{errors[`absenteeId${i}`]}</p>
+                                                </div>
+                                                {
+                                                    absentees.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                            title="Remove Client"
+                                                            onClick={() => {
+                                                                setAbsentees(absentees.filter((x, index) => index !== i && x))
+                                                            }}
+                                                        >
+                                                            <RemoveIcon />
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`absenteeRemarks${i}`} className="font-semibold text-gray-500">Remarks</label>
+                                                    <ClientRemarksDropdown
+                                                        isMulti={false}
+                                                        id={`absenteeRemarks${i}`}
+                                                        name="remarks"
+                                                        value={client.remarks}
+                                                        onChange={updateAbsenteeField(i, 'remarks')}
+                                                        hasError={errors[`absenteeRemarks${i}`]}
+                                                    />
+                                                    <p className="form-error-message">{errors[`absenteeRemarks${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`absenteeRemarksDate${i}`} className="font-semibold text-gray-500">Date (Optional)</label>
+                                                    <Input
+                                                        type="date"
+                                                        id={`absenteeRemarksDate${i}`}
+                                                        name="remarksDate"
+                                                        value={client.remarksDate}
+                                                        onChange={updateAbsenteeField(i)}
+                                                        hasError={errors[`absenteeRemarksDate${i}`]}
+                                                    />
+                                                    <p className="form-error-message">{errors[`absenteeRemarksDate${i}`]}</p>
+                                                </div>
+                                                {
+                                                    absentees.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
+                                                        >
+                                                            <RemoveIcon />
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full flex flex-col space-y-2 mt-3">
                                                     {
                                                         remarks === 12 // Others
                                                         && <>
-                                                            <label htmlFor={`clientOtherRemarks${i}`} className="font-semibold text-gray-500">Other Remarks</label>
+                                                            <label htmlFor={`absenteeOtherRemarks${i}`} className="font-semibold text-gray-500">Other Remarks</label>
                                                             <Input
                                                                 type="text"
-                                                                id={`clientOtherRemarks${i}`}
+                                                                id={`absenteeOtherRemarks${i}`}
                                                                 name="otherRemarks"
                                                                 value={client.otherRemarks}
-                                                                onChange={updateClientField(i)}
-                                                                hasError={errors[`clientOtherRemarks${i}`]}
+                                                                onChange={updateAbsenteeField(i)}
+                                                                hasError={errors[`absenteeOtherRemarks${i}`]}
                                                             />
-                                                            <p className="form-error-message">{errors[`clientOtherRemarks${i}`]}</p>
+                                                            <p className="form-error-message">{errors[`absenteeOtherRemarks${i}`]}</p>
                                                         </>
                                                     }
 
                                                 </div>
                                                 {
-                                                    clients.length > 1
+                                                    absentees.length > 1
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
