@@ -11,9 +11,9 @@ interface Props {
 
 const VolunteerDropdown = ({
     isMulti = true,
-    isDisabled = false, 
-    isLoading = false, 
-    value = null, 
+    isDisabled = false,
+    isLoading = false,
+    value = null,
     ...rest
 }: Props) => {
     // Fetch data
@@ -36,21 +36,28 @@ const VolunteerDropdown = ({
     return (
         <SelectBox
             isMulti={isMulti}
-            options={response?.data?.data?.map(data => ({ 
+            options={response?.data?.data?.map(data => ({
                 label: `${data.last_name}, ${data.first_name} ${data.middle_name || ''}`,
                 value: data.volunteer_id,
             }))}
             value={
                 Array.isArray(value)
-                ? value.map(v =>
-                    typeof v === 'object' 
-                    ? v
-                    : response?.data?.data?.map(data => ({ 
-                        label: `${data.last_name}, ${data.first_name} ${data.middle_name || ''}`,
-                        value: data.volunteer_id,
-                    }))?.find(obj => obj.value == v)
-                )
-                : value
+                    ? value.map(v =>
+                        typeof v === 'object'
+                            ? v
+                            : response?.data?.data?.map(data => ({
+                                label: `${data.last_name}, ${data.first_name} ${data.middle_name || ''}`,
+                                value: data.volunteer_id,
+                            }))?.find(obj => obj.value == v)
+                    )
+                    : (
+                        typeof value === 'object'
+                            ? value
+                            : response?.data?.data?.map(data => ({
+                                label: `${data.last_name}, ${data.first_name} ${data.middle_name || ''}`,
+                                value: data.volunteer_id,
+                            }))?.find(obj => obj.value == value)
+                    )
             }
             isDisabled={isDisabled || isError}
             isLoading={isLoading || isFetching}
