@@ -25,6 +25,7 @@ import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
 import VolunteerDropdown from '../../components/partials/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
+import dayjs from 'dayjs';
 
 export default function Session({ id = null }) {
     const router = useRouter();
@@ -74,8 +75,8 @@ export default function Session({ id = null }) {
         type: null,
         id: null,
         remarks: null,
-        remarksDate: null,
-        otherRemarks: null,
+        remarksDate: '',
+        otherRemarks: '',
     };
     const [absentees, setAbsentees] = useState([absentee]);
 
@@ -99,7 +100,7 @@ export default function Session({ id = null }) {
         },
         id: null,
         name: null,
-        role: null,
+        role: '',
     };
     const [facilitators, setFacilitators] = useState([facilitator]);
 
@@ -171,8 +172,18 @@ export default function Session({ id = null }) {
 
             // console.log([].concat.apply([], Object.values(attendees)))
             // Object.values(attendees).map(x => console.log(x))
-            setAttendees(attendees ? attendees.map(a => ({ ...a, type: a.client_type_id })) : [attendee]);
-            setAbsentees(absentees ? absentees.map(a => ({ ...a, type: a.client_type_id, remarks: a.client_remarks_id, otherRemarks: a.other_remarks })) : [absentee])
+            setAttendees(attendees)
+            // ? attendees.map(a => ({
+            //     ...a,
+            //     type: a.client_type_id
+            // }))
+            // : [attendee]);
+            setAbsentees(absentees
+                ? absentees.map(a => ({
+                    ...a,
+                    remarksDate: dayjs(a.remarksDate).format('YYYY-MM-DD'),
+                }))
+                : [absentee])
             setFacilitators(facilitators)
         },
         onError: () => router.push('/forms'),
@@ -315,8 +326,6 @@ export default function Session({ id = null }) {
                 validationConfig.push([`facilitatorRole${i}`, x.role, 'required']);
             });
         }
-
-        console.log(fields)
 
         // Send request to API
         validateForm(
