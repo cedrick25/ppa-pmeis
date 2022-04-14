@@ -63,7 +63,7 @@ const ClientDropdown = ({
                         label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
                         value: data[properties.id],
                     }))
-                    .filter(data => !exclude.map(x => x.value).includes(data.value))
+                    .filter(data => !exclude.map(x => x?.value).includes(data.value))
             }
             value={
                 Array.isArray(value)

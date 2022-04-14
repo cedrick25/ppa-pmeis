@@ -10,8 +10,9 @@ interface Props {
     options?: object,
     value?: object,
     hasError?: boolean,
+    isClearable?: boolean,
     isLoading?: boolean,
-    isDisabled?: boolean, 
+    isDisabled?: boolean,
     rest?: any,
 }
 
@@ -23,8 +24,9 @@ const SelectBox = ({
     options,
     value,
     hasError,
+    isClearable = true,
     isLoading = false,
-    isDisabled = false, 
+    isDisabled = false,
     ...rest
 }: Props) => {
     const animatedComponents = makeAnimated();
@@ -33,11 +35,11 @@ const SelectBox = ({
         <Select
             inputId={id}
             instanceId={id}
-            isClearable={true}
+            isClearable={isClearable}
             components={animatedComponents}
             options={options}
             className={cn(
-                'rounded-md shadow', 
+                'rounded-md shadow',
                 className,
             )}
             value={value}
@@ -49,37 +51,37 @@ const SelectBox = ({
                     ...styles,
                     borderWidth: '2px',
                     borderStyle: 'solid',
-                    borderColor: state.isFocused 
-                        ? '#34D399' 
+                    borderColor: state.isFocused
+                        ? '#34D399'
                         : (
-                            hasError 
-                                ? '#F87171' 
+                            hasError
+                                ? '#F87171'
                                 : (
-                                    (isDisabled || isLoading) 
-                                        ? '#F9FAFB' 
+                                    (isDisabled || isLoading)
+                                        ? '#F9FAFB'
                                         : 'white'
                                 )
                         ),
-                    backgroundColor: (isDisabled || isLoading) 
-                        ? '#F9FAFB' 
+                    backgroundColor: (isDisabled || isLoading)
+                        ? '#F9FAFB'
                         : 'white',
                     borderRadius: '0.375rem',
                     boxShadow: 'none',
                     padding: '0 0.125rem',
                     ':hover': {
-                        borderColor: state.isFocused 
-                            ? '#34D399' 
+                        borderColor: state.isFocused
+                            ? '#34D399'
                             : (
-                                hasError 
-                                    ? '#F87171' 
+                                hasError
+                                    ? '#F87171'
                                     : (
-                                        (isDisabled || isLoading) 
-                                            ? '#F9FAFB' 
+                                        (isDisabled || isLoading)
+                                            ? '#F9FAFB'
                                             : 'white'
                                     )
                             ),
-                        backgroundColor: (isDisabled || isLoading) 
-                            ? '#F9FAFB' 
+                        backgroundColor: (isDisabled || isLoading)
+                            ? '#F9FAFB'
                             : 'white',
                     },
                 }),

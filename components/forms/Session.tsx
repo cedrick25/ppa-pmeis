@@ -47,6 +47,8 @@ export default function Session({ id = null }) {
     const { value: remarks, setValue: setRemarks } = useInput('');
     const { value: treesPlanted, setValue: setTreesPlanted, bind: bindTreesPlanted, reset: resetTreesPlanted } = useInput('');
 
+    const [clients, setClients] = useState([]);
+
     const MAX_ATTENDEES = 50;
     const attendee = {
         type: '',
@@ -55,12 +57,13 @@ export default function Session({ id = null }) {
     };
     const [attendees, setAttendees] = useState([attendee]);
 
-    const updateAttendeeField = (index, fieldName = null) => e => {
+    const updateAttendeeField = (e, index, fieldName = null, fieldValue = null) => {
         const updatedAttendees = [...attendees];
-        const field = e?.target?.name || fieldName;
+        const field = fieldName || e?.target?.name;
+        const value = fieldValue !== null || (e?.target?.name ? e?.target.value : e);
 
         if (field) {
-            updatedAttendees[index][field] = e?.target?.name ? e?.target.value : e;
+            updatedAttendees[index][field] = value;
 
             setAttendees(updatedAttendees);
         }
@@ -76,12 +79,13 @@ export default function Session({ id = null }) {
     };
     const [absentees, setAbsentees] = useState([absentee]);
 
-    const updateAbsenteeField = (index, fieldName = null) => e => {
+    const updateAbsenteeField = (e, index, fieldName = null, fieldValue = null) => {
         const updatedAbsentees = [...absentees];
-        const field = e?.target?.name || fieldName;
+        const field = fieldName || e?.target?.name;
+        const value = fieldValue !== null || (e?.target?.name ? e?.target.value : e);
 
         if (field) {
-            updatedAbsentees[index][field] = e?.target?.name ? e?.target.value : e;
+            updatedAbsentees[index][field] = value;
 
             setAbsentees(updatedAbsentees);
         }
@@ -143,7 +147,6 @@ export default function Session({ id = null }) {
                 date,
                 venue_id,
                 period,
-                fsg,
                 li_lo,
                 remarks_id,
                 trees_planted,
@@ -164,7 +167,6 @@ export default function Session({ id = null }) {
             setVenue(venue_id);
             setDate(date);
             setPeriod(period);
-            setFsgParticipants(fsg);
             setSessionType(li_lo);
 
             setAttendees([...attendees ?? []])
@@ -184,7 +186,7 @@ export default function Session({ id = null }) {
         }
     };
 
-    const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/create-with-absentees-and-facilitators`, data), {
+    const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/create-with-clients-and-facilitators`, data), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
@@ -199,7 +201,6 @@ export default function Session({ id = null }) {
                 setVenue(null);
                 resetDate();
                 setPeriod(null);
-                resetFsgParticipants();
                 setSessionType(null);
                 setRemarks(null);
                 resetTreesPlanted();
@@ -318,10 +319,10 @@ export default function Session({ id = null }) {
         // Send request to API
         validateForm(
             validationConfig,
-            () => console.log(fields)
-            // () => id
-            //     ? updateRow.mutate({ id, ...fields })
-            //     : createRow.mutate({ ...fields })
+            // () => console.log(fields)
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -520,7 +521,6 @@ export default function Session({ id = null }) {
                             {
                                 attendees
                                 && attendees.map((client, i) => {
-                                    const remarks = client.remarks && (typeof client.remarks === 'object' ? client.remarks.value : client.remarks);
 
                                     return (
                                         <div key={i} className="border-b border-gray-300 pt-3 pb-4 last:border-b-0 last:pb-0">
@@ -532,7 +532,10 @@ export default function Session({ id = null }) {
                                                         id={`attendeeType${i}`}
                                                         name="type"
                                                         value={client.type}
-                                                        onChange={updateAttendeeField(i, 'type')}
+                                                        onChange={e => {
+                                                            updateAttendeeField(e, i, 'type');
+                                                            updateAttendeeField(e, i, 'id', '');
+                                                        }}
                                                         hasError={errors[`attendeeType${i}`]}
                                                     />
                                                     <p className="form-error-message">{errors[`attendeeType${i}`]}</p>
@@ -545,16 +548,12 @@ export default function Session({ id = null }) {
                                                         name="id"
                                                         value={client.id}
                                                         clientType={client.type && (typeof client.type === 'object' ? client.type.value : client.type)}
-                                                        // exclude={[
-                                                        //     ...probationers ?? [],
-                                                        //     ...parolees ?? [],
-                                                        //     ...pardonees ?? [],
-                                                        //     ...jicl ?? [],
-                                                        //     ...ftmdo ?? [],
-                                                        //     ...petitioners ?? [],
-                                                        //     ...terminatedClients ?? [],
-                                                        // ]}
-                                                        onChange={updateAttendeeField(i, 'id')}
+                                                        onChange={e => {
+                                                            updateAttendeeField(e, i, 'id');
+                                                            setClients([...attendees.map(x => x.id), ...absentees.map(x => x.id)])
+                                                        }}
+                                                        exclude={clients.filter(c => c !== client.id)}
+                                                        isDisabled={!client.type}
                                                         hasError={errors[`attendeeId${i}`]}
                                                     />
                                                     <p className="form-error-message">{errors[`attendeeId${i}`]}</p>
@@ -580,7 +579,7 @@ export default function Session({ id = null }) {
                                                     <BooleanDropdown
                                                         id={`attendeeFsi${i}`}
                                                         value={client.fsi}
-                                                        onChange={updateAttendeeField(i, 'fsi')}
+                                                        onChange={e => updateAttendeeField(e, i, 'fsi')}
                                                         hasError={errors[`attendeeFsi${i}`]}
                                                     />
                                                     <p className="form-error-message">{errors[`attendeeFsi${i}`]}</p>
@@ -635,7 +634,10 @@ export default function Session({ id = null }) {
                                                         id={`absenteeType${i}`}
                                                         name="type"
                                                         value={client.type}
-                                                        onChange={updateAbsenteeField(i, 'type')}
+                                                        onChange={e => {
+                                                            updateAbsenteeField(e, i, 'type');
+                                                            updateAbsenteeField(e, i, 'id', '');
+                                                        }}
                                                         hasError={errors[`absenteeType${i}`]}
                                                     />
                                                     <p className="form-error-message">{errors[`absenteeType${i}`]}</p>
@@ -648,16 +650,12 @@ export default function Session({ id = null }) {
                                                         name="id"
                                                         value={client.id}
                                                         clientType={client.type && (typeof client.type === 'object' ? client.type.value : client.type)}
-                                                        // exclude={[
-                                                        //     ...probationers ?? [],
-                                                        //     ...parolees ?? [],
-                                                        //     ...pardonees ?? [],
-                                                        //     ...jicl ?? [],
-                                                        //     ...ftmdo ?? [],
-                                                        //     ...petitioners ?? [],
-                                                        //     ...terminatedClients ?? [],
-                                                        // ]}
-                                                        onChange={updateAbsenteeField(i, 'id')}
+                                                        onChange={e => {
+                                                            updateAbsenteeField(e, i, 'id');
+                                                            setClients([...attendees.map(x => x.id), ...absentees.map(x => x.id)])
+                                                        }}
+                                                        exclude={clients.filter(c => c !== client.id)}
+                                                        isDisabled={!client.type}
                                                         hasError={errors[`absenteeId${i}`]}
                                                     />
                                                     <p className="form-error-message">{errors[`absenteeId${i}`]}</p>
@@ -685,7 +683,7 @@ export default function Session({ id = null }) {
                                                         id={`absenteeRemarks${i}`}
                                                         name="remarks"
                                                         value={client.remarks}
-                                                        onChange={updateAbsenteeField(i, 'remarks')}
+                                                        onChange={e => updateAbsenteeField(e, i, 'remarks')}
                                                         hasError={errors[`absenteeRemarks${i}`]}
                                                     />
                                                     <p className="form-error-message">{errors[`absenteeRemarks${i}`]}</p>
@@ -697,7 +695,7 @@ export default function Session({ id = null }) {
                                                         id={`absenteeRemarksDate${i}`}
                                                         name="remarksDate"
                                                         value={client.remarksDate}
-                                                        onChange={updateAbsenteeField(i)}
+                                                        onChange={e => updateAbsenteeField(e, i)}
                                                         hasError={errors[`absenteeRemarksDate${i}`]}
                                                     />
                                                     <p className="form-error-message">{errors[`absenteeRemarksDate${i}`]}</p>
@@ -724,7 +722,7 @@ export default function Session({ id = null }) {
                                                                 id={`absenteeOtherRemarks${i}`}
                                                                 name="otherRemarks"
                                                                 value={client.otherRemarks}
-                                                                onChange={updateAbsenteeField(i)}
+                                                                onChange={e => updateAbsenteeField(e, i)}
                                                                 hasError={errors[`absenteeOtherRemarks${i}`]}
                                                             />
                                                             <p className="form-error-message">{errors[`absenteeOtherRemarks${i}`]}</p>
@@ -784,6 +782,7 @@ export default function Session({ id = null }) {
                                                         value={facilitator.type}
                                                         onChange={updateFacilitatorField(i, 'type')}
                                                         hasError={errors[`facilitatorType${i}`]}
+                                                        isClearable={false}
                                                     />
                                                     <p className="form-error-message">{errors[`facilitatorType${i}`]}</p>
                                                 </div>
