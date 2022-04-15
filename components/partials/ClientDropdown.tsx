@@ -58,13 +58,6 @@ const ClientDropdown = ({
         },
     );
 
-    // console.log(typeof value === 'object'
-    //     ? value
-    //     : response?.data?.data?.map(data => ({
-    //         label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
-    //         value: data[properties.id],
-    //     }))?.find(obj => obj.value == value))
-
     return (
         <SelectBox
             isMulti={isMulti}

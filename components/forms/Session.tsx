@@ -61,7 +61,9 @@ export default function Session({ id = null }) {
     const updateAttendeeField = (e, index, fieldName = null, fieldValue = null) => {
         const updatedAttendees = [...attendees];
         const field = fieldName || e?.target?.name;
-        const value = fieldValue !== null || (e?.target?.name ? e?.target.value : e);
+        const value = fieldValue
+            ? (fieldValue !== 'null' ? fieldValue : null)
+            : (e?.target?.name ? e?.target.value : e);
 
         if (field) {
             updatedAttendees[index][field] = value;
@@ -83,7 +85,9 @@ export default function Session({ id = null }) {
     const updateAbsenteeField = (e, index, fieldName = null, fieldValue = null) => {
         const updatedAbsentees = [...absentees];
         const field = fieldName || e?.target?.name;
-        const value = fieldValue !== null || (e?.target?.name ? e?.target.value : e);
+        const value = fieldValue
+            ? (fieldValue !== 'null' ? fieldValue : null)
+            : (e?.target?.name ? e?.target.value : e);
 
         if (field) {
             updatedAbsentees[index][field] = value;
@@ -549,7 +553,7 @@ export default function Session({ id = null }) {
                                                         value={client.type}
                                                         onChange={e => {
                                                             updateAttendeeField(e, i, 'type');
-                                                            updateAttendeeField(e, i, 'id', '');
+                                                            updateAttendeeField(e, i, 'id', 'null');
                                                         }}
                                                         isDisabled={!fieldOffice}
                                                         hasError={errors[`attendeeType${i}`]}
@@ -653,7 +657,7 @@ export default function Session({ id = null }) {
                                                         value={client.type}
                                                         onChange={e => {
                                                             updateAbsenteeField(e, i, 'type');
-                                                            updateAbsenteeField(e, i, 'id', '');
+                                                            updateAbsenteeField(e, i, 'id', 'null');
                                                         }}
                                                         isDisabled={!fieldOffice}
                                                         hasError={errors[`absenteeType${i}`]}
