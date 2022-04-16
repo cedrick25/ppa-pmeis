@@ -50,7 +50,7 @@ export default function TableIA8(props) {
     );
 
     // Fetch data
-    const getRows2 = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca2-6-8/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/Tern`);
+    const getRows2 = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca2-6-8/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/Term`);
 
     const preview2 = useQuery(
         'rows2',
