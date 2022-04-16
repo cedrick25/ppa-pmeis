@@ -65,7 +65,7 @@ const ClientDropdown = ({
                 response?.data?.data
                     ?.map(data => ({
                         label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
-                        value: data[properties.id],
+                        value: parseInt(data[properties.id]),
                     }))
                     .filter(data => !exclude.map(x => x?.value).includes(data.value))
             }
@@ -76,7 +76,7 @@ const ClientDropdown = ({
                             ? v
                             : response?.data?.data?.map(data => ({
                                 label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
-                                value: data[properties.id],
+                                value: parseInt(data[properties.id]),
                             }))?.find(obj => obj.value == v)
                     )
                     : (
@@ -84,7 +84,7 @@ const ClientDropdown = ({
                             ? value
                             : response?.data?.data?.map(data => ({
                                 label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
-                                value: data[properties.id],
+                                value: parseInt(data[properties.id]),
                             }))?.find(obj => obj.value == value)
                     )
             }

@@ -160,7 +160,6 @@ export default function Session({ id = null }) {
                 facilitators,
             } = response.data.data;
 
-            window.scrollTo(0, 0);
             setRemarks(remarks_id);
             setTreesPlanted(trees_planted)
             setRegion(region_id);
@@ -174,14 +173,7 @@ export default function Session({ id = null }) {
             setPeriod(period);
             setSessionType(li_lo);
 
-            // console.log([].concat.apply([], Object.values(attendees)))
-            // Object.values(attendees).map(x => console.log(x))
             setAttendees(attendees)
-            // ? attendees.map(a => ({
-            //     ...a,
-            //     type: a.client_type_id
-            // }))
-            // : [attendee]);
             setAbsentees(absentees
                 ? absentees.map(a => ({
                     ...a,
@@ -205,6 +197,8 @@ export default function Session({ id = null }) {
 
     const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/create-with-clients-and-facilitators`, data), {
         onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
             if (!res.data.errors) {
                 setStatus('Success');
                 setMessage('Session has been Created.');
@@ -225,6 +219,7 @@ export default function Session({ id = null }) {
                 setAttendees([attendee])
                 setAbsentees([absentee])
                 setFacilitators([facilitator])
+
             } else {
                 setStatus('Error');
 
@@ -239,6 +234,8 @@ export default function Session({ id = null }) {
 
     const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/update-with-client-facilitators/${id}`, payload), {
         onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
             if (!res.data.errors) {
                 setStatus('Success');
                 setMessage('Session has been Updated.');

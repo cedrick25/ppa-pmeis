@@ -343,7 +343,7 @@ export default function TableIA2(props) {
                                     className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
                                     onClick={() => download.mutate(
                                         {
-                                            'table_name': 'TCIA2',
+                                            'table_name': 'TCIA6',
                                             'rows': Object.values(rows).map((x, k) => ({
                                                 ...x,
                                                 month_quarter_fsi: fsi[k] ? [x.quarter] : [],
