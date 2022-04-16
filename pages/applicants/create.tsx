@@ -8,8 +8,8 @@ export default function CreateVolunteer() {
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
             <div>
                 <h1 className="page-title flex items-center">
-                    <Link href="/volunteers">
-                        <span className="link font-bold p-0 text-emerald-600">Volunteers</span>
+                    <Link href="/applicants">
+                        <span className="link font-bold p-0 text-emerald-600">Applicants</span>
                     </Link>
                     <ChevronRight className="h-6 w-6 mx-3" />
                     Create

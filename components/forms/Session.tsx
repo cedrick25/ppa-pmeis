@@ -201,7 +201,7 @@ export default function Session({ id = null }) {
 
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Session has been Created.');
+                setMessage('Session has been created.');
 
                 setRegion(null);
                 setFieldOffice(null);
@@ -238,7 +238,7 @@ export default function Session({ id = null }) {
 
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Session has been Updated.');
+                setMessage('Session has been updated.');
             } else {
                 setStatus('Error');
 

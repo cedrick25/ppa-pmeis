@@ -17,6 +17,7 @@ import EducationalBackgroundDropdown from '../../components/partials/Educational
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import { getAge } from '../../utils/date';
+import dayjs from 'dayjs';
 
 export default function Volunteer({ id = null }) {
     const router = useRouter();
@@ -76,7 +77,6 @@ export default function Volunteer({ id = null }) {
         // retry: false,
         onSuccess: response => {
             const {
-                volunteer_id,
                 first_name,
                 middle_name,
                 last_name,
@@ -90,17 +90,16 @@ export default function Volunteer({ id = null }) {
                 recruiting_officer,
                 age,
                 birth_place,
-                civil_status,
-                religion,
+                civil_status_id,
+                religion_id,
                 present_address,
                 height,
                 weight,
                 blood_type,
-                occupation,
-                education_attainment,
+                occupation_id,
+                education_attainment_id,
                 contact_number,
                 email_address,
-                domestic_partner,
                 special_skill,
                 emergency_name,
                 emergency_number,
@@ -123,18 +122,18 @@ export default function Volunteer({ id = null }) {
             setSeniorCitizen(!!parseInt(is_senior_citizen));
             setPwd(!!parseInt(is_pwd));
 
-            setDateRecruited(date_recruited);
+            setDateRecruited(dayjs(date_recruited).format('YYYY-MM-DD'));
             setRecruitingOfficer(recruiting_officer);
             setAge(age);
             setBirthPlace(birth_place);
-            setCivilStatus(civil_status);
-            setReligion(religion);
+            setCivilStatus(civil_status_id);
+            setReligion(religion_id);
             setPresentAddress(present_address);
             setHeight(height);
             setWeight(weight);
             setBloodType(blood_type);
-            setOccupation(occupation);
-            setEducationAttainment(education_attainment);
+            setOccupation(occupation_id);
+            setEducationAttainment(education_attainment_id);
             setContactNumber(contact_number);
             setEmailAddress(email_address);
             setSpecialSkill(special_skill);
@@ -142,9 +141,9 @@ export default function Volunteer({ id = null }) {
             setEmergencyNumber(emergency_number);
             setImage(image);
             setApplicantSignature(applicant_signature);
-            setDateAccomplished(date_accomplished);
+            setDateAccomplished(dayjs(date_accomplished).format('YYYY-MM-DD'));
             setOfficerSignature(officer_signature);
-            setDateSigned(date_signed);
+            setDateSigned(dayjs(date_signed).format('YYYY-MM-DD'));
         },
         onError: () => router.push('/volunteers'),
     });
@@ -161,9 +160,11 @@ export default function Volunteer({ id = null }) {
 
     const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/create`, data), {
         onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Volunteer has been Created.');
+                setMessage('Applicant has been added.');
 
                 resetFirstName();
                 resetLastName();
@@ -212,9 +213,11 @@ export default function Volunteer({ id = null }) {
 
     const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/update/${id}`, payload), {
         onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Volunteer has been Updated.');
+                setMessage('Volunteer has been updated.');
             } else {
                 setStatus('Error');
 
@@ -419,6 +422,7 @@ export default function Volunteer({ id = null }) {
                         <Input
                             type="date"
                             id="date_of_birth"
+                            value={dateOfBirth}
                             onChange={e => {
                                 const { value } = e.target;
                                 const age = getAge(value);

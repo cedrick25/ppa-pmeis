@@ -105,8 +105,8 @@ export default function Volunteers(props) {
                     placeholder="Search Volunteers"
                 />
 
-                <Link href="/volunteers/create">
-                    <CreateButton>Add Volunteer</CreateButton>
+                <Link href="/applicants/create">
+                    <CreateButton>Add Applicant</CreateButton>
                 </Link>
             </div>
 

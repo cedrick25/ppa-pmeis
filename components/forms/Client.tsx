@@ -15,7 +15,7 @@ import ClientTypeDropdown from '../../components/partials/ClientTypeDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import { getAge } from '../../utils/date';
-
+import dayjs from 'dayjs';
 
 export default function Client({ id = null }) {
     const router = useRouter();
@@ -75,7 +75,7 @@ export default function Client({ id = null }) {
             setMiddleName(middle_name);
             setLastName(last_name);
             setSuffix(suffix);
-            setDateOfBirth(date_of_birth);
+            setDateOfBirth(dayjs(date_of_birth).format('YYYY-MM-DD'),);
             setGender(gender);
             setClientType(client_type_id);
             setOffenseCategory(offense_category);
@@ -101,9 +101,11 @@ export default function Client({ id = null }) {
 
     const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/client/create`, data), {
         onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Client has been Created.');
+                setMessage('Client has been created.');
 
                 resetFirstName();
                 resetLastName();
@@ -130,22 +132,15 @@ export default function Client({ id = null }) {
                 }
             }
         },
-        // onError: error => {
-        //     const { errors, message } = error.response.data;
-
-        //     setStatus('Error');
-        //     setMessage(errors
-        //         ? Object.values(errors)
-        //         : [message]
-        //     );
-        // },
     });
 
     const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/client/update/${id}`, payload), {
         onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Client has been Updated.');
+                setMessage('Client has been updated.');
             } else {
                 setStatus('Error');
 
@@ -156,15 +151,6 @@ export default function Client({ id = null }) {
                 }
             }
         },
-        // onError: error => {
-        //     const { errors, message } = error.response.data;
-
-        //     setStatus('Error');
-        //     setMessage(errors
-        //         ? Object.values(errors)
-        //         : [message]
-        //     );
-        // },
     });
 
     const onFormSubmit = e => {
@@ -294,6 +280,7 @@ export default function Client({ id = null }) {
                         <Input
                             type="date"
                             id="date_of_birth"
+                            value={dateOfBirth}
                             onChange={e => {
                                 const { value } = e.target;
                                 const age = getAge(value);
