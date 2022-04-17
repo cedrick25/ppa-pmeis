@@ -199,7 +199,7 @@ export default function TableIA8(props) {
             {
                 (preview.isLoading || preview2.isLoading)
                     ? <Block>Loading...</Block>
-                    :   (preview.isError || !preview.data?.data?.data || preview.data?.data?.data?.items?.length <= 0)
+                    : (preview.isError || !preview.data?.data?.data || preview.data?.data?.data?.items?.length <= 0)
                         && (preview2.isError || !preview2.data?.data?.data || preview2.data?.data?.data?.items?.length <= 0)
                         ? <Block />
                         : (
@@ -377,12 +377,10 @@ export default function TableIA8(props) {
                                     onClick={() => download.mutate(
                                         {
                                             'table_name': 'TCIA8',
-                                            'rows': Object.values(rows).map((x, k) => ({
-                                                ...x,
-                                                docket_number: docket[k],
-                                                remarks: remarks[k],
-                                                month_quarter_fsi: fsi[k] ? [x.quarter] : [],
-                                            })),
+                                            'rows': [
+                                                ...Object.values(rows),
+                                                ...Object.values(rows2),
+                                            ],
                                             'footer': {}
                                         }
                                     )}
