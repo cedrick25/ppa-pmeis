@@ -18,7 +18,7 @@ import DuplicateLink from '../../components/partials/DuplicateLink';
 
 export default function Sessions(props) {
     // Table settings
-    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH || 10;
+    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
     const [searchQuery, setSearchQuery] = useState('');
 
