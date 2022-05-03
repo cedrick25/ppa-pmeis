@@ -14,10 +14,11 @@ import DeleteLink from '../../components/partials/DeleteLink';
 import EditLink from '../../components/partials/EditLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
+import DuplicateLink from '../../components/partials/DuplicateLink';
 
 export default function Sessions(props) {
     // Table settings
-    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH || 10;
+    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -64,12 +65,12 @@ export default function Sessions(props) {
                 setErrors(res.data.message);
             }
         },
-        // onError: error => {
-        //     const { message } = error.response.data;
+    });
 
-        //     setModalState('ERROR');
-        //     setErrors(message);
-        // },
+    const duplicateSession = useMutation(({ id }) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/duplicate/with-client-facilitator/${id}`), {
+        onSuccess: () => {
+            refetch();
+        },
     });
 
     return (
@@ -123,6 +124,10 @@ export default function Sessions(props) {
                                                             <td className="table-data">{treatment_category_name}</td>
                                                             <td className="table-data whitespace-normal">{`${venue_name} / ${dayjs(date).format('MMM DD, YYYY')} / ${period} Session`}</td>
                                                             <td className="table-data table-controls">
+                                                                <DuplicateLink
+                                                                    onClick={() => duplicateSession.mutate({ id: session_id })}
+                                                                    className="text-xs uppercase"
+                                                                />
                                                                 <Link
                                                                     href={{
                                                                         pathname: '/forms/[id]',

@@ -20,7 +20,7 @@ import { alertIcon } from '../../components/partials/Alert';
 
 export default function Volunteers(props) {
     // Table settings
-    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH || 10;
+    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
     const [searchQuery, setSearchQuery] = useState('');
 

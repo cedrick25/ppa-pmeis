@@ -20,7 +20,7 @@ import { alertIcon } from '../../components/partials/Alert';
 
 export default function Volunteers(props) {
     // Table settings
-    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH || 10;
+    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -88,12 +88,28 @@ export default function Volunteers(props) {
     const downloadCertificate = useMutation(data => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-cert/${data.id}`), {
         onSuccess: res => {
             const file = res.data;
-            const fileData = file.split('"mark.pdf"')[2].replace("\\r\\n\\r\\n",'');
+            const fileData = file.split('"mark.pdf"')[2].replace("\\r\\n\\r\\n", '');
             const fileStr = 'data:application/pdf;base64,' + fileData;
             const tempLink = document.createElement('a');
 
             tempLink.href = fileStr;
             tempLink.setAttribute('download', 'VPA Certificate.pdf');
+            tempLink.setAttribute('target', '_blank');
+            document.body.appendChild(tempLink);
+            tempLink.click();
+            tempLink.remove();
+        },
+    });
+
+    const downloadId = useMutation(data => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-id/${data.id}`), {
+        onSuccess: res => {
+            const file = res.data;
+            const fileData = file.split('"mark.pdf"')[2].replace("\\r\\n\\r\\n", '');
+            const fileStr = 'data:application/pdf;base64,' + fileData;
+            const tempLink = document.createElement('a');
+
+            tempLink.href = fileStr;
+            tempLink.setAttribute('download', 'VPA ID.pdf');
             tempLink.setAttribute('target', '_blank');
             document.body.appendChild(tempLink);
             tempLink.click();
@@ -186,11 +202,18 @@ export default function Volunteers(props) {
                                                             {/* <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td> */}
                                                             {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
                                                             <td className="table-data table-controls">
+                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => downloadId.mutate(
+                                                                    {
+                                                                        'id': volunteer_id
+                                                                    }
+                                                                )}>
+                                                                    ID
+                                                                </Button>
                                                                 <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => downloadCertificate.mutate(
-                                {
-                                    'id': volunteer_id
-                                }
-                            )}>
+                                                                    {
+                                                                        'id': volunteer_id
+                                                                    }
+                                                                )}>
                                                                     Certificate
                                                                 </Button>
                                                                 {/* <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
