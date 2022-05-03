@@ -17,9 +17,9 @@ import RJOutcomeDropdown from '../../components/partials/RJOutcomeDropdown';
 import ClientDropdown from '../../components/partials/ClientDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
+import VolunteerDropdown from '../partials/VolunteerDropdown';
 
 export default function ProcessesConducted({ id = null }) {
-    const router = useRouter();
     const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});
@@ -27,22 +27,19 @@ export default function ProcessesConducted({ id = null }) {
     const [status, setStatus] = useState('Error');
 
     const { value: year, setValue: setYear } = useInput('');
-    const { value: quarter, setValue: setQuarter, reset: resetQuarter } = useInput('');
-    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
-    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
-    
-    const { value: client, setValue: setClient, reset: resetClient } = useInput('');
-    const { value: offense, setValue: setOffense, reset: resetOffense } = useInput('');
-    const { value: venueDate, setValue: setvenueDate, bind: bindvenueDate, reset: resetvenueDate } = useInput('');
-    const { value: venue, setValue: setvenue, reset: resetvenue } = useInput('');
-    const { value: victims, setValue: setvictims, bind: bindvictims, reset: resetvictims } = useInput('');
+    const { value: quarter, setValue: setQuarter } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
-    const { value: rjpDate, setValue: setRjpDate, bind: bindRjpDate, reset: resetRjpDate } = useInput('');
-    const { value: rjpVenue, setValue: setRjpVenue, reset: resetRjpVenue } = useInput('');
-    const { value: rjpId, setValue: setRjpId, bind: bindRjpId, reset: resetRjpId } = useInput('');
-    const { value: planner, setValue: setPlanner, reset: resetPlanner } = useInput('');
-    const { value: rjpsId, setValue: setRjpsId, bind: bindRjpsId, reset: resetRjpsId } = useInput('');
-    const { value: rjoId, setValue: setRjoId, bind: bindRjoId, reset: resetRjoId } = useInput('');
+    const { value: client, setValue: setClient } = useInput('');
+    const { value: volunteers, setValue: setVolunteers } = useInput('');
+    const { value: offense, setValue: setOffense } = useInput('');
+    const { value: venueDate, bind: bindvenueDate, reset: resetvenueDate } = useInput('');
+    const { value: venue, setValue: setvenue } = useInput('');
+    const { value: victims, bind: bindVictims, reset: resetVictims } = useInput('');
+
+    const { value: rjpId, setValue: setRjpId } = useInput('');
+    const { value: rjoId, setValue: setRjoId } = useInput('');
 
 
     useEffect(() => {
@@ -50,7 +47,7 @@ export default function ProcessesConducted({ id = null }) {
             if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
                 setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
             }
-            
+
             if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
                 setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
             }
@@ -80,14 +77,11 @@ export default function ProcessesConducted({ id = null }) {
                 setFieldOffice(null);
                 setOffense(null);
                 setvenue(null);
-                setRjpVenue(null);
-                setPlanner(null);
                 setRjoId(null);
-                setRjpsId(null);
                 setRjpId(null);
-                resetvictims();
+                resetVictims();
                 resetvenueDate();
-                resetRjpDate();
+                setVolunteers(null)
             } else {
                 setStatus('Error');
 
@@ -106,16 +100,18 @@ export default function ProcessesConducted({ id = null }) {
         const fields = {
             quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
-            clientId: client && (typeof client === 'object' ? client.value : client),
             offenseId: offense && (typeof offense === 'object' ? offense.value : offense),
-            
+
             venueDate,
             venueId: venue && (typeof venue === 'object' ? venue.value : venue),
             victims,
 
+            clientId: client && (typeof client === 'object' ? client.value : client),
             rjpId: rjpId && (typeof rjpId === 'object' ? rjpId.value : rjpId),
             rjoId: rjoId && (typeof rjoId === 'object' ? rjoId.value : rjoId),
             rjGroup: 'ACTIVE_SUPERVISION',
+
+            volunteersId: volunteers ? volunteers.map(c => c.value) : [],
         };
 
         const validationConfig = [
@@ -131,6 +127,7 @@ export default function ProcessesConducted({ id = null }) {
             ['rjoId', fields.rjoId, 'required'],
             ['rjGroup', fields.rjGroup, 'required'],
             ['venueDate', fields.venueDate, 'required'],
+            ['volunteers', fields.volunteersId, 'required'],
         ];
 
         // Send request to API
@@ -268,7 +265,7 @@ export default function ProcessesConducted({ id = null }) {
                         <Input
                             type="text"
                             id="victims"
-                            {...bindvictims}
+                            {...bindVictims}
                             hasError={errors.victims}
                             required
                         />
@@ -296,6 +293,20 @@ export default function ProcessesConducted({ id = null }) {
                             hasError={errors.rjoId}
                         />
                         <p className="form-error-message">{errors.rjoId}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="volunteers" className="font-semibold text-gray-500">Persons Involved</label>
+                        <VolunteerDropdown
+                            isMulti={true}
+                            id="volunteers"
+                            value={volunteers}
+                            onChange={setVolunteers}
+                            hasError={errors.volunteers}
+                        />
+                        <p className="form-error-message">{errors.volunteers}</p>
                     </div>
                 </div>
 
