@@ -15,7 +15,7 @@ import ClientDropdown from '../../components/partials/ClientDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
-export default function ProcessesConducted({ id = null }) {
+export default function SupervisionActivities({ id = null }) {
     const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});

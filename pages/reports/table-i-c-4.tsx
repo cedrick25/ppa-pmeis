@@ -39,7 +39,7 @@ export default function TableIC4(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/rjib3/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/vpa-association-initiated-ctivity/report/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
 
     const preview = useQuery(
         'rows',
@@ -181,88 +181,27 @@ export default function TableIC4(props) {
                     </div>
                 </div>
             </form>
-
             {
-                enabled ? (
-                    <>
-                        <div className="table-container">
-                            <table className="table">
-                                <thead className="table-head">
-                                    <tr>
-                                        <th className="table-header-pointed" rowSpan={2}>Activities / Services Rendered</th>
-                                        <th className="table-header-pointed" rowSpan={2}>Date/Venue</th>
-                                        <th className="table-header-pointed" rowSpan={2}>Name of VPAs Involved</th>
-                                        <th className="table-header-pointed" colSpan={2}>Sex</th>
-                                        <th className="table-header-pointed" rowSpan={2}>Role / Accomplishment</th>
-                                        <th className="table-header-pointed" rowSpan={2}>Community Resource Development</th>
-                                        <th className="table-header-pointed" rowSpan={2}>Remarks</th>
-                                    </tr>
-                                    <tr>
-                                        <th className="table-header-pointed">F</th>
-                                        <th className="table-header-pointed">M</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Livelihood Training</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">December 10, 2021 / Brgy. Dela Paz, Pasig</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Danzo Malaypay</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">X</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Master Speaker</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Marichu Balonzo</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">X</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Trainer 1</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Benjo Relaza</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">X</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Trainer 2</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                    <tr>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Aliya Gumara</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">X</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100">Trainer 3</td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                        <td className="table-data whitespace-nowrap border border-gray-100"></td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <Button
-                            className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                            onClick={() => download.mutate(
-                                {
-                                    'table_name': 'VPAIC4',
-                                    'quarter': 'FOURTH_2021',
-                                    'field_office_id': '1',
-                                    'association': 'association',
-                                }
-                            )}
-                        >
-                            Download
-                        </Button>
-                    </>
-                )
-                    : <Block />
+                preview.isLoading
+                    ? <Block>Loading...</Block>
+                    : preview.isError || !preview.data?.data?.data || preview.data?.data?.data?.items?.length <= 0
+                        ? <Block />
+                        : (<>
+                            <Block>Report has been generated. Download the file below.</Block>
+                            <Button
+                                type="submit"
+                                className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                                onClick={() => download.mutate(
+                                    {
+                                        'table_name': 'VPAIC4',
+                                        'rows': rows,
+                                    }
+                                )}
+                            >
+                                Download
+                            </Button>
+                        </>
+                        )
             }
         </ProtectedRoute >
     );

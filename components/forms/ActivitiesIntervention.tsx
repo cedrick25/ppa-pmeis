@@ -30,14 +30,12 @@ export default function ProcessesConducted({ id = null }) {
     const { value: quarter, setValue: setQuarter } = useInput('');
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
-
     const { value: client, setValue: setClient } = useInput('');
     const { value: volunteers, setValue: setVolunteers } = useInput('');
     const { value: offense, setValue: setOffense } = useInput('');
-    const { value: venueDate, bind: bindvenueDate, reset: resetvenueDate } = useInput('');
-    const { value: venue, setValue: setvenue } = useInput('');
+    const { value: venueDate, bind: bindVenueDate, reset: resetVenueDate } = useInput('');
+    const { value: venue, setValue: setVenue } = useInput('');
     const { value: victims, bind: bindVictims, reset: resetVictims } = useInput('');
-
     const { value: rjpId, setValue: setRjpId } = useInput('');
     const { value: rjoId, setValue: setRjoId } = useInput('');
 
@@ -76,11 +74,11 @@ export default function ProcessesConducted({ id = null }) {
                 setRegion(null);
                 setFieldOffice(null);
                 setOffense(null);
-                setvenue(null);
+                setVenue(null);
                 setRjoId(null);
                 setRjpId(null);
                 resetVictims();
-                resetvenueDate();
+                resetVenueDate();
                 setVolunteers(null)
             } else {
                 setStatus('Error');
@@ -242,7 +240,7 @@ export default function ProcessesConducted({ id = null }) {
                         <Input
                             type="date"
                             id="venueDate"
-                            {...bindvenueDate}
+                            {...bindVenueDate}
                             hasError={errors.venueDate}
                             required
                         />
@@ -253,7 +251,7 @@ export default function ProcessesConducted({ id = null }) {
                         <VenueDropdown
                             id="venue"
                             value={venue}
-                            onChange={setvenue}
+                            onChange={setVenue}
                             hasError={errors.venue}
                         />
                         <p className="form-error-message">{errors.venue}</p>
