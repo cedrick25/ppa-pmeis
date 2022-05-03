@@ -207,6 +207,7 @@ export default function TableIA7(props) {
                             onClick={() => download.mutate(
                                 {
                                     'table_name': 'TCIA7',
+                                    'quarter': quarter.label,
                                     'rows': rows,
                                 }
                             )}
