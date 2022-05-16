@@ -78,7 +78,7 @@ export default function FieldOfficeIQPR(props) {
         const payload = {
             table_name: fields.tableName,
             quarter_id: fields.quarterId,
-            field_office_id: fields.fieldOfficeId,
+            field_office_id: parseInt(fields.fieldOfficeId),
         };
 
         const reportsWithRoles = {
