@@ -93,6 +93,29 @@ export default function FieldOfficeIQPR(props) {
             payload.role = reportsWithRoles[payload.table_name]
         }
 
+        if (payload.table_name === 'RJIB1') {
+            payload.footer = {
+                adjusted_supervision_caseload: 0,
+                clients_undergone_rj_process: 0,
+                active_supervision: 0,
+                petitioners: 0
+            };
+        }
+
+        if (payload.table_name === 'SMIIIA2') {
+            payload.type = 'MEETINGS_PARTICIPATIONS';
+        }
+
+        if (payload.table_name === 'SMIIIA1') {
+            payload.table_name = 'SMIIIA2';
+            payload.type = 'INFORMATION_DISSEMINATION';
+        }
+
+        if (payload.table_name.substring(0, 6) === 'SORTFO') {
+            payload.category = payload.table_name.substring(7, payload.table_name.length);
+            payload.table_name = 'SORTFO';
+        }
+
         // Send request to API
         validateForm(validationConfig, () => download.mutate(payload))
     }
