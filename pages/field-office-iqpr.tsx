@@ -16,7 +16,6 @@ import { validate } from '../utils/validation'
 export default function FieldOfficeIQPR(props) {
     const { data: session } = useSession()
     const [errors, setErrors] = useState({})
-    const [enabled, setEnabled] = useState(false)
 
     const { value: report, setValue: setReport } = useInput('')
     const { value: year, setValue: setYear } = useInput('')

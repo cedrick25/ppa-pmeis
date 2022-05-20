@@ -17,6 +17,7 @@ import Button from '../../components/partials/Button';
 import Input from '../../components/partials/Input';
 import Pagination from '../../components/partials/Pagination';
 import { alertIcon } from '../../components/partials/Alert';
+import { validate } from '../../utils/validation'
 
 export default function Volunteers(props) {
     // Table settings
@@ -51,10 +52,16 @@ export default function Volunteers(props) {
     const [id, setId] = useState();
     const [reason, setReason] = useState();
     const [dateIndorsed, setDateIndorsed] = useState();
+
+    const [code, setCode] = useState();
+    const [administrator, setAdministrator] = useState();
+
     const [errors, setErrors] = useState('');
 
     const [isWarningVisible, setIsWarningVisible] = useState(false);
     const [isOperationVisible, setIsOperationVisible] = useState(false);
+    const [isIdVisible, setIsIdVisible] = useState(false);
+    const [isCertificateVisible, setIsCertificateVisible] = useState(false);
 
     const showConfirmation = id => {
         setId(id);
@@ -76,7 +83,7 @@ export default function Volunteers(props) {
 
     const updateStatus = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/update-volunteer-status`, data));
 
-    const createOpration = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/operations/create`, data), {
+    const createOperation = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/operations/create`, data), {
         onSuccess: () => {
             setReason('');
             setDateIndorsed('');
@@ -85,7 +92,7 @@ export default function Volunteers(props) {
         },
     });
 
-    const downloadCertificate = useMutation(data => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-cert/${data.id}`), {
+    const downloadCertificate = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-cert`, data), {
         onSuccess: res => {
             const file = res.data;
             const fileData = file.split('"mark.pdf"')[2].replace("\\r\\n\\r\\n", '');
@@ -98,10 +105,14 @@ export default function Volunteers(props) {
             document.body.appendChild(tempLink);
             tempLink.click();
             tempLink.remove();
+
+            setCode('')
+            setAdministrator('')
+            setIsCertificateVisible(false)
         },
     });
 
-    const downloadId = useMutation(data => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-id/${data.id}`), {
+    const downloadId = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-id/${data.id}`, data), {
         onSuccess: res => {
             const file = res.data;
             const fileData = file.split('"mark.pdf"')[2].replace("\\r\\n\\r\\n", '');
@@ -114,16 +125,73 @@ export default function Volunteers(props) {
             document.body.appendChild(tempLink);
             tempLink.click();
             tempLink.remove();
+
+            setCode('')
+            setAdministrator('')
+            setIsIdVisible(false)
         },
     });
 
-    const changeStatus = (id, status, reason = null, dateIndorsed = null) => {
+    const validateForm = (config, callback) => {
+        const validationErrors = validate(config)
+
+        setErrors(validationErrors)
+
+        if (Object.keys(validationErrors).length === 0 && callback !== undefined) {
+            callback()
+        }
+    }
+
+    const onVpaDrop = e => {
+        e.preventDefault()
+
+        const validationConfig = [
+            ['reason', reason, 'required', 'Reason for Dropping'],
+        ]
+
+        // Send request to API
+        validateForm(validationConfig, () => changeStatus(id, 'DROPPED', dateIndorsed))
+    }
+
+    const onDownloadId = e => {
+        e.preventDefault()
+
+        const validationConfig = [
+            ['code', code, 'required', 'Code'],
+            ['administrator', administrator, 'required', 'Administrator Name'],
+        ]
+
+        // Send request to API
+        validateForm(validationConfig, () => downloadId.mutate({
+            'volunteer_id': id,
+            code,
+            administrator,
+        }))
+    }
+
+    const onDownloadCert = e => {
+        e.preventDefault()
+
+        const validationConfig = [
+            ['code', code, 'required', 'Code'],
+            ['administrator', administrator, 'required', 'Administrator Name'],
+        ]
+
+        // Send request to API
+        validateForm(validationConfig, () => downloadCertificate.mutate({
+            'volunteer_id': id,
+            code,
+            administrator,
+        }))
+    }
+
+    const changeStatus = (id, status, dateIndorsed = null) => {
         updateStatus.mutate({
             id: parseInt(id),
             status,
         });
 
-        createOpration.mutate({
+        createOperation.mutate({
             volunteerId: id,
             status,
             dateEndorsed: dateIndorsed,
@@ -141,10 +209,6 @@ export default function Volunteers(props) {
                     // onChange={e => handleSearchInput(e, setQuery)}
                     placeholder="Search Volunteers"
                 />
-
-                {/* <Link href="/volunteers/create">
-                    <CreateButton>Add Volunteer</CreateButton>
-                </Link> */}
             </div>
 
             {
@@ -202,19 +266,17 @@ export default function Volunteers(props) {
                                                             {/* <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td> */}
                                                             {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
                                                             <td className="table-data table-controls">
-                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => downloadId.mutate(
-                                                                    {
-                                                                        'id': volunteer_id
-                                                                    }
-                                                                )}>
-                                                                    ID
+                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => {
+                                                                    setIsIdVisible(true);
+                                                                    setId(volunteer_id);
+                                                                }}>
+                                                                    Download ID
                                                                 </Button>
-                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => downloadCertificate.mutate(
-                                                                    {
-                                                                        'id': volunteer_id
-                                                                    }
-                                                                )}>
-                                                                    Certificate
+                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => {
+                                                                    setIsCertificateVisible(true);
+                                                                    setId(volunteer_id);
+                                                                }}>
+                                                                    Download Certificate
                                                                 </Button>
                                                                 {/* <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
                                                                     ID Card
@@ -292,35 +354,134 @@ export default function Volunteers(props) {
                 visible={isOperationVisible}
                 onClose={() => setIsOperationVisible(false)}
             >
-                <div className="mx-auto px-8">
+                <div className="mx-auto px-3">
                     <div className="mt-3 mb-3 text-sm">
-                        <div className="flex flex-col space-y-3 pt-5">
-                            <label htmlFor="" className="font-semibold text-gray-500">Reason</label>
-                            <Input
-                                type="text"
-                                className="mt-3 mb-5"
-                                value={reason}
-                                onChange={e => setReason(e.target.value)}
-                            />
-                            <small>If reason for Dropping is <span className="font-semibold">Renewal</span>, indicate <span className="font-semibold">Date Indorsed</span></small>
-                        </div>
+                        <form action="" onSubmit={onVpaDrop}>
+                            <div className="flex flex-col space-y-3 pt-5">
+                                <label htmlFor="" className="font-semibold text-gray-500">Reason for Dropping</label>
+                                <input
+                                    className="form-input w-96 bg-gray-50 border-gray-50"
+                                    type="text"
+                                    value={reason}
+                                    onChange={e => setReason(e.target.value)}
+                                    hasError={errors.reason}
+                                    required
+                                />
+                                <span>If Reason for Dropping is <span className="font-semibold">Renewal</span>, indicate <span className="font-semibold">Date Indorsed</span></span>
+                                <p className="form-error-message">{errors.reason}</p>
+                            </div>
 
-                        <div className="flex flex-col space-y-3 pt-5">
-                            <label htmlFor="" className="font-semibold text-gray-500">Date Indorsed</label>
-                            <Input
-                                type="date"
-                                className="mt-3 mb-5"
-                                value={dateIndorsed}
-                                onChange={e => setDateIndorsed(e.target.value)}
-                            />
-                        </div>
+                            <div className="flex flex-col space-y-3 pt-5">
+                                <label htmlFor="" className="font-semibold text-gray-500">Date Indorsed</label>
+                                <input
+                                    className="form-input w-96 bg-gray-50 border-gray-50"
+                                    type="date"
+                                    value={dateIndorsed}
+                                    onChange={e => setDateIndorsed(e.target.value)}
+                                />
+                            </div>
 
-                        <Button className="ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center" onClick={() => changeStatus(id, 'DROPPED', reason, dateIndorsed)}>
-                            Drop VPA
-                        </Button>
+                            <Button className="ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center" type="submit">
+                                Drop VPA
+                            </Button>
+                        </form>
                     </div>
                 </div>
             </Modal>
-        </ProtectedRoute>
+
+            <Modal
+                title="Download VPA ID"
+                visible={isIdVisible}
+                onClose={() => {
+                    setCode('')
+                    setAdministrator('')
+                    setIsIdVisible(false)
+                }}
+            >
+                <div className="mx-auto px-3">
+                    <div className="mt-3 mb-3 text-sm">
+                        <form action="" onSubmit={onDownloadCert}>
+                            <div className="flex flex-col space-y-3 pt-5">
+                                <label htmlFor="" className="font-semibold text-gray-500">Code</label>
+                                <input
+                                    className="form-input w-96 bg-gray-50 border-gray-50"
+                                    type="text"
+                                    value={code}
+                                    onChange={e => setCode(e.target.value)}
+                                    hasError={errors.code}
+                                    required
+                                    placeholder="PPA-CSD-FR-001-01"
+                                />
+                                <p className="form-error-message">{errors.code}</p>
+                            </div>
+
+                            <div className="flex flex-col space-y-3 pt-5">
+                                <label htmlFor="" className="font-semibold text-gray-500">Administrator Name</label>
+                                <input
+                                    className="form-input w-96 bg-gray-50 border-gray-50"
+                                    type="text"
+                                    value={administrator}
+                                    onChange={e => setAdministrator(e.target.value)}
+                                    hasError={errors.administrator}
+                                    required
+                                    placeholder="DR. MANUEL G. CO, CELSO I"
+                                />
+                            </div>
+
+                            <Button className="ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center" type="submit">
+                                Download
+                            </Button>
+                        </form>
+                    </div>
+                </div>
+            </Modal>
+
+            <Modal
+                title="Download VPA Certificate"
+                visible={isCertificateVisible}
+                onClose={() => {
+                    setCode('')
+                    setAdministrator('')
+                    setIsCertificateVisible(false)
+                }}
+            >
+                <div className="mx-auto px-3">
+                    <div className="mt-3 mb-3 text-sm">
+                        <form action="" onSubmit={onDownloadCert}>
+                            <div className="flex flex-col space-y-3 pt-5">
+                                <label htmlFor="" className="font-semibold text-gray-500">Code</label>
+                                <input
+                                    className="form-input w-96 bg-gray-50 border-gray-50"
+                                    type="text"
+                                    value={code}
+                                    onChange={e => setCode(e.target.value)}
+                                    hasError={errors.code}
+                                    required
+                                    placeholder="PPA-CSD-FR-001-01"
+                                />
+                                <p className="form-error-message">{errors.code}</p>
+                            </div>
+
+                            <div className="flex flex-col space-y-3 pt-5">
+                                <label htmlFor="" className="font-semibold text-gray-500">Administrator Name</label>
+                                <input
+                                    className="form-input w-96 bg-gray-50 border-gray-50"
+                                    type="text"
+                                    value={administrator}
+                                    onChange={e => setAdministrator(e.target.value)}
+                                    hasError={errors.administrator}
+                                    required
+                                    placeholder="DR. MANUEL G. CO, CELSO I"
+                                />
+                            </div>
+
+                            <Button className="ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center" type="submit">
+                                Download
+                            </Button>
+                        </form>
+                    </div>
+                </div>
+            </Modal>
+        </ProtectedRoute >
     );
 }

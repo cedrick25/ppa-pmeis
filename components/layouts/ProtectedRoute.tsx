@@ -11,10 +11,10 @@ import Image from 'next/image';
 import { useRouter } from 'next/router';
 import axios from 'axios';
 
-export default function ProtectedRoute({ 
-    children, 
-    allowedRoles = ['FIELD_OFFICER'], 
-    title = packageJson.title 
+export default function ProtectedRoute({
+    children,
+    allowedRoles = ['FIELD_OFFICER'],
+    title = packageJson.title
 }) {
     const { data: session, status } = useSession();
     const router = useRouter();
@@ -46,7 +46,7 @@ export default function ProtectedRoute({
             <div className="flex h-screen bg-gray-100 overflow-x-hidden">
                 <SideBar title={
                     <Link href="/">
-                        <div className="flex items-center">
+                        <div className="flex items-center cursor-pointer">
                             <Image
                                 src="/images/logo.png"
                                 className="inline-block mr-3"
