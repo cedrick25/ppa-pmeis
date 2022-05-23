@@ -400,7 +400,7 @@ export default function Volunteers(props) {
             >
                 <div className="mx-auto px-3">
                     <div className="mt-3 mb-3 text-sm">
-                        <form action="" onSubmit={onDownloadCert}>
+                        <form action="" onSubmit={onDownloadId}>
                             <div className="flex flex-col space-y-3 pt-5">
                                 <label htmlFor="" className="font-semibold text-gray-500">Code</label>
                                 <input
