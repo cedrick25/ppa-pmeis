@@ -264,7 +264,7 @@ export const summaryFormReports = [
     },
     {
         label: 'Table I.A.2-6 & 8',
-        value: 'TableIA2SummaryForm',
+        value: 'TableIA268SummaryForm',
     },
     {
         label: 'Table I.A.7',
@@ -276,7 +276,7 @@ export const summaryFormReports = [
     },
     {
         label: 'Table I.B.2 & 3',
-        value: 'TableIB2SummaryForm',
+        value: 'TableIB23SummaryForm',
     },
     {
         label: 'Table I.C',
