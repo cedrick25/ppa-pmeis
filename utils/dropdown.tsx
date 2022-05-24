@@ -257,6 +257,69 @@ export const reports = [
     },
 ];
 
+export const summaryFormReports = [
+    {
+        label: 'Table I.A.1',
+        value: 'TableIA1SummaryForm',
+    },
+    {
+        label: 'Table I.A.2-6 & 8',
+        value: 'TableIA2SummaryForm',
+    },
+    {
+        label: 'Table I.A.7',
+        value: 'TableIA7SummaryForm',
+    },
+    {
+        label: 'Table I.B.1',
+        value: 'TableIB1SummaryForm',
+    },
+    {
+        label: 'Table I.B.2 & 3',
+        value: 'TableIB2SummaryForm',
+    },
+    {
+        label: 'Table I.C',
+        value: 'TableICSummaryForm',
+    },
+    {
+        label: 'Table I.D',
+        value: 'TableIDSummaryForm',
+    },
+    {
+        label: 'Table II',
+        value: 'TableIISummaryForm',
+    },
+    {
+        label: 'Table III.A.1',
+        value: 'TableIIIA1SummaryForm',
+    },
+    {
+        label: 'Table III.A.2',
+        value: 'TableIIIA2SummaryForm',
+    },
+    {
+        label: 'Table III.A.3',
+        value: 'TableIIIA3SummaryForm',
+    },
+    {
+        label: 'Table IV',
+        value: 'TableIVSummaryForm',
+    },
+    {
+        label: 'Table V',
+        value: 'TableVSummaryForm',
+    },
+    {
+        label: 'Table VI.A.1',
+        value: 'TableVIA1SummaryForm',
+    },
+    {
+        label: 'Table VI.A.2',
+        value: 'TableVIA2SummaryForm',
+    },
+];
+
 export const reportTypes = [
     {
         'label': 'TC',
