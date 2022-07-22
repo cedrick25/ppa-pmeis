@@ -131,7 +131,192 @@ export const reports = [
                 label: 'Table I.A.8 - PETITIONERS AND TERMINATED CLIENTS WHO CONTINUE TO PARTICIPATE IN THE THERAPEUTIC COMMUNITY (TC) PROGRAM',
                 value: 'TCIA8',
             },
+            {
+                label: 'Table I.B.1 RESTORATIVE JUSTICE (RJ) PROCESSES CONDUCTED/CLIENTS INVOLVED',
+                value: 'RJIB1',
+            },
+            {
+                label: 'Table I.B.2 RJ RELATED ACTIVITIES/INTERVENTIONS FOR VICTIMS',
+                value: 'RJIB2',
+            },
+            {
+                label: 'Table 1.B.3 RESTITUTION – CIVIL LIABILITY INDEMNIFICATION',
+                value: 'RJIB3',
+            },
+            {
+                label: 'Table I.C.1 RECRUITMENT',
+                value: 'VPAIC1',
+            },
+            {
+                label: 'Table I.C.2 APPOINTED/RENEWED/INACTIVE/DROPPED',
+                value: 'VPAIC2',
+            },
+            {
+                label: 'Table I.C.3 SUPERVISION ACTIVITIES',
+                value: 'VPAIC3',
+            },
+            {
+                label: 'Table I.C.4 VPA ASSOCIATION INITIATED ACTIVITIES AND OTHER SERVICES FOR CLIENTS',
+                value: 'VPAIC4',
+            },
+            {
+                label: 'Table I.D SUPPORT TO OTHER FIELD OFFICES ON TC, RJ, VPA, GAD, PWD, SC IMPLEMENTATION',
+                value: 'SupportProgram',
+            },
         ]
+    },
+    {
+        label: 'II. CAPABILITY BUILDING',
+        options: [
+            {
+                label: 'Table II.A.1 PERSONNEL',
+                value: 'CBIIA1',
+            },
+            {
+                label: 'Table II.A.2 VOLUNTEER PROBATION ASSISTANTS (VPAs)',
+                value: 'CBIIA2',
+            },
+        ]
+    },
+    {
+        label: 'III. SOCIAL MARKETING',
+        options: [
+            {
+                label: 'Table III.A.1 INFORMATION DISSEMINATION',
+                value: 'SMIIIA1',
+            },
+            {
+                label: 'Table III.A.2 MEETINGS/PARTICIPATIONS IN PEACE AND ORDER COUNCIL (POC)/ANTI-DRUG ABUSE COUNCIL (CADAC)/MANAGEMENT SCREENING AND EVALUATION COMMITTEE (MSEC), DDB AUTHORIZED REPRESENTATIVE, ETC.',
+                value: 'SMIIIA2',
+            },
+            {
+                label: 'TECHNICAL ASSISTANCE/OUTREACH ACTIVITIES TO OTHER AGENCIES/OTHER RELATED COMMUNITY PARTICIPATION/PUBLIC ASSISTANCE',
+                value: 'SMIIIA3',
+            },
+        ]
+    },
+    {
+        label: 'IV. RESOURCE MOBILIZATION',
+        options: [
+            {
+                label: 'Table IV RESOURCE MOBILIZATION',
+                value: 'RMIV',
+            },
+        ]
+    },
+    {
+        label: 'V. PROGRAM AND MATERIALS DEVELOPMENT',
+        options: [
+            {
+                label: 'Table V MATERIALS/SESSION PLANS DEVELOPED AND USED FOR AGENCY PROGRAMS',
+                value: 'PMDV',
+            },
+        ]
+    },
+    {
+        label: 'VI. SUPPORT FUNCTION',
+        options: [
+            {
+                label: 'Table VI.A.1 JAIL DECONGESTION SERVICES/ACTIVITIES',
+                value: 'JDVIA1',
+            },
+            {
+                label: 'Table VI.A.2 SPECIAL ASSIGNMENT / MISCELLANEOUS ACTIVITIES',
+                value: 'JDVIA2',
+            },
+        ]
+    },
+    {
+        label: 'FINANCIAL/MATERIAL SUPPORT OF REGIONAL OFFICE TO FIELD OFFICES',
+        options: [
+            {
+                label: 'TC ACTIVITIES',
+                value: 'SORTFO-TC',
+            },
+            {
+                label: 'RJ ACTIVITIES',
+                value: 'SORTFO-RJ',
+            },
+            {
+                label: 'VPA ACTIVITIES',
+                value: 'SORTFO-VPA',
+            },
+            {
+                label: 'GAD ACTIVITIES',
+                value: 'SORTFO-GAD',
+            },
+            {
+                label: 'PERSONS WITH DISABILITY (PWD) / SENIOR CITIZENS (SC)',
+                value: 'SORTFO-PWDSC',
+            },
+            {
+                label: 'OTHER ACTIVITIES (TRICON, REGIONAL/NATIONAL COMMITTEE MEETINGS, FIELD AUDIT, EXECON, ETC.',
+                value: 'SORTFO-OTHERS',
+            },
+        ]
+    },
+];
+
+export const summaryFormReports = [
+    {
+        label: 'Table I.A.1',
+        value: 'TableIA1SummaryForm',
+    },
+    {
+        label: 'Table I.A.2-6 & 8',
+        value: 'TableIA268SummaryForm',
+    },
+    {
+        label: 'Table I.A.7',
+        value: 'TableIA7SummaryForm',
+    },
+    {
+        label: 'Table I.B.1',
+        value: 'TableIB1SummaryForm',
+    },
+    {
+        label: 'Table I.B.2 & 3',
+        value: 'TableIB23SummaryForm',
+    },
+    {
+        label: 'Table I.C',
+        value: 'TableICSummaryForm',
+    },
+    {
+        label: 'Table I.D',
+        value: 'TableIDSummaryForm',
+    },
+    {
+        label: 'Table II',
+        value: 'TableIISummaryForm',
+    },
+    {
+        label: 'Table III.A.1',
+        value: 'TableIIIA1SummaryForm',
+    },
+    {
+        label: 'Table III.A.2',
+        value: 'TableIIIA2SummaryForm',
+    },
+    {
+        label: 'Table III.A.3',
+        value: 'TableIIIA3SummaryForm',
+    },
+    {
+        label: 'Table IV',
+        value: 'TableIVSummaryForm',
+    },
+    {
+        label: 'Table V',
+        value: 'TableVSummaryForm',
+    },
+    {
+        label: 'Table VI.A.1',
+        value: 'TableVIA1SummaryForm',
+    },
+    {
+        label: 'Table VI.A.2',
+        value: 'TableVIA2SummaryForm',
     },
 ];
 

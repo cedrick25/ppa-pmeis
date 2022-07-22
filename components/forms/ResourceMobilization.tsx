@@ -24,7 +24,7 @@ export default function ResourceMobilization({ id = null }) {
 
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
-    
+
     const { value: category, setValue: setCategory } = useInput('');
     const { value: activityName, bind: bindActivityName, reset: resetActivityName } = useInput('');
 
@@ -34,19 +34,20 @@ export default function ResourceMobilization({ id = null }) {
     const { value: amount, bind: bindAmount, reset: resetAmount } = useInput('');
     const { value: cashSourceName, bind: bindCashSourceName, reset: resetCashSourceName } = useInput('');
     const { value: cashSourceType, setValue: setCashSourceType } = useInput('');
-    
+
     const { value: materialsId, setValue: setMaterialsId } = useInput('');
-    const { value: materialsQty, bind: bindMaterialsQty, reset: resetMaterialsQty } = useInput('');
+    const { value: materialsQty, bind: bindMaterialsQty } = useInput('');
+    const { value: materialsAmount, bind: bindMaterialsAmount } = useInput('');
 
     const { value: materialSourceName, bind: bindMaterialSourceName, reset: resetMaterialSourceName } = useInput('');
     const { value: materialSourceType, setValue: setMaterialSourceType } = useInput('');
-    
+
     const { value: technicalAssistanceParticulars, bind: bindTechnicalAssistanceParticulars, reset: resetTechnicalAssistanceParticulars } = useInput('');
     const { value: technicalAssistanceAmount, bind: bindTechnicalAssistanceAmount, reset: resetTechnicalAssistanceAmount } = useInput('');
-    
+
     const { value: technicalAssistanceName, bind: bindTechnicalAssistanceName, reset: resetTechnicalAssistanceName } = useInput('');
     const { value: technicalAssistanceType, setValue: setTechnicalAssistanceType } = useInput('');
-    
+
     const { value: resourcesSecuredBy, bind: bindResourcesSecuredBy, reset: resetResourcesSecuredBy } = useInput('');
 
     useEffect(() => {
@@ -111,6 +112,7 @@ export default function ResourceMobilization({ id = null }) {
             cashSourceType: cashSourceType && (typeof cashSourceType === 'object' ? cashSourceType.value : cashSourceType),
             materialsId: materialsId && (typeof materialsId === 'object' ? materialsId.value : materialsId),
             materialsQty,
+            materialsAmount,
             materialSourceName,
             materialSourceType: materialSourceType && (typeof materialSourceType === 'object' ? materialSourceType.value : materialSourceType),
             technicalAssistanceParticulars,
@@ -133,6 +135,7 @@ export default function ResourceMobilization({ id = null }) {
             ['cashSourceType', cashSourceType, 'required'],
             ['materialsId', materialsId, 'required'],
             ['materialsQty', materialsQty, 'required'],
+            ['materialsAmount', materialsAmount, 'required'],
             ['materialSourceName', materialSourceName, 'required'],
             ['materialSourceType', materialSourceType, 'required'],
             ['technicalAssistanceParticulars', technicalAssistanceParticulars, 'required'],
@@ -305,6 +308,18 @@ export default function ResourceMobilization({ id = null }) {
                             hasError={errors.materialsQty}
                         />
                         <p className="form-error-message">{errors.materialsQty}</p>
+                    </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="materialsAmount" className="font-semibold text-gray-500">Materials Amount</label>
+                        <Input
+                            type="number"
+                            id="materialsAmount"
+                            {...bindMaterialsAmount}
+                            hasError={errors.materialsAmount}
+                        />
+                        <p className="form-error-message">{errors.materialsAmount}</p>
                     </div>
                 </div>
 

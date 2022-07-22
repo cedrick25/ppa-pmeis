@@ -1,251 +1,120 @@
-import { useState, useEffect } from 'react';
-import { useQuery, useMutation } from 'react-query';
-import axios from 'axios';
+import { useState, useEffect } from 'react'
+import { useQuery, useMutation } from 'react-query'
+import axios from 'axios'
 import { useSession } from 'next-auth/react'
-import { useInput } from '../../hooks/input-hook';
+import { useInput } from '../../hooks/input-hook'
 
-import ProtectedRoute from '../../components/layouts/ProtectedRoute';
-import Block from '../../components/partials/placeholders/Block';
-import Button from '../../components/partials/Button';
-import YearDropdown from '../../components/partials/YearDropdown';
-import QuarterDropdown from '../../components/partials/QuarterDropdown';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
-import { validate } from '../../utils/validation';
-import dayjs from 'dayjs';
+import ProtectedRoute from '../../components/layouts/ProtectedRoute'
+import Button from '../../components/partials/Button'
+import RegionDropdown from '../../components/partials/RegionDropdown'
+import { validate } from '../../utils/validation'
 
-export default function TableIC3(props) {
-    const { data: session } = useSession();
-    const [errors, setErrors] = useState({});
-    const [enabled, setEnabled] = useState(false);
+export default function VpaDatabase(props) {
+    const { data: session } = useSession()
+    const [errors, setErrors] = useState({})
 
-    const [rows, setRows] = useState([]);
-
-    const { value: year, setValue: setYear } = useInput('');
-    const { value: quarter, setValue: setQuarter } = useInput('');
-    const { value: region, setValue: setRegion } = useInput('');
-    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('')
 
     useEffect(() => {
         if (session?.user?.roles) {
             if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
-                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
-            }
-
-            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
-                setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                setRegion({
+                    value: session?.user?.roles?.region_id,
+                    label: session?.user?.roles?.region_id,
+                })
             }
         }
-    }, [session]);
-
-    // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/database/by/${(typeof region === 'object' ? region.value : region)}`);
-
-    const preview = useQuery(
-        'rows',
-        getRows,
-        {
-            // retry: false,
-            enabled,
-            keepPreviousData: true,
-            staleTime: 'Infinity',
-            onSuccess: response => {
-                if (response?.data?.data) {
-                    setRows(response.data.data);
-                }
-            }
-        },
-    );
-
-    const download = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-table`, data), {
-        onSuccess: res => {
-            const file = res.data.data.file;
-            const tempLink = document.createElement('a');
-
-            tempLink.href = file;
-            tempLink.setAttribute('download', 'VPA Database.xlsx');
-            document.body.appendChild(tempLink);
-            tempLink.click();
-        },
-    });
+    }, [session])
 
     const validateForm = (config, callback) => {
-        const validationErrors = validate(config);
+        const validationErrors = validate(config)
 
-        setErrors(validationErrors);
+        setErrors(validationErrors)
 
         if (Object.keys(validationErrors).length === 0 && callback !== undefined) {
-            callback();
+            callback()
         }
-    };
+    }
 
-    const onFormSubmit = e => {
-        e.preventDefault();
+    const onFormSubmit = (e) => {
+        e.preventDefault()
 
         const fields = {
-            quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
-        };
+            tableName: 'VPADatabase',
+            regionId:
+                region &&
+                (typeof region === 'object' ? region.value : region),
+        }
 
         const validationConfig = [
-            ['year', year, '', 'Year'],
-            ['quarter', fields.quarterId, '', 'Quarter'],
-        ];
+            ['region', region, 'required', 'Region'],
+        ]
+
+        const payload = {
+            table_name: fields.tableName,
+            region_id: parseInt(fields.regionId),
+        };
 
         // Send request to API
-        validateForm(
-            validationConfig,
-            () => {
-                if (!enabled) {
-                    setEnabled(true)
-                } else {
-                    preview.refetch()
-                }
-            }
-        );
-    };
+        validateForm(validationConfig, () => download.mutate(payload))
+    }
 
+    const download = useMutation(
+        data =>
+            axios.post(
+                `${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-table`,
+                data
+            ),
+        {
+            onSuccess: res => {
+                const file = res.data.data.file
+                const tempLink = document.createElement('a')
+
+                tempLink.href = file
+                tempLink.setAttribute('download', `VPA Database.xlsx`)
+                document.body.appendChild(tempLink)
+                tempLink.click()
+            },
+        }
+    )
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
             <h1 className="page-title">VPA Database</h1>
 
             <form action="" onSubmit={onFormSubmit}>
-                <div className="flex space-x-5 mb-10 text-sm">
-                    {/* <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
-                        <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
-                        <YearDropdown
-                            id="year"
-                            value={year}
-                            onChange={e => {
-                                setYear(e);
-                                setQuarter(null);
-                            }}
-                            hasError={errors.year}
-                        />
-                        <p className="form-error-message">{errors.year}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
-                        <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
-                        <QuarterDropdown
-                            id="quarter"
-                            year={year}
-                            value={quarter}
-                            onChange={setQuarter}
-                            hasError={errors.quarter}
-                            isDisabled={!year}
-                        />
-                        <p className="form-error-message">{errors.quarter}</p>
-                    </div> */}
+                <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+                    <div className="md:flex md:space-x-5">
+                        {session?.user?.roles &&
+                            Object.values(session.user.roles).includes("NATIONAL_DIRECTOR") && (
+                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                    <label htmlFor="region" className="font-semibold text-gray-500">
+                                        Region
+                                    </label>
+                                    <RegionDropdown
+                                        id="region"
+                                        value={region}
+                                        onChange={(e) => {
+                                            setRegion(e)
+                                        }}
+                                        hasError={errors.region}
+                                    />
+                                    <p className="form-error-message">{errors.region}</p>
+                                </div>
+                            )}
 
-                    {
-                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
-                        && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
-                            <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
-                            <RegionDropdown
-                                id="region"
-                                value={region}
-                                onChange={e => {
-                                    setRegion(e);
-                                    setFieldOffice(null);
-                                }}
-                                hasError={errors.region}
-                            />
-                            <p className="form-error-message">{errors.region}</p>
+                        <div className="flex items-center">
+                            <Button
+                                type="submit"
+                                className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                            >
+                                Download
+                            </Button>
                         </div>
-                    }
-
-                    {/* {
-                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
-                        && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
-                            <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
-                            <FieldOfficeDropdown
-                                id="field_office"
-                                region={region}
-                                value={fieldOffice}
-                                onChange={setFieldOffice}
-                                isDisabled={!region}
-                                hasError={errors.fieldOffice}
-                            />
-                            <p className="form-error-message">{errors.fieldOffice}</p>
-                        </div>
-                    } */}
-
-                    <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                        >
-                            Generate
-                        </Button>
                     </div>
+
                 </div>
             </form>
-
-            {
-                preview.isLoading
-                    ? <Block>Loading...</Block>
-                    : preview.isError || !preview.data?.data?.data || preview.data?.data?.data?.items?.length <= 0
-                        ? <Block />
-                        : (
-                            <>
-                                <div className="table-container">
-                                    <table className="table">
-                                        <thead className="table-head">
-                                            <tr>
-                                                <th className="table-header-pointed">Name</th>
-                                                <th className="table-header-pointed">ID Number</th>
-                                                <th className="table-header-pointed">Date of Appointment</th>
-                                                <th className="table-header-pointed">Address</th>
-                                                <th className="table-header-pointed">Ht.</th>
-                                                <th className="table-header-pointed">Wt.</th>
-                                                <th className="table-header-pointed">Gender</th>
-                                                <th className="table-header-pointed">Date of Birth</th>
-                                                <th className="table-header-pointed">Age</th>
-                                                <th className="table-header-pointed">Civil Status</th>
-                                                <th className="table-header-pointed">Religion</th>
-                                                <th className="table-header-pointed">Education</th>
-                                                <th className="table-header-pointed">Occupation</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {
-                                                rows['volunteers'].map((row, k) =>
-                                                    <tr key={k} className="">
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{`${row.last_name}, ${row.first_name} ${row.middle_name}`}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center"></td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{dayjs(row.date_appointed).format('MM-DD-YYYY')}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.present_address}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.height}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.weight}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.gender}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{dayjs(row.date_of_birth).format('MM-DD-YYYY')}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.age}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.civil_status}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.religion}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.education_attainment}</td>
-                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{row.occupation}</td>
-                                                    </tr>
-                                                )
-                                            }
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                                <Button
-                                    type="submit"
-                                    className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                                    onClick={() => download.mutate(
-                                        {
-                                            'table_name': 'VPADatabase',
-                                            ...rows,
-                                        }
-                                    )}
-                                >
-                                    Download
-                                </Button>
-                            </>
-                        )
-            }
-        </ProtectedRoute >
-    );
+        </ProtectedRoute>
+    )
 }

@@ -1,0 +1,291 @@
+import axios from 'axios';
+import { useState, useEffect } from 'react';
+import { useMutation, useQuery } from 'react-query';
+import { useSession } from 'next-auth/react';
+import { useInput } from '../../hooks/input-hook';
+import Input from '../../components/partials/Input';
+import Button from '../../components/partials/Button';
+import YearDropdown from '../../components/partials/YearDropdown';
+import QuarterDropdown from '../../components/partials/QuarterDropdown';
+import RegionDropdown from '../../components/partials/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
+import VolunteerDropdown from '../../components/partials/VolunteerDropdown';
+import ServicesRenderedDropdown from '../../components/partials/ServicesRenderedDropdown';
+import ClientDropdown from '../../components/partials/ClientDropdown';
+import Alert from '../../components/partials/Alert';
+import { validate } from '../../utils/validation';
+
+export default function SupervisionActivities({ id = null }) {
+    const { data: session } = useSession();
+
+    const [errors, setErrors] = useState({});
+    const [message, setMessage] = useState('');
+    const [status, setStatus] = useState('Error');
+
+    const { value: year, setValue: setYear } = useInput('');
+    const { value: quarter, setValue: setQuarter } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
+
+    const { value: volunteer, setValue: setVolunteer } = useInput('');
+    const { value: servicesRendered, setValue: setServicesRendered } = useInput('');
+    const { value: clients, setValue: setClients } = useInput('');
+    const { value: assistanceReceived, bind: bindAssistanceReceived, reset: resetAssistanceReceived } = useInput('');
+    const { value: communityResourcesTapped, bind: bindResourcesTapped, reset: resetResourcesTapped } = useInput('');
+    const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
+
+
+    useEffect(() => {
+        if (session?.user?.roles) {
+            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+            }
+
+            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
+                setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+            }
+        }
+    }, [session]);
+
+    const validateForm = (config, callback) => {
+        const validationErrors = validate(config);
+
+        setErrors(validationErrors);
+
+        if (Object.keys(validationErrors).length === 0 && callback !== undefined) {
+            callback();
+        }
+    };
+
+    const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/volunteer-supervision/create`, data), {
+        onSuccess: res => {
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Activity has been Created.');
+
+                setQuarter(null);
+                setYear(null);
+                setRegion(null);
+                setFieldOffice(null);
+                setVolunteer(null)
+                setServicesRendered(null)
+                setClients(null)
+                resetAssistanceReceived()
+                resetResourcesTapped()
+                resetRemarks()
+
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app);
+                } else {
+                    setErrors(res.data.errors);
+                }
+            }
+        },
+    });
+
+    const onFormSubmit = e => {
+        e.preventDefault();
+
+        const fields = {
+            quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
+            fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
+            volunteerId: volunteer && (typeof volunteer === 'object' ? volunteer.value : volunteer),
+            servicesRenderedId: servicesRendered && (typeof servicesRendered === 'object' ? servicesRendered.value : servicesRendered),
+            clientIds: clients ? clients.map(c => c.value) : [],
+            communityResourcesTapped,
+            assistanceReceived,
+            remarks,
+        };
+
+        const validationConfig = [
+            ['year', year, 'required'],
+            ['quarterId', fields.quarterId, 'required'],
+            ['region', region, 'required'],
+            ['fieldOfficeId', fields.fieldOfficeId, 'required'],
+
+            ['volunteerId', fields.volunteerId, 'required'],
+            ['servicesRenderedId', fields.servicesRenderedId, 'required'],
+            ['clients', fields.clientIds, 'required'],
+            ['communityResourcesTapped', fields.communityResourcesTapped, 'required'],
+            ['assistanceReceived', fields.assistanceReceived, 'required'],
+            ['remarks', fields.remarks, 'required'],
+        ];
+
+        // Send request to API
+        validateForm(
+            validationConfig,
+            () => createRow.mutate({ ...fields })
+        );
+    };
+
+    return (
+        <form action="" onSubmit={onFormSubmit}>
+            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+                {
+                    message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
+                        {
+                            message instanceof Array
+                                ? message.map(m => <p>{m}</p>)
+                                : message
+                        }
+                    </Alert>
+                }
+
+                <div className="md:flex md:space-x-5">
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
+                            <RegionDropdown
+                                id="region"
+                                value={region}
+                                onChange={e => {
+                                    setRegion(e);
+                                    setFieldOffice(null);
+                                }}
+                                hasError={errors.region}
+                            />
+                            <p className="form-error-message">{errors.region}</p>
+                        </div>
+                    }
+
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
+                            <FieldOfficeDropdown
+                                id="field_office"
+                                region={region}
+                                value={fieldOffice}
+                                onChange={setFieldOffice}
+                                hasError={errors.fieldOffice}
+                                isDisabled={!region}
+                            />
+                            <p className="form-error-message">{errors.fieldOffice}</p>
+                        </div>
+                    }
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="year" className="font-semibold text-gray-500">Year</label>
+                        <YearDropdown
+                            id="year"
+                            value={year}
+                            onChange={e => {
+                                setYear(e);
+                                setQuarter(null);
+                            }}
+                            hasError={errors.year}
+                        />
+                        <p className="form-error-message">{errors.year}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="quarter" className="font-semibold text-gray-500">Quarter</label>
+                        <QuarterDropdown
+                            id="quarter"
+                            year={year}
+                            value={quarter}
+                            onChange={setQuarter}
+                            hasError={errors.quarter}
+                            isDisabled={!year}
+                        />
+                        <p className="form-error-message">{errors.quarter}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="volunteer" className="font-semibold text-gray-500">Volunteer</label>
+                        <VolunteerDropdown
+                            isMulti={false}
+                            id="volunteer"
+                            value={volunteer}
+                            onChange={setVolunteer}
+                            hasError={errors.volunteer}
+                        />
+                        <p className="form-error-message">{errors.volunteer}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="servicesRendered" className="font-semibold text-gray-500">Services Rendered</label>
+                        <ServicesRenderedDropdown
+                            id="servicesRendered"
+                            value={servicesRendered}
+                            onChange={setServicesRendered}
+                            hasError={errors.servicesRendered}
+                        />
+                        <p className="form-error-message">{errors.servicesRendered}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="clients" className="font-semibold text-gray-500">Clients Supervised</label>
+                        <ClientDropdown
+                            isMulti={true}
+                            id="clients"
+                            value={clients}
+                            onChange={setClients}
+                            hasError={errors.clients}
+                        />
+                        <p className="form-error-message">{errors.clients}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="resourcesTapped" className="font-semibold text-gray-500">Community Resources Tapped</label>
+                        <Input
+                            type="text"
+                            id="resourcesTapped"
+                            {...bindResourcesTapped}
+                            hasError={errors.resourcesTapped}
+                            required
+                        />
+                        <p className="form-error-message">{errors.resourcesTapped}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="assistanceReceived" className="font-semibold text-gray-500">Assistance Received</label>
+                        <Input
+                            type="text"
+                            id="assistanceReceived"
+                            {...bindAssistanceReceived}
+                            hasError={errors.assistanceReceived}
+                            required
+                        />
+                        <p className="form-error-message">{errors.assistanceReceived}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
+                        <Input
+                            type="text"
+                            id="remarks"
+                            {...bindRemarks}
+                            hasError={errors.remarks}
+                            required
+                        />
+                        <p className="form-error-message">{errors.remarks}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 justify-end">
+                    <div className="w-full md:w-4/12 lg:w-3/12">
+                        <Button
+                            type="submit"
+                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                            onClick={() => setMessage('')}
+                        >
+                            {id ? 'Update' : 'Create'}
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    );
+}

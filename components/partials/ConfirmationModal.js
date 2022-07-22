@@ -2,9 +2,9 @@ import Modal from '../../components/partials/Modal';
 import { useState, useEffect } from 'react';
 import { alertIcon } from '../../components/partials/Alert';
 
-const ConfirmationModal = ({ 
+const ConfirmationModal = ({
     modalState: state = 'CONFIRM',
-    visible = false, 
+    visible = false,
     className,
     onConfirm,
     onClose,
@@ -39,14 +39,14 @@ const ConfirmationModal = ({
                 <div className="mt-3">{confirmationContent}</div>
             </div>
             <div className="flex justify-center space-x-5 mt-8">
-                <button 
-                    onClick={completeOperation} 
+                <button
+                    onClick={completeOperation}
                     className="px-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none"
                 >
                     {confirmText}
                 </button>
-                <button 
-                    onClick={closeModal} 
+                <button
+                    onClick={closeModal}
                     className="px-4 py-2 text-sm font-medium text-white shadow bg-gray-500 focus:outline-none focus:ring rounded hover:bg-gray-600 hover:shadow-none"
                 >
                     {cancelText}
@@ -59,7 +59,7 @@ const ConfirmationModal = ({
             </div>
             <div className="text-center">
                 <div className="text-3xl font-semibold">{errorTitle}</div>
-                <div className="mt-3"> {errorContent}</div>
+                <div className="mt-3 px-10"> {errorContent}</div>
             </div>
             <button onClick={closeModal} className="mx-auto mt-8 px-7 py-2 text-sm font-medium text-white shadow bg-gray-500 focus:outline-none focus:ring rounded hover:bg-gray-600 hover:shadow-none">Cancel</button>
         </>,
@@ -68,18 +68,18 @@ const ConfirmationModal = ({
                 {alertIcon('success')}
             </div>
             <div className="text-center">
-            <div className="text-3xl font-semibold">{successTitle}</div>
-                <div className="mt-3"> {successContent}</div>
+                <div className="text-3xl font-semibold">{successTitle}</div>
+                <div className="mt-3 px-10"> {successContent}</div>
             </div>
             <button onClick={closeModal} className="mx-auto mt-8 px-7 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none">OK</button>
         </>,
     };
 
     return (
-        <Modal 
-            visible={isModalVisible} 
-            onClose={closeModal} 
-            title="" 
+        <Modal
+            visible={isModalVisible}
+            onClose={closeModal}
+            title=""
             className={className}
         >
             <div className="flex flex-col w-full pt-3">

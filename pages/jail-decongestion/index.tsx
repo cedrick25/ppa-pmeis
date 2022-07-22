@@ -16,7 +16,7 @@ import Pagination from '../../components/partials/Pagination';
 
 export default function JailDecongestion(props) {
     // Table settings
-    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH || 10;
+    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
     const [searchQuery, setSearchQuery] = useState('');
 
@@ -114,8 +114,8 @@ export default function JailDecongestion(props) {
                                                 response.data.data.map(row => {
                                                     const {
                                                         jailDecongestionId,
-                                                        nameAddress, 
-                                                        personResponsible, 
+                                                        nameAddress,
+                                                        personResponsible,
                                                         remarks,
                                                     } = row;
 

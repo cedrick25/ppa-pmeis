@@ -6,17 +6,16 @@ import { useInput } from '../hooks/input-hook'
 
 import ProtectedRoute from '../components/layouts/ProtectedRoute'
 import Button from '../components/partials/Button'
-import ReportsDropdown from '../components/partials/ReportsDropdown'
+import SummaryFormDropdown from '../components/partials/SummaryFormDropdown'
 import YearDropdown from '../components/partials/YearDropdown'
 import QuarterDropdown from '../components/partials/QuarterDropdown'
 import RegionDropdown from '../components/partials/RegionDropdown'
 import FieldOfficeDropdown from '../components/partials/FieldOfficeDropdown'
 import { validate } from '../utils/validation'
 
-export default function TableIA1(props) {
+export default function FieldOfficeIQPRSummaryForm(props) {
     const { data: session } = useSession()
     const [errors, setErrors] = useState({})
-    const [enabled, setEnabled] = useState(false)
 
     const { value: report, setValue: setReport } = useInput('')
     const { value: year, setValue: setYear } = useInput('')
@@ -25,7 +24,6 @@ export default function TableIA1(props) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('')
 
     const [fileName, setFileName] = useState('Report');
-    const [rows, setRows] = useState([]);
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -45,59 +43,6 @@ export default function TableIA1(props) {
         }
     }, [session])
 
-
-    const selectedQuarter = ((typeof quarter === 'object' && quarter !== null) ? quarter.value : quarter);
-    const selectedOffice = ((typeof fieldOffice === 'object' && fieldOffice !== null) ? fieldOffice.value : fieldOffice);
-
-    const previewUrls = [
-        {
-            label: 'Table I.A.1 - CLIENT\'S/FSG INVOLVEMENT BY PHASE/SESSION/ACTIVITY/TREATMENT CATEGORY',
-            value: 'TCIA1',
-            previewUrl: [
-                `api/tc/quarter/tca1/part1/${selectedQuarter}/${selectedOffice}`,
-                `api/tc/quarter/tca1/part2/${selectedQuarter}/${selectedOffice}`,
-            ]
-        },
-        {
-            label: 'Table I.A.2 - PROBATIONERS',
-            value: 'TCIA2',
-            previewUrl: `api/tc/session/tca2-6-8/full/${selectedQuarter}/${selectedOffice}/PS`,
-        },
-        {
-            label: 'Table I.A.3 - PAROLEES',
-            value: 'TCIA3',
-            previewUrl: `api/tc/session/tca2-6-8/full/${selectedQuarter}/${selectedOffice}/PR`,
-        },
-        {
-            label: 'Table I.A.4 - PARDONEES',
-            value: 'TCIA4',
-            previewUrl: `api/tc/session/tca2-6-8/full/${selectedQuarter}/${selectedOffice}/PD`,
-        },
-        {
-            label: 'Table I.A.5 - JUVENILE IN CONFLICT WITH THE LAW (JICLs)',
-            value: 'TCIA5',
-            previewUrl: `api/tc/session/tca2-6-8/full/${selectedQuarter}/${selectedOffice}/JICL`,
-        },
-        {
-            label: 'Table I.A.6 - FIRST TIME MINOR DRUG OFFENDERS (FTMDOs)/SUSPENDED SENTENCE (SS)',
-            value: 'TCIA6',
-            previewUrl: `api/tc/session/tca2-6-8/full/${selectedQuarter}/${selectedOffice}/FTMDO`,
-        },
-        {
-            label: 'Table I.A.7 - COMPUTATION',
-            value: 'TCIA7',
-            previewUrl: `api/tc/session/tca7/full/${selectedQuarter}/${selectedOffice}/PS`,
-        },
-        {
-            label: 'Table I.A.8 - PETITIONERS AND TERMINATED CLIENTS WHO CONTINUE TO PARTICIPATE IN THE THERAPEUTIC COMMUNITY (TC) PROGRAM',
-            value: 'TCIA8',
-            previewUrl: [
-                `api/tc/session/tca2-6-8/full/${selectedQuarter}/${selectedOffice}/Pet`,
-                `api/tc/session/tca2-6-8/full/${selectedQuarter}/${selectedOffice}/Tern`,
-            ]
-        },
-    ];
-
     const validateForm = (config, callback) => {
         const validationErrors = validate(config)
 
@@ -112,6 +57,8 @@ export default function TableIA1(props) {
         e.preventDefault()
 
         const fields = {
+            tableName:
+                report && (typeof report === 'object' ? report.value : report),
             quarterId:
                 quarter && (typeof quarter === 'object' ? quarter.value : quarter),
             fieldOfficeId:
@@ -127,46 +74,50 @@ export default function TableIA1(props) {
             ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
         ]
 
+        const payload = {
+            table_name: fields.tableName,
+            quarter_id: fields.quarterId,
+            field_office_id: parseInt(fields.fieldOfficeId),
+        };
+
+        const reportsWithRoles = {
+            'TCIA2': 'PS',
+            'TCIA3': 'PR',
+            'TCIA4': 'PD',
+            'TCIA5': 'JICL',
+            'TCIA6': 'FTMDO',
+        }
+
+        if (payload.table_name in reportsWithRoles) {
+            payload.role = reportsWithRoles[payload.table_name]
+        }
+
+        if (payload.table_name === 'RJIB1') {
+            payload.footer = {
+                adjusted_supervision_caseload: 0,
+                clients_undergone_rj_process: 0,
+                active_supervision: 0,
+                petitioners: 0
+            };
+        }
+
+        if (payload.table_name === 'SMIIIA2') {
+            payload.type = 'MEETINGS_PARTICIPATIONS';
+        }
+
+        if (payload.table_name === 'SMIIIA1') {
+            payload.table_name = 'SMIIIA2';
+            payload.type = 'INFORMATION_DISSEMINATION';
+        }
+
+        if (payload.table_name.substring(0, 6) === 'SORTFO') {
+            payload.category = payload.table_name.substring(7, payload.table_name.length);
+            payload.table_name = 'SORTFO';
+        }
+
         // Send request to API
-        validateForm(validationConfig, () => {
-            if (!enabled) {
-                setEnabled(true)
-            }
-        })
+        validateForm(validationConfig, () => download.mutate(payload))
     }
-
-    // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/${previewUrls.find(r => r.value === report.value).previewUrl}`);
-
-    useQuery(
-        'rows',
-        getRows,
-        {
-            // retry: false,
-            enabled,
-            keepPreviousData: true,
-            staleTime: 'Infinity',
-            onSuccess: response => {
-                if (response?.data?.data) {
-                    const rows = response.data.data;
-                    let payload = {
-                        table_name: report.value,
-                        rows,
-                    };
-
-                    if (['TCIA2', 'TCIA3', 'TCIA4', 'TCIA5', 'TCIA6'].includes(report.value)) {
-                        payload.rows = Object.values(rows).map((x, k) => ({
-                            ...x,
-                            month_quarter_fsi: [],
-                        }));
-                    }
-
-                    setEnabled(false);
-                    download.mutate(payload);
-                }
-            }
-        },
-    );
 
     const download = useMutation(
         data =>
@@ -189,7 +140,7 @@ export default function TableIA1(props) {
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
-            <h1 className="page-title">Download Reports</h1>
+            <h1 className="page-title">Field Office IQPR Summary Form</h1>
 
             <form action="" onSubmit={onFormSubmit}>
                 <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
@@ -198,7 +149,7 @@ export default function TableIA1(props) {
                             <label htmlFor="report" className="font-semibold text-gray-500">
                                 Report Name
                             </label>
-                            <ReportsDropdown
+                            <SummaryFormDropdown
                                 id="report"
                                 value={report}
                                 onChange={e => {

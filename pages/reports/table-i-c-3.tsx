@@ -20,10 +20,6 @@ export default function TableIC3(props) {
     const [enabled, setEnabled] = useState(false);
 
     const [rows, setRows] = useState([]);
-    const [servicesRendered, setServicesRendered] = useState([]);
-    const [resourcesTapped, setResourcesTapped] = useState([]);
-    const [assistanceReceived, setAssistanceReceived] = useState([]);
-    const [remarks, setRemarks] = useState([]);
 
     const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter } = useInput('');
@@ -43,7 +39,7 @@ export default function TableIC3(props) {
     }, [session]);
 
     // Fetch data
-    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/resource-facilitator-session/vpa3/full/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
+    const getRows = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/volunteer-supervision/report/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
 
     const preview = useQuery(
         'rows',
@@ -88,11 +84,14 @@ export default function TableIC3(props) {
 
         const fields = {
             quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
+            fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
         };
 
         const validationConfig = [
             ['year', year, 'required', 'Year'],
             ['quarter', fields.quarterId, 'required', 'Quarter'],
+            ['region', region, 'required', 'Region'],
+            ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
         ];
 
         // Send request to API
@@ -191,127 +190,21 @@ export default function TableIC3(props) {
                     ? <Block>Loading...</Block>
                     : preview.isError || !preview.data?.data?.data || preview.data?.data?.data?.items?.length <= 0
                         ? <Block />
-                        : (
-                            <>
-                                <div className="table-container">
-                                    <table className="table">
-                                        <thead className="table-head">
-                                            <tr>
-                                                <th className="table-header-pointed" rowSpan={2}>Name</th>
-                                                <th className="table-header-pointed" colSpan={2}>Sex</th>
-                                                <th className="table-header-pointed" rowSpan={2}>Name of Client/s Supervised</th>
-                                                <th className="table-header-pointed" colSpan={2}>Sex</th>
-                                                <th className="table-header-pointed" rowSpan={2}>Services Rendered</th>
-                                                <th className="table-header-pointed" colSpan={2}>Community Resource Development (CRD)</th>
-                                                <th className="table-header-pointed" rowSpan={2}>Remarks</th>
-                                            </tr>
-                                            <tr>
-                                                <th className="table-header-pointed">F</th>
-                                                <th className="table-header-pointed">M</th>
-                                                <th className="table-header-pointed">F</th>
-                                                <th className="table-header-pointed">M</th>
-                                                <th className="table-header-pointed">Community Resources Tapped</th>
-                                                <th className="table-header-pointed">Assistance Received</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            {
-                                                Object.values(rows).map((row, key) => {
-                                                    const {
-                                                        volunteer,
-                                                        clients,
-                                                    } = row;
-
-                                                    return clients.map((client, k) =>
-                                                        <tr key={k} className="">
-                                                            {
-                                                                k === 0
-                                                                    ? <>
-                                                                        <td className="table-data whitespace-nowrap border border-gray-100">{`${volunteer.last_name}, ${volunteer.first_name} ${volunteer.middle_name}`}</td>
-                                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{volunteer.gender == 'F' && 'X'}</td>
-                                                                        <td className="table-data whitespace-nowrap border border-gray-100 text-center">{volunteer.gender == 'M' && 'X'}</td>
-                                                                    </>
-                                                                    : <>
-                                                                        <td></td>
-                                                                        <td></td>
-                                                                        <td></td>
-                                                                    </>
-                                                            }
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${client.last_name}, ${client.first_name} ${client.middle_name}`}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{client.gender == 'F' && 'X'}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100 text-center">{client.gender == 'M' && 'X'}</td>
-
-                                                            <td className="border border-gray-100">
-                                                                <Input
-                                                                    type="text"
-                                                                    value={servicesRendered[key + k]}
-                                                                    onChange={e => setServicesRendered(servicesRendered => ({
-                                                                        ...servicesRendered,
-                                                                        [key + k]: e.target.value
-                                                                    }))}
-                                                                />
-                                                            </td>
-                                                            <td className="border border-gray-100">
-                                                                <Input
-                                                                    type="text"
-                                                                    value={resourcesTapped[key + k]}
-                                                                    onChange={e => setResourcesTapped(resourcesTapped => ({
-                                                                        ...resourcesTapped,
-                                                                        [key + k]: e.target.value
-                                                                    }))}
-                                                                />
-                                                            </td>
-                                                            <td className="border border-gray-100">
-                                                                <Input
-                                                                    type="text"
-                                                                    value={assistanceReceived[key + k]}
-                                                                    onChange={e => setAssistanceReceived(assistanceReceived => ({
-                                                                        ...assistanceReceived,
-                                                                        [key + k]: e.target.value
-                                                                    }))}
-                                                                />
-                                                            </td>
-                                                            <td className="border border-gray-100">
-                                                                <Input
-                                                                    type="text"
-                                                                    value={remarks[key + k]}
-                                                                    onChange={e => setRemarks(remarks => ({
-                                                                        ...remarks,
-                                                                        [key + k]: e.target.value
-                                                                    }))}
-                                                                />
-                                                            </td>
-                                                        </tr>
-                                                    );
-                                                })
-                                            }
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                                <Button
-                                    type="submit"
-                                    className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                                    onClick={() => download.mutate(
-                                        {
-                                            'table_name': 'VPAIC3',
-                                            'rows': rows
-                                                .map((row, key) => ({ 
-                                                    ...row, 
-                                                    clients: row.clients.map((client, k) => ({
-                                                        ...client,
-                                                        services_rendered: servicesRendered[key + k] || null,
-                                                        community_source_tapped: resourcesTapped[key + k] || null,
-                                                        assistance_received: assistanceReceived[key + k] || null,
-                                                        remarks: remarks[key + k] || null,
-                                                    }))
-                                                })),
-                                        }
-                                    )}
-                                >
-                                    Download
-                                </Button>
-                            </>
+                        : (<>
+                            <Block>Report has been generated. Download the file below.</Block>
+                            <Button
+                                type="submit"
+                                className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                                onClick={() => download.mutate(
+                                    {
+                                        'table_name': 'VPAIC3',
+                                        'rows': rows,
+                                    }
+                                )}
+                            >
+                                Download
+                            </Button>
+                        </>
                         )
             }
         </ProtectedRoute >
