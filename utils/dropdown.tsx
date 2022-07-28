@@ -320,6 +320,69 @@ export const summaryFormReports = [
     },
 ];
 
+export const regionalReports = [
+    {
+        label: 'Table I.A.1',
+        value: 'TableIA1SummaryFormRegional',
+    },
+    {
+        label: 'Table I.A.2-6 & 8',
+        value: 'TableIA268SummaryFormRegional',
+    },
+    {
+        label: 'Table I.A.7',
+        value: 'TableIA7SummaryFormRegional',
+    },
+    {
+        label: 'Table I.B.1',
+        value: 'TableIB1SummaryFormRegional',
+    },
+    {
+        label: 'Table I.B.2 & 3',
+        value: 'TableIB23SummaryFormRegional',
+    },
+    {
+        label: 'Table I.C',
+        value: 'TableICSummaryFormRegional',
+    },
+    {
+        label: 'Table I.D',
+        value: 'TableIDSummaryFormRegional',
+    },
+    {
+        label: 'Table II',
+        value: 'TableIISummaryFormRegional',
+    },
+    {
+        label: 'Table III.A.1',
+        value: 'TableIIIA1SummaryFormRegional',
+    },
+    {
+        label: 'Table III.A.2',
+        value: 'TableIIIA2SummaryFormRegional',
+    },
+    {
+        label: 'Table III.A.3',
+        value: 'TableIIIA3SummaryFormRegional',
+    },
+    {
+        label: 'Table IV',
+        value: 'TableIVSummaryFormRegional',
+    },
+    {
+        label: 'Table V',
+        value: 'TableVSummaryFormRegional',
+    },
+    {
+        label: 'Table VI.A.1',
+        value: 'TableVIA1SummaryFormRegional',
+    },
+    {
+        label: 'Table VI.A.2',
+        value: 'TableVIA2SummaryFormRegional',
+    },
+];
+
 export const reportTypes = [
     {
         'label': 'TC',
