@@ -351,35 +351,35 @@ export const regionalReports = [
     },
     {
         label: 'Table II',
-        value: 'TableIISummaryFormRegional',
+        value: 'TableIIRegional',
     },
     {
         label: 'Table III.A.1',
-        value: 'TableIIIA1SummaryFormRegional',
+        value: 'TableIIIA1Regional',
     },
     {
         label: 'Table III.A.2',
-        value: 'TableIIIA2SummaryFormRegional',
+        value: 'TableIIIA2Regional',
     },
     {
         label: 'Table III.A.3',
-        value: 'TableIIIA3SummaryFormRegional',
+        value: 'TableIIIA3Regional',
     },
     {
         label: 'Table IV',
-        value: 'TableIVSummaryFormRegional',
+        value: 'TableIVRegional',
     },
     {
         label: 'Table V',
-        value: 'TableVSummaryFormRegional',
+        value: 'TableVRegional',
     },
     {
         label: 'Table VI.A.1',
-        value: 'TableVIA1SummaryFormRegional',
+        value: 'TableVIA1Regional',
     },
     {
         label: 'Table VI.A.2',
-        value: 'TableVIA2SummaryFormRegional',
+        value: 'TableVIA2Regional',
     },
 ];
 
