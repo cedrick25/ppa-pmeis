@@ -97,7 +97,7 @@ export const personTypes = [
 
 export const reports = [
     {
-        label: 'I. PROGRAM IMPLEMENTATIION',
+        label: 'I. PROGRAM IMPLEMENTATION',
         options: [
             {
                 label: 'Table I.A.1 - CLIENT\'S/FSG INVOLVEMENT BY PHASE/SESSION/ACTIVITY/TREATMENT CATEGORY',
