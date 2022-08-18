@@ -9,8 +9,10 @@ import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
+import Button from '../../components/partials/Button';
 import CreateButton from '../../components/partials/CreateButton';
 import DeleteLink from '../../components/partials/DeleteLink';
+import ActivityLink from '../../components/partials/ActivityLink';
 import EditLink from '../../components/partials/EditLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
@@ -77,15 +79,20 @@ export default function Personnel(props) {
             <h1 className="page-title">Personnel</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
-                    className="w-full md:w-4/12 xl:w-3/12 text-sm opacity-0"
+                    className="w-full md:w-4/12 xl:w-3/12 text-sm"
                     // value={query}
                     // onChange={e => handleSearchInput(e, setQuery)}
                     placeholder="Search Personnel"
                 />
 
-                <Link href="/personnel/create">
-                    <CreateButton>New Personnel</CreateButton>
-                </Link>
+                <div className="flex space-x-3">
+                    <Link href="/personnel/create">
+                        <Button>Download Users</Button>
+                    </Link>
+                    <Link href="/personnel/create">
+                        <CreateButton>New Personnel</CreateButton>
+                    </Link>
+                </div>
             </div>
 
             {
@@ -142,6 +149,14 @@ export default function Personnel(props) {
                                                             {/* <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td> */}
                                                             {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
                                                             <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/personnel/[id]/activity',
+                                                                        query: { id: user_account_id },
+                                                                    }}
+                                                                >
+                                                                    <ActivityLink className="text-xs uppercase">Activity</ActivityLink>
+                                                                </Link>
                                                                 <Link
                                                                     href={{
                                                                         pathname: '/personnel/[id]',

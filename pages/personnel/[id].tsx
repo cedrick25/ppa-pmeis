@@ -7,7 +7,7 @@ import { useRouter } from 'next/router';
 export default function UpdatePersonnel() {
     const router = useRouter();
     const { id } = router.query
-    
+
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR']}>
             <div>

@@ -57,7 +57,7 @@ export default function App({ Component, pageProps }: AppPropsWithLayout) {
             >
                 <Component {...pageProps} />
             </SessionProvider>
-            <ReactQueryDevtools initialIsOpen={false} />
+            {/* <ReactQueryDevtools initialIsOpen={false} /> */}
         </QueryClientProvider>
     )
 }
