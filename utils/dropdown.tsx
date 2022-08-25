@@ -391,6 +391,77 @@ export const regionalReports = [
     },
 ];
 
+export const nationalReports = [
+    {
+        label: 'Table I.A.1',
+        value: 'TableIA1SummaryFormNational',
+    },
+    {
+        label: 'Table I.A.2-6 & 8',
+        value: 'TableIA268SummaryFormNational',
+    },
+    {
+        label: 'Table I.A.7',
+        value: 'TableIA7SummaryFormNational',
+    },
+    {
+        label: 'Table I.B.1 Active Supervision',
+        value: 'TableIB1SummaryFormReNational',
+    },
+    {
+        label: 'Table I.B.1 Petitioners',
+        value: 'TableIB1SummaryFormReNational',
+    },
+    {
+        label: 'Table I.B.1 & 2',
+        value: 'TableIB12SummaryFormNational',
+    },
+    {
+        label: 'Table I.B.2 & 3',
+        value: 'TableIB23SummaryFormNational',
+    },
+    {
+        label: 'Table I.C',
+        value: 'TableICSummaryFormNational',
+    },
+    {
+        label: 'Table I.D',
+        value: 'TableIDSummaryFormNational',
+    },
+    {
+        label: 'Table II',
+        value: 'TableIINational',
+    },
+    {
+        label: 'Table III.A.1',
+        value: 'TableIIIA1National',
+    },
+    {
+        label: 'Table III.A.2',
+        value: 'TableIIIA2National',
+    },
+    {
+        label: 'Table III.A.3',
+        value: 'TableIIIA3National',
+    },
+    {
+        label: 'Table IV',
+        value: 'TableIVNational',
+    },
+    {
+        label: 'Table V',
+        value: 'TableVNational',
+    },
+    {
+        label: 'Table VI.A.1',
+        value: 'TableVIA1National',
+    },
+    {
+        label: 'Table VI.A.2',
+        value: 'TableVIA2National',
+    },
+];
+
 export const reportTypes = [
     {
         'label': 'TC',
