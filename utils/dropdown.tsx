@@ -342,6 +342,10 @@ export const regionalReports = [
         value: 'TableIB1SummaryFormRegionalPT',
     },
     {
+        label: 'Table I.B.1 & 2',
+        value: 'TableIB12SummaryFormRegional',
+    },
+    {
         label: 'Table I.B.2 & 3',
         value: 'TableIB23SummaryFormRegional',
     },
