@@ -334,8 +334,12 @@ export const regionalReports = [
         value: 'TableIA7SummaryFormRegional',
     },
     {
-        label: 'Table I.B.1',
-        value: 'TableIB1SummaryFormRegional',
+        label: 'Table I.B.1 Active Supervision',
+        value: 'TableIB1SummaryFormRegionalAS',
+    },
+    {
+        label: 'Table I.B.1 Petitioners',
+        value: 'TableIB1SummaryFormRegionalPT',
     },
     {
         label: 'Table I.B.2 & 3',
