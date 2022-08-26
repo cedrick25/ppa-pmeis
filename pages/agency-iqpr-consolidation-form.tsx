@@ -10,7 +10,7 @@ import YearDropdown from '../components/partials/YearDropdown'
 import QuarterDropdown from '../components/partials/QuarterDropdown'
 import { validate } from '../utils/validation'
 
-export default function RegionalOfficeIQPRConsolidationForm(props) {
+export default function AgencyIQPRConsolidationForm(props) {
     const [errors, setErrors] = useState({})
 
     const { value: report, setValue: setReport } = useInput('')
@@ -78,6 +78,11 @@ export default function RegionalOfficeIQPRConsolidationForm(props) {
         if (payload.table_name === 'SMIIIA1') {
             payload.table_name = 'SMIIIA2';
             payload.type = 'INFORMATION_DISSEMINATION';
+        }
+
+        if (payload.table_name.split('-')[0] === 'TableIVNational') {
+            payload.type = payload.table_name.split('-')[1];
+            payload.table_name = payload.table_name.split('-')[0];
         }
 
         if (payload.table_name.substring(0, 6) === 'SORTFO') {

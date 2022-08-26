@@ -374,8 +374,24 @@ export const regionalReports = [
         value: 'TableIIIA3Regional',
     },
     {
-        label: 'Table IV',
-        value: 'TableIVRegional',
+        label: 'Table IV - Therapeutic Community',
+        value: 'TableIVRegional-TC',
+    },
+    {
+        label: 'Table IV - Restorative Justice',
+        value: 'TableIVRegional-RJ',
+    },
+    {
+        label: 'Table IV - Volunteerism',
+        value: 'TableIVRegional-VPA',
+    },
+    {
+        label: 'Table IV - Gender and Development (GAD)',
+        value: 'TableIVRegional-GAD',
+    },
+    {
+        label: 'Table IV - Others',
+        value: 'TableIVRegional-OTHERS',
     },
     {
         label: 'Table V',
@@ -445,8 +461,24 @@ export const nationalReports = [
         value: 'TableIIIA3National',
     },
     {
-        label: 'Table IV',
-        value: 'TableIVNational',
+        label: 'Table IV - Therapeutic Community',
+        value: 'TableIVNational-TC',
+    },
+    {
+        label: 'Table IV - Restorative Justice',
+        value: 'TableIVNational-RJ',
+    },
+    {
+        label: 'Table IV - Volunteerism',
+        value: 'TableIVNational-VPA',
+    },
+    {
+        label: 'Table IV - Gender and Development (GAD)',
+        value: 'TableIVNational-GAD',
+    },
+    {
+        label: 'Table IV - Others',
+        value: 'TableIVNational-OTHERS',
     },
     {
         label: 'Table V',

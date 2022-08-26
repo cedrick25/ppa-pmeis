@@ -100,6 +100,11 @@ export default function RegionalOfficeIQPRConsolidationForm(props) {
             payload.type = 'INFORMATION_DISSEMINATION';
         }
 
+        if (payload.table_name.split('-')[0] === 'TableIVRegional') {
+            payload.type = payload.table_name.split('-')[1];
+            payload.table_name = payload.table_name.split('-')[0];
+        }
+
         if (payload.table_name.substring(0, 6) === 'SORTFO') {
             payload.category = payload.table_name.substring(7, payload.table_name.length);
             payload.table_name = 'SORTFO';
