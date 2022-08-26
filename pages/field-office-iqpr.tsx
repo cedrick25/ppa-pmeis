@@ -131,7 +131,7 @@ export default function FieldOfficeIQPR(props) {
                 const tempLink = document.createElement('a')
 
                 tempLink.href = file
-                tempLink.setAttribute('download', `${fileName}.xlsx`)
+                tempLink.setAttribute('download', `Field Office Integrated Quarterly Performance Report - ${fieldOffice.label} - ${quarter.label} of ${year.value} - ${fileName}.xlsx`)
                 document.body.appendChild(tempLink)
                 tempLink.click()
             },

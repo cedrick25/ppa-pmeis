@@ -101,7 +101,7 @@ export default function RegionalOfficeIQPRConsolidationForm(props) {
                 const tempLink = document.createElement('a')
 
                 tempLink.href = file
-                tempLink.setAttribute('download', `${fileName}.xlsx`)
+                tempLink.setAttribute('download', `Agency IQPR Consolildation Form - ${quarter.label} of ${year.value} - ${fileName}.xlsx`)
                 document.body.appendChild(tempLink)
                 tempLink.click()
             },

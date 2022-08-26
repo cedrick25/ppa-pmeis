@@ -131,7 +131,7 @@ export default function FieldOfficeIQPRSummaryForm(props) {
                 const tempLink = document.createElement('a')
 
                 tempLink.href = file
-                tempLink.setAttribute('download', `${fileName}.xlsx`)
+                tempLink.setAttribute('download', `Field Office IQPR Summary Form - ${fieldOffice.label} - ${quarter.label} of ${year.value} - ${fileName}.xlsx`)
                 document.body.appendChild(tempLink)
                 tempLink.click()
             },
