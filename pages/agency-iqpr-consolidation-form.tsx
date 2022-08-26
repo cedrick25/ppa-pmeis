@@ -1,38 +1,23 @@
-import { useState, useEffect } from 'react'
-import { useQuery, useMutation } from 'react-query'
+import { useState } from 'react'
+import { useMutation } from 'react-query'
 import axios from 'axios'
-import { useSession } from 'next-auth/react'
 import { useInput } from '../hooks/input-hook'
 
 import ProtectedRoute from '../components/layouts/ProtectedRoute'
 import Button from '../components/partials/Button'
-import RegionalDropdown from '../components/partials/RegionalDropdown'
+import AgencyDropdown from '../components/partials/AgencyDropdown'
 import YearDropdown from '../components/partials/YearDropdown'
 import QuarterDropdown from '../components/partials/QuarterDropdown'
-import RegionDropdown from '../components/partials/RegionDropdown'
 import { validate } from '../utils/validation'
 
 export default function RegionalOfficeIQPRConsolidationForm(props) {
-    const { data: session } = useSession()
     const [errors, setErrors] = useState({})
 
     const { value: report, setValue: setReport } = useInput('')
     const { value: year, setValue: setYear } = useInput('')
     const { value: quarter, setValue: setQuarter } = useInput('')
-    const { value: region, setValue: setRegion } = useInput('')
 
     const [fileName, setFileName] = useState('Report');
-
-    useEffect(() => {
-        if (session?.user?.roles) {
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
-                setRegion({
-                    value: session?.user?.roles?.region_id,
-                    label: session?.user?.roles?.region_id,
-                })
-            }
-        }
-    }, [session])
 
     const validateForm = (config, callback) => {
         const validationErrors = validate(config)
@@ -52,22 +37,17 @@ export default function RegionalOfficeIQPRConsolidationForm(props) {
                 report && (typeof report === 'object' ? report.value : report),
             quarterId:
                 quarter && (typeof quarter === 'object' ? quarter.value : quarter),
-            regionId:
-                region &&
-                (typeof region === 'object' ? region.value : region),
         }
 
         const validationConfig = [
             ['report', report, 'required', 'Report Name'],
             ['year', year, 'required', 'Year'],
             ['quarter', fields.quarterId, 'required', 'Quarter'],
-            ['region', fields.regionId, 'required', 'Region'],
         ]
 
         const payload = {
             table_name: fields.tableName,
             quarter_id: fields.quarterId,
-            region_id: parseInt(fields.regionId),
         };
 
         const reportsWithRoles = {
@@ -139,7 +119,7 @@ export default function RegionalOfficeIQPRConsolidationForm(props) {
                             <label htmlFor="report" className="font-semibold text-gray-500">
                                 Report Name
                             </label>
-                            <RegionalDropdown
+                            <AgencyDropdown
                                 id="report"
                                 value={report}
                                 onChange={e => {
