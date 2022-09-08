@@ -149,14 +149,14 @@ export default function Personnel(props) {
                                                             {/* <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td> */}
                                                             {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
                                                             <td className="table-data table-controls">
-                                                                <Link
+                                                                {/* <Link
                                                                     href={{
                                                                         pathname: '/personnel/[id]/activity',
                                                                         query: { id: user_account_id },
                                                                     }}
                                                                 >
                                                                     <ActivityLink className="text-xs uppercase">Activity</ActivityLink>
-                                                                </Link>
+                                                                </Link> */}
                                                                 <Link
                                                                     href={{
                                                                         pathname: '/personnel/[id]',
