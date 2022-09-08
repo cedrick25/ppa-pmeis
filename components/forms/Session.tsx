@@ -507,7 +507,7 @@ export default function Session({ id = null }) {
                 </div>
                 <div className="md:flex md:space-x-5">
                     {
-                        (remarks && (remarks === 1 || remarks.value === 1))
+                        (remarks && (remarks == 1 || remarks.value == 1))
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="trees_planted" className="font-semibold text-gray-500">Trees Planted</label>
                             <Input
