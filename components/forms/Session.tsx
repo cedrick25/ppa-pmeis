@@ -494,7 +494,11 @@ export default function Session({ id = null }) {
                         <RemarksDropdown
                             id="remarks"
                             value={remarks}
-                            onChange={setRemarks}
+                            onChange={e => {
+                                resetTreesPlanted()
+                                console.log(e.value)
+                                setRemarks(e.value)
+                            }}
                             hasError={errors.remarks}
                             isLoading={isLoading}
                         />
