@@ -87,8 +87,9 @@ export default function AuditTrail(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
-                                                <th className="table-header w-72">Date and Time</th>
-                                                <th className="table-header w-72">Personnel</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Date and Time</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Personnel Name</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Email Address</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Action Performed</th>
                                                 <th className="table-header w-auto">Action Details</th>
                                             </tr>
@@ -100,6 +101,10 @@ export default function AuditTrail(props) {
                                                         createdAt,
                                                         auditTrailId: id,
                                                         userId,
+                                                        lastName,
+                                                        firstName,
+                                                        middleName,
+                                                        email,
                                                         action,
                                                         actionDetails,
                                                     } = row;
@@ -107,9 +112,10 @@ export default function AuditTrail(props) {
                                                     return (
                                                         <tr key={id} className="">
                                                             <td className="table-data">{dayjs(createdAt).format('MMM DD, YYYY hh:mm:ss A')}</td>
-                                                            <td className="table-data">{`Personnel #${userId}`}</td>
+                                                            <td className="table-data">{`${lastName}, ${firstName} ${middleName || ''}`}</td>
+                                                            <td className="table-data">{email}</td>
                                                             <td className="table-data">{action}</td>
-                                                            <td className="table-data"><pre>{JSON.stringify(actionDetails)}</pre></td>
+                                                            <td className="table-data text-xs"><pre>{JSON.stringify(actionDetails)}</pre></td>
                                                         </tr>
                                                     );
                                                 })
