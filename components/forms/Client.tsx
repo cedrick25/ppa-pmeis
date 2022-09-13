@@ -326,7 +326,7 @@ export default function Client({ id = null }) {
                             isDisabled={true}
                             className="hidden"
                         />
-                        <Input type="text" value={seniorCitizen.value === true ? 'Yes' : 'No'} readonly disabled />
+                        <Input type="text" value={seniorCitizen?.value === true ? 'Yes' : 'No'} readonly disabled />
                         {/* <p className="form-error-message">{errors.seniorCitizen}</p> */}
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">

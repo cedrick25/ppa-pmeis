@@ -549,7 +549,7 @@ export const specialAssignmentTypes = [
         'value': 'SPECIAL_ASSIGNMENT',
     },
     {
-        'label': 'Mischellaneous Activities',
+        'label': 'Miscellaneous Activities',
         'value': 'MISCELLANEOUS_ACTIVITIES',
     },
 ];
