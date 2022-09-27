@@ -321,6 +321,13 @@ const Navigation = () => {
                     link: '/offenses',
                     title: 'Offenses',
                 },
+                {
+                    icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                    </svg>,
+                    link: '/report-codes',
+                    title: 'Report Codes',
+                },
             ],
         },
     ];
@@ -334,7 +341,7 @@ const Navigation = () => {
         >
             <div>
                 <div className={cn('flex items-center mx-3 px-3 py-3 mb-1 rounded text-sm font-semibold focus:outline-none transition-colors duration-150 -rounded-md', {
-                    'text-gray-600': !isChildren && `/${paths[1]}` !== item.link,
+                    'text-gray-800': !isChildren && `/${paths[1]}` !== item.link,
                     'bg-cool-gray-100 text-emerald-500': ((!item.children || item.children.length <= 0) && `/${paths[1]}` === item.link) || `/${paths[1]}/${paths[2]}` === item.link,
                     'bg-white text-gray-500': `/${paths[1]}` !== item.link || item.children,
                     'hover:bg-gray-100 cursor-pointer': !item.children || item.children.length <= 0,

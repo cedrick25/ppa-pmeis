@@ -7,8 +7,10 @@ import Alert from '../../components/partials/Alert';
 import Input from '../../components/partials/Input';
 import OffenseCategoryDropdown from '../../components/partials/OffenseCategoryDropdown';
 import { validate } from '../../utils/validation';
+import { useRouter } from 'next/router';
 
 export default function Offense({ id = null }) {
+    const router = useRouter();
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
@@ -52,7 +54,7 @@ export default function Offense({ id = null }) {
                 setCategory(null);
             } else {
                 setStatus('Error');
-                
+
                 if (res.data.errors.app) {
                     setMessage(res.data.errors.app)
                 } else {
@@ -135,14 +137,14 @@ export default function Offense({ id = null }) {
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="offense" className="font-semibold text-gray-500">Offense</label>
-                        <Input 
+                        <Input
                             type="text"
                             id="offense"
                             {...bindName}
                             hasError={errors.name}
                             placeholder="Attempted Homicide"
                             isLoading={isLoading}
-                            required                            
+                            required
                         />
                         <p className="text-red-500 text-xs font-semibold">{errors.name}</p>
                     </div>
@@ -161,7 +163,7 @@ export default function Offense({ id = null }) {
 
                 <div className="md:flex md:space-x-5 justify-end">
                     <div className="w-full md:w-4/12 lg:w-3/12">
-                    <Button
+                        <Button
                             type="submit"
                             className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
                             onClick={() => setMessage('')}
