@@ -22,12 +22,12 @@ export default function JailDecongestion({ id = null }) {
 
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
-    
+
     const { value: nameAddress, bind: bindNameAddress, reset: resetNameAddress } = useInput('');
 
     const { value: date, bind: bindDate, reset: resetDate } = useInput('');
     const { value: venue, setValue: setVenue } = useInput('');
-    
+
     const { value: probation, bind: bindProbation, reset: resetProbation } = useInput('');
     const { value: clemency, bind: bindClemency, reset: resetClemency } = useInput('');
 
@@ -101,24 +101,24 @@ export default function JailDecongestion({ id = null }) {
 
         const fields = {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
-            
-            date, 
-            nameAddress, 
+
+            date,
+            nameAddress,
             jailVenue: venue && (typeof venue === 'object' ? venue.value === 'JAIL' : venue === 'JAIL'),
             jailOffice: venue && (typeof venue === 'object' ? venue.value === 'OFFICE' : venue === 'OFFICE'),
 
-            probation, 
-            clemency, 
+            probation,
+            clemency,
 
-            referralPao, 
-            referralProsecution, 
-            referralOthers, 
+            referralPao,
+            referralProsecution,
+            referralOthers,
 
-            gcta, 
-            recognizance, 
+            gcta,
+            recognizance,
 
-            personResponsible, 
-            remarks, 
+            personResponsible,
+            remarks,
         };
 
         const validationConfig = [
@@ -128,15 +128,15 @@ export default function JailDecongestion({ id = null }) {
             ['date', date, 'required'],
             ['nameAddress', nameAddress, 'required'],
             ['venue', venue, 'required'],
-            ['probation', probation, 'required'], 
-            ['clemency', clemency, 'required'], 
-            ['referralPao', referralPao, 'required'], 
-            ['referralProsecution', referralProsecution, 'required'], 
-            ['referralOthers', referralOthers, 'required'], 
-            ['gcta', gcta, 'required'], 
-            ['recognizance', recognizance, 'required'], 
-            ['personResponsible', personResponsible, 'required'], 
-            ['remarks', remarks, 'required'], 
+            ['probation', probation, 'required'],
+            ['clemency', clemency, 'required'],
+            ['referralPao', referralPao, 'required'],
+            ['referralProsecution', referralProsecution, 'required'],
+            ['referralOthers', referralOthers, 'required'],
+            ['gcta', gcta, 'required'],
+            ['recognizance', recognizance, 'required'],
+            ['personResponsible', personResponsible, 'required'],
+            ['remarks', remarks, 'required'],
         ];
 
         // Send request to API
@@ -232,7 +232,7 @@ export default function JailDecongestion({ id = null }) {
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5">
+                <div className="md:flex md:space-x-5 items-end">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="probation" className="font-semibold text-gray-500">No. of Probation Intake Interviews</label>
                         <Input
@@ -287,7 +287,7 @@ export default function JailDecongestion({ id = null }) {
                         <p className="form-error-message">{errors.referralOthers}</p>
                     </div>
                 </div>
-                
+
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="gcta" className="font-semibold text-gray-500">MSEC / GCTA</label>
