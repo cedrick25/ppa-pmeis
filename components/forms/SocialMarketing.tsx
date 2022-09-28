@@ -6,11 +6,11 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../partials/Input';
 import Button from '../partials/Button';
-import RegionDropdown from '../partials/RegionDropdown';
-import FieldOfficeDropdown from '../partials/FieldOfficeDropdown'
-import PersonnelDropdown from '../partials/PersonnelDropdown';
-import VolunteerDropdown from '../partials/VolunteerDropdown';
-import SocialMarketingDropdown from '../partials/SocialMarketingDropdown';
+import RegionDropdown from '../partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../partials/dropdowns/FieldOfficeDropdown'
+import PersonnelDropdown from '../partials/dropdowns/PersonnelDropdown';
+import VolunteerDropdown from '../partials/dropdowns/VolunteerDropdown';
+import SocialMarketingDropdown from '../partials/dropdowns/SocialMarketingDropdown';
 import Alert from '../partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -24,7 +24,7 @@ export default function SocialMarketing({ id = null, type }) {
 
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
-    
+
     const { value: socialMarketingActivityId, setValue: setSocialMarketingActivityId } = useInput('');
     const { value: activityName, bind: bindActivityName, reset: resetActivityName } = useInput('');
 

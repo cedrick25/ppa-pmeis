@@ -5,9 +5,9 @@ import { useInput } from '../hooks/input-hook'
 
 import ProtectedRoute from '../components/layouts/ProtectedRoute'
 import Button from '../components/partials/Button'
-import AgencyDropdown from '../components/partials/AgencyDropdown'
-import YearDropdown from '../components/partials/YearDropdown'
-import QuarterDropdown from '../components/partials/QuarterDropdown'
+import AgencyDropdown from '../components/partials/dropdowns/AgencyDropdown'
+import YearDropdown from '../components/partials/dropdowns/YearDropdown'
+import QuarterDropdown from '../components/partials/dropdowns/QuarterDropdown'
 import { validate } from '../utils/validation'
 
 export default function AgencyIQPRConsolidationForm(props) {

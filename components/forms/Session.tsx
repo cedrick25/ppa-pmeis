@@ -7,22 +7,22 @@ import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import RemoveIcon from '../../components/partials/icons/X';
 import Button from '../../components/partials/Button';
-import RemarksDropdown from '../../components/partials/RemarksDropdown';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
-import BooleanDropdown from '../../components/partials/BooleanDropdown';
-import PhaseDropdown from '../../components/partials/PhaseDropdown';
-import SessionActivityDropdown from '../../components/partials/SessionActivityDropdown';
-import TreatmentCategoryDropdown from '../../components/partials/TreatmentCategoryDropdown';
-import VenueDropdown from '../../components/partials/VenueDropdown';
-import PeriodDropdown from '../../components/partials/PeriodDropdown';
-import SessionTypeDropdown from '../../components/partials/SessionTypeDropdown';
-import FacilitatorTypeDropdown from '../../components/partials/FacilitatorTypeDropdown';
-import ClientTypeDropdown from '../../components/partials/ClientTypeDropdown';
-import ClientDropdown from '../../components/partials/ClientDropdown';
-import ClientRemarksDropdown from '../../components/partials/ClientRemarksDropdown';
-import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
-import VolunteerDropdown from '../../components/partials/VolunteerDropdown';
+import RemarksDropdown from '../../components/partials/dropdowns/RemarksDropdown';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown';
+import BooleanDropdown from '../../components/partials/dropdowns/BooleanDropdown';
+import PhaseDropdown from '../../components/partials/dropdowns/PhaseDropdown';
+import SessionActivityDropdown from '../../components/partials/dropdowns/SessionActivityDropdown';
+import TreatmentCategoryDropdown from '../../components/partials/dropdowns/TreatmentCategoryDropdown';
+import VenueDropdown from '../../components/partials/dropdowns/VenueDropdown';
+import PeriodDropdown from '../../components/partials/dropdowns/PeriodDropdown';
+import SessionTypeDropdown from '../../components/partials/dropdowns/SessionTypeDropdown';
+import FacilitatorTypeDropdown from '../../components/partials/dropdowns/FacilitatorTypeDropdown';
+import ClientTypeDropdown from '../../components/partials/dropdowns/ClientTypeDropdown';
+import ClientDropdown from '../../components/partials/dropdowns/ClientDropdown';
+import ClientRemarksDropdown from '../../components/partials/dropdowns/ClientRemarksDropdown';
+import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
+import VolunteerDropdown from '../../components/partials/dropdowns/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import dayjs from 'dayjs';
@@ -398,7 +398,10 @@ export default function Session({ id = null }) {
                         <PhaseDropdown
                             id="phase"
                             value={phase}
-                            onChange={setPhase}
+                            onChange={e => {
+                                setPhase(e?.value)
+                                setSessionActivity(null)
+                            }}
                             hasError={errors.phase}
                             isLoading={isLoading}
                         />
@@ -422,6 +425,7 @@ export default function Session({ id = null }) {
                         <SessionActivityDropdown
                             id="sessionActivity"
                             value={sessionActivity}
+                            phase={phase}
                             onChange={setSessionActivity}
                             hasError={errors.sessionActivity}
                             isLoading={isLoading}

@@ -656,3 +656,22 @@ export const locationOfTrainings = [
         'value': 'Out-House',
     },
 ];
+
+export const relatedActivities = [
+    {
+        'label': 'Community Service',
+        'value': 'communityService',
+    },
+    {
+        'label': 'Tree Planting',
+        'value': 'treePlanting',
+    },
+    {
+        'label': 'Co-operative Self-help',
+        'value': 'cooperativeSelfHelp',
+    },
+    {
+        'label': 'Co-operative Self-help Activities',
+        'value': 'cooperativeSelfHelpActivities',
+    },
+]

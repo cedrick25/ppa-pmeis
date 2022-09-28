@@ -6,11 +6,11 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
-import ReportTypeDropdown from '../../components/partials/ReportTypeDropdown';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
-import MaterialDropdown from '../../components/partials/MaterialDropdown';
-import SourceTypeDropdown from '../../components/partials/SourceTypeDropdown';
+import ReportTypeDropdown from '../../components/partials/dropdowns/ReportTypeDropdown';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
+import MaterialDropdown from '../../components/partials/dropdowns/MaterialDropdown';
+import SourceTypeDropdown from '../../components/partials/dropdowns/SourceTypeDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 

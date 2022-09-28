@@ -6,7 +6,7 @@ import { useInput } from '../../hooks/input-hook'
 
 import ProtectedRoute from '../../components/layouts/ProtectedRoute'
 import Button from '../../components/partials/Button'
-import RegionDropdown from '../../components/partials/RegionDropdown'
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown'
 import { validate } from '../../utils/validation'
 
 export default function VpaDatabase(props) {

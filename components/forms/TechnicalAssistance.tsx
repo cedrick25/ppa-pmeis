@@ -6,9 +6,9 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
-import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
+import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
 // import VolunteerDropdown from '../../components/partials/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';

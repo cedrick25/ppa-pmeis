@@ -6,10 +6,10 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
-import SpecialAssignmentTypeDropdown from '../../components/partials/SpecialAssignmentTypeDropdown';
-import SpecialAssignmentSubTypeDropdown from '../../components/partials/SpecialAssignmentSubTypeDropdown';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
+import SpecialAssignmentTypeDropdown from '../../components/partials/dropdowns/SpecialAssignmentTypeDropdown';
+import SpecialAssignmentSubTypeDropdown from '../../components/partials/dropdowns/SpecialAssignmentSubTypeDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -23,7 +23,7 @@ export default function SpecialAssignment({ id = null }) {
 
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
-    
+
     const { value: date, bind: bindDate, reset: resetDate } = useInput('');
     const { value: venue, bind: bindVenue, reset: resetVenue } = useInput('');
 
@@ -94,8 +94,8 @@ export default function SpecialAssignment({ id = null }) {
 
         const fields = {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
-            
-            date, 
+
+            date,
             venue,
 
             categoryType: categoryType && (typeof categoryType === 'object' ? categoryType.value : categoryType),
@@ -104,25 +104,25 @@ export default function SpecialAssignment({ id = null }) {
             decsription,
             activity,
 
-            personInvolved, 
-            remarks, 
+            personInvolved,
+            remarks,
         };
 
         const validationConfig = [
             ['region', region, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
-            
+
             ['date', date, 'required'],
             ['venue', venue, 'required'],
-            
+
             ['categoryType', fields.categoryType, 'required'],
             ['subType', fields.subType, 'required'],
 
             ['decsription', decsription, 'required'],
             ['activity', activity, 'required'],
 
-            ['personInvolved', personInvolved, 'required'], 
-            ['remarks', remarks, 'required'], 
+            ['personInvolved', personInvolved, 'required'],
+            ['remarks', remarks, 'required'],
         ];
 
         // Send request to API

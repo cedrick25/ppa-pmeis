@@ -6,10 +6,10 @@ import { useInput } from '../../hooks/input-hook'
 
 import ProtectedRoute from '../../components/layouts/ProtectedRoute'
 import Button from '../../components/partials/Button'
-import YearDropdown from '../../components/partials/YearDropdown'
-import QuarterDropdown from '../../components/partials/QuarterDropdown'
-import RegionDropdown from '../../components/partials/RegionDropdown'
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
+import YearDropdown from '../../components/partials/dropdowns/YearDropdown'
+import QuarterDropdown from '../../components/partials/dropdowns/QuarterDropdown'
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown'
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
 import { validate } from '../../utils/validation'
 
 export default function VpaMonitoring(props) {

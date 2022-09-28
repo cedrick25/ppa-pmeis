@@ -5,8 +5,10 @@ import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
 import Alert from '../../components/partials/Alert';
+import PhaseDropdown from '../../components/partials/dropdowns/PhaseDropdown';
 import { validate } from '../../utils/validation';
 import { useRouter } from 'next/router';
+import { relatedActivities as activities } from '../../utils/dropdown';
 
 export default function SessionActivity({ id = null }) {
     const router = useRouter();
@@ -16,6 +18,14 @@ export default function SessionActivity({ id = null }) {
     const [status, setStatus] = useState('Error');
 
     const { value: name, bind: bindName, setValue: setName, reset: resetName } = useInput('');
+    const { value: phase, setValue: setPhase } = useInput('');
+    const relatedActivitiesModel = {
+        communityService: false,
+        treePlanting: false,
+        cooperativeSelfHelp: false,
+        cooperativeSelfHelpActivities: false,
+    }
+    const [relatedActivities, setRelatedActivities] = useState(relatedActivitiesModel);
 
     const {
         isLoading,
@@ -25,9 +35,21 @@ export default function SessionActivity({ id = null }) {
         onSuccess: response => {
             const {
                 name,
+                phaseId,
+                communityService,
+                treePlanting,
+                cooperativeSelfHelp,
+                cooperativeSelfHelpActivities,
             } = response.data.data;
 
             setName(name);
+            setPhase(phaseId);
+            setRelatedActivities({
+                communityService,
+                treePlanting,
+                cooperativeSelfHelp,
+                cooperativeSelfHelpActivities,
+            })
         },
         onError: () => router.push('/session-activities'),
     });
@@ -42,12 +64,14 @@ export default function SessionActivity({ id = null }) {
         }
     };
 
-    const createRow = useMutation(data => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session-activity/create/${data.name}`), {
+    const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session-activity/create`, data), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
                 setMessage('Session Activity has been Created.');
                 resetName();
+                setPhase(null);
+                setRelatedActivities(relatedActivitiesModel)
             } else {
                 setStatus('Error');
 
@@ -58,18 +82,9 @@ export default function SessionActivity({ id = null }) {
                 }
             }
         },
-        // onError: error => {
-        //     const { errors, message } = error.response.data;
-
-        //     setStatus('Error');
-        //     setMessage(errors
-        //         ? Object.values(errors)
-        //         : [message]
-        //     );
-        // },
     });
 
-    const updateRow = useMutation(data => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session-activity/update/${data.id}/${data.name}`), {
+    const updateRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session-activity/update`, data), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
@@ -84,15 +99,6 @@ export default function SessionActivity({ id = null }) {
                 }
             }
         },
-        // onError: error => {
-        //     const { errors, message } = error.response.data;
-
-        //     setStatus('Error');
-        //     setMessage(errors
-        //         ? Object.values(errors)
-        //         : [message]
-        //     );
-        // },
     });
 
     const onFormSubmit = e => {
@@ -100,17 +106,23 @@ export default function SessionActivity({ id = null }) {
 
         const fields = {
             name,
+            phaseId: parseInt(phase && (typeof phase === 'object' ? phase.value : phase)),
+            isCommunityService: relatedActivities?.communityService ? true : false,
+            isTreePlanting: relatedActivities?.treePlanting ? true : false,
+            isCooperativeSelfHelp: relatedActivities?.cooperativeSelfHelp ? true : false,
+            isCooperativeSelfHelpActivities: relatedActivities?.cooperativeSelfHelpActivities ? true : false,
         };
 
         const validationConfig = [
-            ['name', fields.name, 'required', 'Venue Name'],
+            ['name', fields.name, 'required', 'Session / Activity Title'],
+            ['phase', fields.phaseId],
         ];
 
         // Send request to API
         validateForm(
             validationConfig,
             () => id
-                ? updateRow.mutate({ id, ...fields })
+                ? updateRow.mutate({ id: parseInt(id), ...fields })
                 : createRow.mutate({ ...fields })
         );
     };
@@ -137,18 +149,55 @@ export default function SessionActivity({ id = null }) {
                 }
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="activity_name" className="font-semibold text-gray-500">Session / Activity Name</label>
-                        <Input 
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="activity_name" className="font-semibold text-gray-500">Session / Activity Title</label>
+                        <Input
                             type="text"
                             id="activity_name"
                             {...bindName}
                             hasError={errors.name}
                             placeholder={placeholders[Math.floor(Math.random() * placeholders.length)]}
                             isLoading={isLoading}
-                            required                            
+                            required
                         />
                         <p className="text-red-500 text-xs font-semibold">{errors.name}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="phase" className="font-semibold text-gray-500">Phase</label>
+                        <PhaseDropdown
+                            id="phase"
+                            value={phase}
+                            onChange={setPhase}
+                            hasError={errors.phase}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.phase}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="phase" className="font-semibold text-gray-500">Related Activites</label>
+                        <div className="pl-4 pt-2 flex flex-col space-y-2">
+                            {
+                                activities?.map(act => <div className="flex justify-start">
+                                    <div className="mr-3 flex justify-center items-center">
+                                        <Input
+                                            type="checkbox"
+                                            id={act.value}
+                                            name={act.value}
+                                            checked={relatedActivities[act.value]}
+                                            onChange={e => setRelatedActivities(acts => ({
+                                                ...acts,
+                                                [act.value]: e.target.value
+                                            }))}
+                                        />
+                                    </div>
+                                    <label htmlFor={act.value} className="font-semibold text-gray-500">{act.label}</label>
+                                </div>)
+                            }
+                        </div>
+                        <p className="form-error-message">{errors.phase}</p>
                     </div>
                 </div>
 

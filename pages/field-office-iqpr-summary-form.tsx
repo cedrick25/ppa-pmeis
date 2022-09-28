@@ -6,11 +6,11 @@ import { useInput } from '../hooks/input-hook'
 
 import ProtectedRoute from '../components/layouts/ProtectedRoute'
 import Button from '../components/partials/Button'
-import SummaryFormDropdown from '../components/partials/SummaryFormDropdown'
-import YearDropdown from '../components/partials/YearDropdown'
-import QuarterDropdown from '../components/partials/QuarterDropdown'
-import RegionDropdown from '../components/partials/RegionDropdown'
-import FieldOfficeDropdown from '../components/partials/FieldOfficeDropdown'
+import SummaryFormDropdown from '../components/partials/dropdowns/SummaryFormDropdown'
+import YearDropdown from '../components/partials/dropdowns/YearDropdown'
+import QuarterDropdown from '../components/partials/dropdowns/QuarterDropdown'
+import RegionDropdown from '../components/partials/dropdowns/RegionDropdown'
+import FieldOfficeDropdown from '../components/partials/dropdowns/FieldOfficeDropdown'
 import { validate } from '../utils/validation'
 
 export default function FieldOfficeIQPRSummaryForm(props) {

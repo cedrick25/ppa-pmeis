@@ -6,18 +6,18 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
-import YearDropdown from '../../components/partials/YearDropdown';
-import QuarterDropdown from '../../components/partials/QuarterDropdown';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
-import VenueDropdown from '../../components/partials/VenueDropdown';
-import OffenseDropdown from '../../components/partials/OffenseDropdown';
-import RJProcessDropdown from '../../components/partials/RJProcessDropdown';
-import RJStatusDropdown from '../../components/partials/RJStatusDropdown';
-import RJOutcomeDropdown from '../../components/partials/RJOutcomeDropdown';
-import ClientDropdown from '../../components/partials/ClientDropdown';
-import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
-import GroupDropdown from '../../components/partials/GroupDropdown';
+import YearDropdown from '../../components/partials/dropdowns/YearDropdown';
+import QuarterDropdown from '../../components/partials/dropdowns/QuarterDropdown';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown';
+import VenueDropdown from '../../components/partials/dropdowns/VenueDropdown';
+import OffenseDropdown from '../../components/partials/dropdowns/OffenseDropdown';
+import RJProcessDropdown from '../../components/partials/dropdowns/RJProcessDropdown';
+import RJStatusDropdown from '../../components/partials/dropdowns/RJStatusDropdown';
+import RJOutcomeDropdown from '../../components/partials/dropdowns/RJOutcomeDropdown';
+import ClientDropdown from '../../components/partials/dropdowns/ClientDropdown';
+import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
+import GroupDropdown from '../../components/partials/dropdowns/GroupDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -33,7 +33,7 @@ export default function ProcessesConducted({ id = null }) {
     const { value: quarter, setValue: setQuarter } = useInput('');
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
-    
+
     const { value: group, setValue: setGroup } = useInput('');
     const { value: client, setValue: setClient } = useInput('');
     const { value: offense, setValue: setOffense } = useInput('');
@@ -46,9 +46,9 @@ export default function ProcessesConducted({ id = null }) {
     const { value: rjpId, setValue: setRjpId } = useInput('');
     const { value: planner, setValue: setPlanner } = useInput('');
     const { value: rjpsId, setValue: setRjpsId } = useInput('');
-    const { value: rjoId, setValue: setRjoId} = useInput('');
+    const { value: rjoId, setValue: setRjoId } = useInput('');
 
-    const { value: stakeHolders, bind: bindStakeHolders , reset: resetStakeHolders} = useInput('');
+    const { value: stakeHolders, bind: bindStakeHolders, reset: resetStakeHolders } = useInput('');
 
 
     useEffect(() => {
@@ -56,7 +56,7 @@ export default function ProcessesConducted({ id = null }) {
             if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
                 setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
             }
-            
+
             if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
                 setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
             }
@@ -232,7 +232,7 @@ export default function ProcessesConducted({ id = null }) {
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
                 </div>
-                
+
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="client" className="font-semibold text-gray-500">Client</label>

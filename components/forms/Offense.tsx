@@ -2,10 +2,10 @@ import axios from 'axios';
 import { useState } from 'react';
 import { useQuery, useMutation } from 'react-query';
 import { useInput } from '../../hooks/input-hook';
-import Button from '../../components/partials/Button';
-import Alert from '../../components/partials/Alert';
-import Input from '../../components/partials/Input';
-import OffenseCategoryDropdown from '../../components/partials/OffenseCategoryDropdown';
+import Button from '../partials/Button';
+import Alert from '../partials/Alert';
+import Input from '../partials/Input';
+import OffenseCategoryDropdown from '../partials/dropdowns/OffenseCategoryDropdown';
 import { validate } from '../../utils/validation';
 import { useRouter } from 'next/router';
 

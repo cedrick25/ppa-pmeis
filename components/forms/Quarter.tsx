@@ -2,10 +2,10 @@ import axios from 'axios';
 import { useState } from 'react';
 import { useMutation } from 'react-query';
 import { useInput } from '../../hooks/input-hook';
-import Button from '../../components/partials/Button';
-import Alert from '../../components/partials/Alert';
-import QuarterDropdown from '../partials/QuarterNameDropdown';
-import YearDropdown from '../../components/partials/YearDropdown';
+import Button from '../partials/Button';
+import Alert from '../partials/Alert';
+import QuarterDropdown from '../partials/dropdowns/QuarterNameDropdown';
+import YearDropdown from '../partials/dropdowns/YearDropdown';
 import { validate } from '../../utils/validation';
 
 export default function Quarter() {
@@ -35,7 +35,7 @@ export default function Quarter() {
                 resetYear();
             } else {
                 setStatus('Error');
-                
+
                 if (res.data.errors.app) {
                     setMessage(res.data.errors.app)
                 } else {

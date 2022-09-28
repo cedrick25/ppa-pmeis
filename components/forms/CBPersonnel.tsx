@@ -7,11 +7,11 @@ import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import RemoveIcon from '../../components/partials/icons/X';
 import Button from '../../components/partials/Button';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
-import TrainingDropdown from '../../components/partials/TrainingDropdown';
-import NatureOfTrainingDropdown from '../../components/partials/NatureOfTrainingDropdown';
-import PersonnelDropdown from '../../components/partials/PersonnelDropdown';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
+import TrainingDropdown from '../../components/partials/dropdowns/TrainingDropdown';
+import NatureOfTrainingDropdown from '../../components/partials/dropdowns/NatureOfTrainingDropdown';
+import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -27,10 +27,10 @@ export default function CBPersonnel({ id = null }) {
         id: '',
         remarks: '',
     };
-    const [participants, setParticipants] = useState([ participant ]);
+    const [participants, setParticipants] = useState([participant]);
 
     const updateParticipantField = (index, fieldName = null) => e => {
-        const updatedParticipants = [...participants]; 
+        const updatedParticipants = [...participants];
         const field = e.target?.name || fieldName;
 
         if (field) {
@@ -85,7 +85,7 @@ export default function CBPersonnel({ id = null }) {
                 resetStartDate();
                 resetEndDate();
                 resetNoOfTrainingHours();
-                setParticipants([ participant ])
+                setParticipants([participant])
 
             } else {
                 setStatus('Error');
@@ -104,33 +104,33 @@ export default function CBPersonnel({ id = null }) {
 
         const fields = {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
-            type: 'Personnel',  
+            type: 'Personnel',
             subtype: subtype && (typeof subtype === 'object' ? subtype.value : subtype),
-            title,  
-            noOfTrainingHours,  
-            notManagerialSupervisory: natureOfTraining && (typeof natureOfTraining === 'object' ? natureOfTraining.value  === 'Managerial' : natureOfTraining  === 'Managerial'),  
-            notTechnical: natureOfTraining && (typeof natureOfTraining === 'object' ? natureOfTraining.value === 'Technical' : natureOfTraining === 'Technical'),  
-            notFoundation: natureOfTraining && (typeof natureOfTraining === 'object' ? natureOfTraining.value === 'Foundation' : natureOfTraining === 'Foundation'),  
-            startDate,  
-            endDate,  
+            title,
+            noOfTrainingHours,
+            notManagerialSupervisory: natureOfTraining && (typeof natureOfTraining === 'object' ? natureOfTraining.value === 'Managerial' : natureOfTraining === 'Managerial'),
+            notTechnical: natureOfTraining && (typeof natureOfTraining === 'object' ? natureOfTraining.value === 'Technical' : natureOfTraining === 'Technical'),
+            notFoundation: natureOfTraining && (typeof natureOfTraining === 'object' ? natureOfTraining.value === 'Foundation' : natureOfTraining === 'Foundation'),
+            startDate,
+            endDate,
             participants,
         }
 
         const validationConfig = [
             ['region', region, 'required'],
             ['fieldOffice', fields.fieldOfficeId, 'required'],
-            ['title', title, 'required'],  
-            ['subtype', subtype, 'required'],  
-            ['natureOfTraining', natureOfTraining, 'required'],  
-        
-            ['startDate', startDate, 'required'],  
-            ['endDate', endDate, 'required'],  
-            ['noOfTrainingHours', noOfTrainingHours, 'required'],  
+            ['title', title, 'required'],
+            ['subtype', subtype, 'required'],
+            ['natureOfTraining', natureOfTraining, 'required'],
+
+            ['startDate', startDate, 'required'],
+            ['endDate', endDate, 'required'],
+            ['noOfTrainingHours', noOfTrainingHours, 'required'],
         ];
 
         if (participants) {
             participants.forEach((p, i) => {
-                validationConfig.push([`participantId${i}`, p.id && (typeof p.id === 'object' ? p.id.value  : p.id), 'required']);
+                validationConfig.push([`participantId${i}`, p.id && (typeof p.id === 'object' ? p.id.value : p.id), 'required']);
                 validationConfig.push([`remarks${i}`, p.remarks, 'required']);
             });
         }
@@ -273,12 +273,12 @@ export default function CBPersonnel({ id = null }) {
                                 participants.length < MAX_PARTICIPANTS
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
-                                    onClick={() => setParticipants([ ...participants, participant ])}
+                                    onClick={() => setParticipants([...participants, participant])}
                                 >
                                     Add More
                                 </Button>
                             }
-                            
+
                         </div>
                         <div className="border-t border-gray-300">
                             {
@@ -321,7 +321,7 @@ export default function CBPersonnel({ id = null }) {
                                                         }}
                                                         title="Remove Participant"
                                                     >
-                                                        <RemoveIcon/>
+                                                        <RemoveIcon />
                                                     </Button>
                                                 </div>
                                             }

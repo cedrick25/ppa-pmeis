@@ -7,11 +7,11 @@ import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import RemoveIcon from '../../components/partials/icons/X';
 import Button from '../../components/partials/Button';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
-import TrainingDropdown from '../../components/partials/TrainingDropdown';
-import LocationOfTrainingDropdown from '../../components/partials/LocationOfTrainingDropdown';
-import VolunteerDropdown from '../../components/partials/VolunteerDropdown';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
+import TrainingDropdown from '../../components/partials/dropdowns/TrainingDropdown';
+import LocationOfTrainingDropdown from '../../components/partials/dropdowns/LocationOfTrainingDropdown';
+import VolunteerDropdown from '../../components/partials/dropdowns/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -21,16 +21,16 @@ export default function CBVpa({ id = null }) {
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
-    
+
     const MAX_PARTICIPANTS = 50;
     const participant = {
         id: '',
         remarks: '',
     };
-    const [participants, setParticipants] = useState([ participant ]);
+    const [participants, setParticipants] = useState([participant]);
 
     const updateParticipantField = (index, fieldName = null) => e => {
-        const updatedParticipants = [...participants]; 
+        const updatedParticipants = [...participants];
         const field = e.target?.name || fieldName;
 
         if (field) {
@@ -85,7 +85,7 @@ export default function CBVpa({ id = null }) {
                 resetStartDate();
                 resetEndDate();
                 resetNoOfTrainingHours();
-                setParticipants([ participant ])
+                setParticipants([participant])
 
             } else {
                 setStatus('Error');
@@ -104,32 +104,32 @@ export default function CBVpa({ id = null }) {
 
         const fields = {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
-            type: 'VPA',  
+            type: 'VPA',
             subtype: subtype && (typeof subtype === 'object' ? subtype.value : subtype),
-            title,  
-            noOfTrainingHours,  
-            tcInHouse: locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'In-House' : locationOfTraining === 'In-House'),  
-            tcOutHouse: locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'Out-House' : locationOfTraining === 'Out-House'),  
-            startDate,  
-            endDate,  
+            title,
+            noOfTrainingHours,
+            tcInHouse: locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'In-House' : locationOfTraining === 'In-House'),
+            tcOutHouse: locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'Out-House' : locationOfTraining === 'Out-House'),
+            startDate,
+            endDate,
             participants,
         }
 
         const validationConfig = [
             ['region', region, 'required'],
             ['fieldOffice', fields.fieldOfficeId, 'required'],
-            ['title', title, 'required'],  
-            ['subtype', subtype, 'required'],  
-            ['locationOfTraining', locationOfTraining, 'required'],  
-        
-            ['startDate', startDate, 'required'],  
-            ['endDate', endDate, 'required'],  
-            ['noOfTrainingHours', noOfTrainingHours, 'required'],  
+            ['title', title, 'required'],
+            ['subtype', subtype, 'required'],
+            ['locationOfTraining', locationOfTraining, 'required'],
+
+            ['startDate', startDate, 'required'],
+            ['endDate', endDate, 'required'],
+            ['noOfTrainingHours', noOfTrainingHours, 'required'],
         ];
 
         if (participants) {
             participants.forEach((p, i) => {
-                validationConfig.push([`participantId${i}`, p.id && (typeof p.id === 'object' ? p.id.value  : p.id), 'required']);
+                validationConfig.push([`participantId${i}`, p.id && (typeof p.id === 'object' ? p.id.value : p.id), 'required']);
                 validationConfig.push([`remarks${i}`, p.remarks, 'required']);
             });
         }
@@ -270,12 +270,12 @@ export default function CBVpa({ id = null }) {
                                 participants.length < MAX_PARTICIPANTS
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
-                                    onClick={() => setParticipants([ ...participants, participant ])}
+                                    onClick={() => setParticipants([...participants, participant])}
                                 >
                                     Add More
                                 </Button>
                             }
-                            
+
                         </div>
                         <div className="border-t border-gray-300">
                             {
@@ -318,7 +318,7 @@ export default function CBVpa({ id = null }) {
                                                         }}
                                                         title="Remove Participant"
                                                     >
-                                                        <RemoveIcon/>
+                                                        <RemoveIcon />
                                                     </Button>
                                                 </div>
                                             }

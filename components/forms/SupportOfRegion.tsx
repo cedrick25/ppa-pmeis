@@ -6,10 +6,10 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
-import SupportTypeDropdown from '../../components/partials/SupportTypeDropdown';
-import SpecialAssignmentSubTypeDropdown from '../../components/partials/SpecialAssignmentSubTypeDropdown';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
+import SupportTypeDropdown from '../../components/partials/dropdowns/SupportTypeDropdown';
+import SpecialAssignmentSubTypeDropdown from '../../components/partials/dropdowns/SpecialAssignmentSubTypeDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -102,25 +102,25 @@ export default function SupportOfRegion({ id = null }) {
             attributableCost,
             totalAmount,
 
-            date, 
-            remarks, 
+            date,
+            remarks,
         };
 
         const validationConfig = [
             ['region', region, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
-            
+
             ['category', fields.category, 'required'],
             ['subCategory', fields.subCategory, 'required'],
 
             ['particulars', particulars, 'required'],
-            ['amount', amount, 'required'], 
+            ['amount', amount, 'required'],
 
             ['attributableCost', attributableCost, 'required'],
-            ['totalAmount', totalAmount, 'required'], 
+            ['totalAmount', totalAmount, 'required'],
 
             ['date', date, 'required'],
-            ['remarks', remarks, 'required'], 
+            ['remarks', remarks, 'required'],
         ];
 
         // Send request to API

@@ -6,15 +6,15 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
-import YearDropdown from '../../components/partials/YearDropdown';
-import QuarterDropdown from '../../components/partials/QuarterDropdown';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown'
-import OffenseDropdown from '../../components/partials/OffenseDropdown';
-import PaymentFormDropdown from '../../components/partials/PaymentFormDropdown';
-import PaymentModeDropdown from '../../components/partials/PaymentModeDropdown';
-import ClientDropdown from '../../components/partials/ClientDropdown';
-import GroupDropdown from '../../components/partials/GroupDropdown';
+import YearDropdown from '../../components/partials/dropdowns/YearDropdown';
+import QuarterDropdown from '../../components/partials/dropdowns/QuarterDropdown';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
+import OffenseDropdown from '../../components/partials/dropdowns/OffenseDropdown';
+import PaymentFormDropdown from '../../components/partials/dropdowns/PaymentFormDropdown';
+import PaymentModeDropdown from '../../components/partials/dropdowns/PaymentModeDropdown';
+import ClientDropdown from '../../components/partials/dropdowns/ClientDropdown';
+import GroupDropdown from '../../components/partials/dropdowns/GroupDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -25,36 +25,36 @@ export default function ProcessesConducted({ id = null }) {
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
-    
+
     const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter } = useInput('');
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
-    
+
     const { value: client, setValue: setClient } = useInput('');
     const { value: group, setValue: setGroup } = useInput('');
     const { value: offense, setValue: setOffense } = useInput('');
-    
+
     const { value: paymentForm, setValue: setPaymentForm } = useInput('');
     const { value: paymentMode, setValue: setPaymentMode } = useInput('');
 
-    const { value: originalAmount, bind: bindOriginalAmount , reset: resetOriginalAmount} = useInput('');
-    const { value: startOfQuarter, setValue: setStartOfQuarter , reset: resetStartOfQuarter} = useInput('');
-    const { value: amountPaid, setValue: setAmountPaid , reset: resetAmountPaid} = useInput('');
-    const { value: balance, setValue: setBalance , reset: resetBalance} = useInput('');
-    const { value: paymentDate, bind: bindPaymentDate , reset: resetPaymentDate} = useInput('');
-    const { value: paymentAmount, bind: bindPaymentAmount , reset: resetPaymentAmount} = useInput('');
-    const { value: paymentRecipient, bind: bindPaymentRecipient , reset: resetPaymentRecipient} = useInput('');
-    const { value: remittedTo, bind: bindRemittedTo , reset: resetRemittedTo} = useInput('');
-    const { value: remittedAmount, bind: bindRemittedAmount, reset: resetRemittedAmount} = useInput('');
-    const { value: remarks, bind: bindRemarks, reset: resetRemarks} = useInput('');
+    const { value: originalAmount, bind: bindOriginalAmount, reset: resetOriginalAmount } = useInput('');
+    const { value: startOfQuarter, setValue: setStartOfQuarter, reset: resetStartOfQuarter } = useInput('');
+    const { value: amountPaid, setValue: setAmountPaid, reset: resetAmountPaid } = useInput('');
+    const { value: balance, setValue: setBalance, reset: resetBalance } = useInput('');
+    const { value: paymentDate, bind: bindPaymentDate, reset: resetPaymentDate } = useInput('');
+    const { value: paymentAmount, bind: bindPaymentAmount, reset: resetPaymentAmount } = useInput('');
+    const { value: paymentRecipient, bind: bindPaymentRecipient, reset: resetPaymentRecipient } = useInput('');
+    const { value: remittedTo, bind: bindRemittedTo, reset: resetRemittedTo } = useInput('');
+    const { value: remittedAmount, bind: bindRemittedAmount, reset: resetRemittedAmount } = useInput('');
+    const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
 
     useEffect(() => {
         if (session?.user?.roles) {
             if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
                 setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
             }
-            
+
             if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
                 setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
             }
@@ -325,7 +325,7 @@ export default function ProcessesConducted({ id = null }) {
                         <p className="form-error-message">{errors.balance}</p>
                     </div>
                 </div>
-                
+
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="paymentForm" className="font-semibold text-gray-500">Payment Form</label>
@@ -433,7 +433,7 @@ export default function ProcessesConducted({ id = null }) {
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>
                 </div>
-                
+
 
                 <div className="md:flex md:space-x-5 justify-end">
                     <div className="w-full md:w-4/12 lg:w-3/12">

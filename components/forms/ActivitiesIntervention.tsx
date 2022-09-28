@@ -6,18 +6,18 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
-import YearDropdown from '../../components/partials/YearDropdown';
-import QuarterDropdown from '../../components/partials/QuarterDropdown';
-import RegionDropdown from '../../components/partials/RegionDropdown';
-import FieldOfficeDropdown from '../../components/partials/FieldOfficeDropdown';
-import VenueDropdown from '../../components/partials/VenueDropdown';
-import OffenseDropdown from '../../components/partials/OffenseDropdown';
-import RJProcessDropdown from '../../components/partials/RJProcessDropdown';
-import RJOutcomeDropdown from '../../components/partials/RJOutcomeDropdown';
-import ClientDropdown from '../../components/partials/ClientDropdown';
+import YearDropdown from '../../components/partials/dropdowns/YearDropdown';
+import QuarterDropdown from '../../components/partials/dropdowns/QuarterDropdown';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown';
+import VenueDropdown from '../../components/partials/dropdowns/VenueDropdown';
+import OffenseDropdown from '../../components/partials/dropdowns/OffenseDropdown';
+import RJProcessDropdown from '../../components/partials/dropdowns/RJProcessDropdown';
+import RJOutcomeDropdown from '../../components/partials/dropdowns/RJOutcomeDropdown';
+import ClientDropdown from '../../components/partials/dropdowns/ClientDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
-import VolunteerDropdown from '../partials/VolunteerDropdown';
+import VolunteerDropdown from '../partials/dropdowns/VolunteerDropdown';
 
 export default function ProcessesConducted({ id = null }) {
     const { data: session } = useSession();
