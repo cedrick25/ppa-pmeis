@@ -189,7 +189,7 @@ export default function SessionActivity({ id = null }) {
                                             checked={relatedActivities[act.value]}
                                             onChange={e => setRelatedActivities(acts => ({
                                                 ...acts,
-                                                [act.value]: e.target.value
+                                                [act.value]: !acts[act.value]
                                             }))}
                                         />
                                     </div>

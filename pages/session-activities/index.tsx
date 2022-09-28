@@ -135,19 +135,21 @@ export default function SessionActivities(props) {
                                                             <td className="table-data flex flex-wrap">{activities.length > 0 && activities.map(a => <span className="uppercase text-xs bg-gray-200 px-2 py-1 mb-1 mr-1 rounded-md">{a}</span>)}</td>
                                                             <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td>
                                                             <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
-                                                            <td className="table-data table-controls">
-                                                                <Link
-                                                                    href={{
-                                                                        pathname: '/session-activities/[id]',
-                                                                        query: { id: sessionActivityId },
-                                                                    }}
-                                                                >
-                                                                    <EditLink className="text-xs uppercase" />
-                                                                </Link>
-                                                                <DeleteLink
-                                                                    onClick={() => showConfirmation(sessionActivityId)}
-                                                                    className="text-xs uppercase"
-                                                                />
+                                                            <td className="table-data">
+                                                                <div className="table-controls">
+                                                                    <Link
+                                                                        href={{
+                                                                            pathname: '/session-activities/[id]',
+                                                                            query: { id: sessionActivityId },
+                                                                        }}
+                                                                    >
+                                                                        <EditLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                    <DeleteLink
+                                                                        onClick={() => showConfirmation(sessionActivityId)}
+                                                                        className="text-xs uppercase"
+                                                                    />
+                                                                </div>
                                                             </td>
                                                         </tr>
                                                     );
