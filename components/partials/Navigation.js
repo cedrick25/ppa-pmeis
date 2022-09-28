@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useSession } from 'next-auth/react'
 import cn from 'classnames';
+import { useState } from 'react'
+import ChevronRight from './icons/ChevronRight';
 
 const Navigation = () => {
     const { data: session } = useSession();
@@ -230,7 +232,8 @@ const Navigation = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>,
                     link: '/field-office-iqpr',
-                    title: 'Field Office Integrated Quarterly Performance Report',
+                    title: 'Field Office IQPR',
+                    // title: 'Field Office Integrated Quarterly Performance Report',
                 },
                 {
                     icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -331,27 +334,45 @@ const Navigation = () => {
             ],
         },
     ];
+    const collapsibleItems = {}
 
-    var mapItems = (items, isChildren = false) => items.map(item =>
+    navItems.forEach((n) => {
+        if (n?.children?.length > 0) collapsibleItems[n.title] = true
+    })
+    const [isCollapsed, setIsCollapsed] = useState(collapsibleItems);
+
+    var mapItems = (items, isChildren = false) => items.map((item, i) =>
         // (item.roles ? Object.values(item.roles).every(x => session?.user?.roles.includes(x)) : true)
         (item.roles ? Object.values(item.roles).every(x => session?.user?.roles && Object.values(session.user.roles).indexOf(x) > -1) : true)
         && <Link
             href={!item.children ? item.link : '#'}
             key={item.link}
+            scroll={false}
         >
             <div>
                 <div className={cn('flex items-center mx-3 px-3 py-3 mb-1 rounded text-sm font-semibold focus:outline-none transition-colors duration-150 -rounded-md', {
-                    'text-gray-800': !isChildren && `/${paths[1]}` !== item.link,
-                    'bg-cool-gray-100 text-emerald-500': ((!item.children || item.children.length <= 0) && `/${paths[1]}` === item.link) || `/${paths[1]}/${paths[2]}` === item.link,
-                    'bg-white text-gray-500': `/${paths[1]}` !== item.link || item.children,
-                    'hover:bg-gray-100 cursor-pointer': !item.children || item.children.length <= 0,
+                    'text-gray-800': !isChildren && router.pathname !== item.link,
+                    'bg-emerald-500 text-white': ((!item.children || item.children.length <= 0) && router.pathname === item.link) || `/${paths[1]}/${paths[2]}` === item.link,
+                    'bg-white text-gray-500': router.pathname !== item.link || item.children,
+                    // 'hover:bg-gray-100 cursor-pointer': !item.children || item.children.length <= 0,
+                    'hover:bg-emerald-500 hover:scale-105 transform hover:opacity-90 hover:text-white cursor-pointer': true,
                 })}
+                    onClick={() => item.children && setIsCollapsed({ ...collapsibleItems, [item.title]: !isCollapsed[item.title] })}
                 >
                     {/* {item.icon} */}
                     {item.title}
+                    {item.children && <ChevronRight className={cn('h-4 w-4 transform rotate-90 ml-1', {
+                        // '-rotate-90': !(!item.children.find(x => x.link === `/${paths[1]}`) && isCollapsed[item.title])
+                    })} />}
                 </div>
                 {
-                    item.children && <div className="ml-5">{mapItems(item.children, true)}</div>
+                    item.children &&
+                    <div className={cn('ml-5 transition-all duration-1000 ease-in delay-700', {
+                        // 'hidden': !item.children.find(x => x.link === `/${paths[1]}`) && isCollapsed[item.title]
+                        'hidden': !item.children.find(x => x.link === router.pathname) && isCollapsed[item.title]
+                    })}>
+                        {mapItems(item.children, true)}
+                    </div>
                 }
             </div>
         </Link>
