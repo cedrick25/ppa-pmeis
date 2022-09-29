@@ -65,7 +65,7 @@ export default function AuditTrail() {
             <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 justify-between pb-5">
                 <div className="w-full flex flex-wrap space-y-3 md:space-x-3 md:space-y-0">
                     <SelectBox
-                        className="w-full md:w-4/12 xl:w-3/12 text-sm"
+                        className="text-sm"
                         options={[
                             // {
                             //     'label': 'Date and Time',
@@ -104,7 +104,7 @@ export default function AuditTrail() {
                         }}
                     />
                     <SearchBox
-                        className="w-full md:w-4/12 xl:w-3/12 text-sm"
+                        className="w-auto text-sm"
                         value={searchQuery}
                         onChange={e => setSearchQuery(e.target.value)}
                         placeholder="Search"
@@ -114,7 +114,7 @@ export default function AuditTrail() {
                 <div className="flex items-center w-64 space-x-2 text-sm mr-10">
                     <span>Show</span>
                     <SelectBox
-                        className="w-full text-sm"
+                        className="w-24 text-sm"
                         options={[
                             {
                                 'label': '10',
