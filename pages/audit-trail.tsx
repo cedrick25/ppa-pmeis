@@ -1,40 +1,38 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
-import Link from 'next/link';
 import dayjs from 'dayjs';
 
 import ProtectedRoute from '../components/layouts/ProtectedRoute';
+import Button from '../components/partials/Button';
 import SearchBox from '../components/partials/SearchBox';
+import SelectBox from '../components/partials/SelectBox';
 import TableLoader from '../components/partials/placeholders/TableLoader';
 import Block from '../components/partials/placeholders/Block';
-import Button from '../components/partials/Button';
-import CreateButton from '../components/partials/CreateButton';
-import DeleteLink from '../components/partials/DeleteLink';
-import ActivityLink from '../components/partials/ActivityLink';
-import EditLink from '../components/partials/EditLink';
-import ConfirmationModal from '../components/partials/ConfirmationModal';
 import Pagination from '../components/partials/Pagination';
 
-export default function AuditTrail(props) {
+export default function AuditTrail() {
     // Table settings
-    const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
+    const [pageLength, setPageLength] = useState({
+        'label': process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10,
+        'value': process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10,
+    });
     const [pageNo, setPageNo] = useState(1);
+    const [column, setColumn] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
 
     // On page change callback
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getAuditTrail = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/system/audit-trail/${pageNo}/${pageLength}`);
+    const getAuditTrail = (pageLength, pageNo, column, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/system/audit-trail/${pageNo}/${pageLength.value}/${(column && column.value) ? `?column=${column.value}&value=${searchQuery}` : ''}`);
     const {
         isLoading,
         isError,
         data: response,
-        refetch,
     } = useQuery(
-        ['audit-trail', pageNo, searchQuery],
-        () => getAuditTrail(pageNo, searchQuery),
+        ['audit-trail', pageLength, pageNo, column, searchQuery],
+        () => getAuditTrail(pageLength, pageNo, column, searchQuery),
         {
             // initialData: props.quarters,
             // retry: false,
@@ -43,42 +41,115 @@ export default function AuditTrail(props) {
         },
     );
 
-    // Delete confirmation modal
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
-    const [errors, setErrors] = useState('');
+    const download = useMutation(
+        () =>
+            axios.get(
+                `${process.env.NEXT_PUBLIC_SERVICE_URL}/api/system/audit-trail/download/${pageNo}/${pageLength.value}/audit_trail.csv`,
+            ),
+        {
+            onSuccess: res => {
+                const tempLink = document.createElement('a')
+                const blob = new Blob([res.data], { type: 'csv' })
 
-    const showConfirmation = id => {
-        setId(id);
-        setModalState('CONFIRM');
-        setIsModalVisible(true);
-    };
+                tempLink.href = window.URL.createObjectURL(blob)
+                tempLink.setAttribute('download', `Audit Trail.csv`)
+                document.body.appendChild(tempLink)
+                tempLink.click()
+            },
+        }
+    )
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR']}>
             <h1 className="page-title">Audit Trail</h1>
-            <div className="flex justify-between pb-5">
-                {/* <SearchBox
-                    className="w-full md:w-4/12 xl:w-3/12 text-sm"
-                    // value={query}
-                    // onChange={e => handleSearchInput(e, setQuery)}
-                    placeholder="Search Personnel"
-                /> */}
+            <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 justify-between pb-5">
+                <div className="w-full flex flex-wrap space-y-3 md:space-x-3 md:space-y-0">
+                    <SelectBox
+                        className="w-full md:w-4/12 xl:w-3/12 text-sm"
+                        options={[
+                            // {
+                            //     'label': 'Date and Time',
+                            //     'value': 'created_date',
+                            // },
+                            {
+                                'label': 'First Name',
+                                'value': 'first_name',
+                            },
+                            {
+                                'label': 'Middle Name',
+                                'value': 'middle_name',
+                            },
+                            {
+                                'label': 'Last Name',
+                                'value': 'last_name',
+                            },
+                            {
+                                'label': 'Email Address',
+                                'value': 'email',
+                            },
+                            {
+                                'label': 'Action Performed',
+                                'value': 'action',
+                            },
+                            {
+                                'label': 'Action Details',
+                                'value': 'action_details',
+                            },
+                        ]}
+                        value={column}
+                        placeholder="Select Column"
+                        onChange={e => {
+                            setColumn(e);
+                            setSearchQuery('');
+                        }}
+                    />
+                    <SearchBox
+                        className="w-full md:w-4/12 xl:w-3/12 text-sm"
+                        value={searchQuery}
+                        onChange={e => setSearchQuery(e.target.value)}
+                        placeholder="Search"
+                        disabled={!column}
+                    />
+                </div>
+                <div className="flex items-center w-64 space-x-2 text-sm mr-10">
+                    <span>Show</span>
+                    <SelectBox
+                        className="w-full text-sm"
+                        options={[
+                            {
+                                'label': '10',
+                                'value': 10,
+                            },
+                            {
+                                'label': '25',
+                                'value': 25,
+                            },
+                            {
+                                'label': '50',
+                                'value': 50,
+                            },
+                            {
+                                'label': '100',
+                                'value': 100,
+                            },
+                            {
+                                'label': '200',
+                                'value': 200,
+                            },
+                        ]}
+                        value={pageLength}
+                        onChange={setPageLength}
+                        isClearable={false}
+                    />
+                    <span>entries</span>
+                </div>
 
-                {/* <div className="flex space-x-3">
-                    <Link href="/personnel/create">
-                        <Button>Download Users</Button>
-                    </Link>
-                    <Link href="/personnel/create">
-                        <CreateButton>New Personnel</CreateButton>
-                    </Link>
-                </div> */}
+                <Button className="ml-auto" onClick={() => download.mutate()}>Download</Button>
             </div>
 
             {
                 isLoading
-                    ? <TableLoader headers={['Name', 'Region', 'Field Office', 'Sex', 'PWD', 'SC', 'DOB', '']} rowCount={pageLength} />
+                    ? <TableLoader headers={['Name', 'Region', 'Field Office', 'Sex', 'PWD', 'SC', 'DOB', '']} rowCount={pageLength.value} />
                     : isError || !response?.data || response?.data?.items?.length <= 0
                         ? <Block />
                         : (
@@ -87,35 +158,35 @@ export default function AuditTrail(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
-                                                <th className="table-header w-72 whitespace-nowrap">Date and Time</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Personnel Name</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Email Address</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Action Performed</th>
-                                                <th className="table-header w-auto">Action Details</th>
+                                                <th className="table-header whitespace-nowrap">Date and Time</th>
+                                                <th className="table-header whitespace-nowrap">Personnel Name</th>
+                                                <th className="table-header whitespace-nowrap">Email Address</th>
+                                                <th className="table-header whitespace-nowrap">Action Performed</th>
+                                                <th className="table-header whitespace-nowrap">Action Details</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {
                                                 response.data.items.map(row => {
                                                     const {
-                                                        createdAt,
-                                                        auditTrailId: id,
-                                                        userId,
-                                                        lastName,
-                                                        firstName,
-                                                        middleName,
+                                                        created_at,
+                                                        audit_trail_id: id,
+                                                        // userId,
+                                                        last_name,
+                                                        first_name,
+                                                        middle_name,
                                                         email,
                                                         action,
-                                                        actionDetails,
+                                                        action_details,
                                                     } = row;
 
                                                     return (
                                                         <tr key={id} className="">
-                                                            <td className="table-data">{dayjs(createdAt).format('MMM DD, YYYY hh:mm:ss A')}</td>
-                                                            <td className="table-data">{`${lastName}, ${firstName} ${middleName || ''}`}</td>
+                                                            <td className="table-data">{dayjs(created_at).format('MMM DD, YYYY hh:mm:ss A')}</td>
+                                                            <td className="table-data">{`${last_name}, ${first_name} ${middle_name || ''}`}</td>
                                                             <td className="table-data">{email}</td>
                                                             <td className="table-data">{action}</td>
-                                                            <td className="table-data text-xs"><pre>{JSON.stringify(actionDetails)}</pre></td>
+                                                            <td className="table-data text-xs"><pre>{JSON.stringify(action_details)}</pre></td>
                                                         </tr>
                                                     );
                                                 })
@@ -128,23 +199,13 @@ export default function AuditTrail(props) {
                                     itemCount={response?.data?.itemCount}
                                     itemLength={response?.data?.items?.length}
                                     pageNo={pageNo}
-                                    pageLength={pageLength}
+                                    pageLength={pageLength.value}
                                     pageCount={response?.data?.pageCount}
                                     onPageChange={changePage}
                                 />
                             </>
                         )
             }
-
-            <ConfirmationModal
-                modalState={modalState}
-                visible={isModalVisible}
-                onConfirm={() => deleteRow.mutate()}
-                onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Personnel?"
-                successContent="Personnel has been deleted."
-                errorContent={errors}
-            />
         </ProtectedRoute>
     );
 }
