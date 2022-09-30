@@ -7,7 +7,7 @@ import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import RemoveIcon from '../../components/partials/icons/X';
 import Button from '../../components/partials/Button';
-import RemarksDropdown from '../../components/partials/dropdowns/RemarksDropdown';
+// import RemarksDropdown from '../../components/partials/dropdowns/RemarksDropdown';
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown';
 import BooleanDropdown from '../../components/partials/dropdowns/BooleanDropdown';
@@ -45,8 +45,9 @@ export default function Session({ id = null }) {
     const { value: date, setValue: setDate, bind: bindDate, reset: resetDate } = useInput('');
     const { value: period, setValue: setPeriod } = useInput('');
     const { value: sessionType, setValue: setSessionType } = useInput('');
-    const { value: remarks, setValue: setRemarks } = useInput('');
-    const { value: treesPlanted, setValue: setTreesPlanted, bind: bindTreesPlanted, reset: resetTreesPlanted } = useInput('');
+    // const { value: remarks, setValue: setRemarks } = useInput('');
+    // const { value: treesPlanted, setValue: setTreesPlanted, bind: bindTreesPlanted, reset: resetTreesPlanted } = useInput('');
+    const { value: fsgNumber, setValue: setFsgNumber, bind: bindFsgNumber, reset: resetFsgNumber } = useInput('');
 
     const [clients, setClients] = useState([]);
 
@@ -153,15 +154,14 @@ export default function Session({ id = null }) {
                 venue_id,
                 period,
                 li_lo,
-                remarks_id,
-                trees_planted,
+                // remarks_id,
+                // trees_planted,
+                fsg_number,
                 attendees,
                 absentees,
                 facilitators,
             } = response.data.data;
 
-            setRemarks(remarks_id);
-            setTreesPlanted(trees_planted)
             setRegion(region_id);
             setFieldOffice(field_office_id);
             setPhase(phase_id);
@@ -172,6 +172,9 @@ export default function Session({ id = null }) {
             setDate(date);
             setPeriod(period);
             setSessionType(li_lo);
+            // setRemarks(remarks_id);
+            // setTreesPlanted(trees_planted)
+            setFsgNumber(fsg_number)
 
             setAttendees(attendees)
             setAbsentees(absentees
@@ -213,8 +216,9 @@ export default function Session({ id = null }) {
                 resetDate();
                 setPeriod(null);
                 setSessionType(null);
-                setRemarks(null);
-                resetTreesPlanted();
+                // setRemarks(null);
+                // resetTreesPlanted();
+                resetFsgNumber();
 
                 setAttendees([attendee])
                 setAbsentees([absentee])
@@ -264,8 +268,10 @@ export default function Session({ id = null }) {
             venueId: venue && (typeof venue === 'object' ? venue.value : venue),
             period: period && (typeof period === 'object' ? period.value : period),
             liLo: sessionType && (typeof sessionType === 'object' ? sessionType.value : sessionType),
-            remarksId: remarks && (typeof remarks === 'object' ? remarks.value : remarks),
-            treesPlanted: treesPlanted ? parseInt(treesPlanted) : 0,
+            // remarksId: remarks && (typeof remarks === 'object' ? remarks.value : remarks),
+            // treesPlanted: treesPlanted ? parseInt(treesPlanted) : 0,
+            fsgNumber: fsgNumber ? parseInt(fsgNumber) : 0,
+            treesPlanted: 0,
             attendees,
             absentees,
             facilitators,
@@ -283,13 +289,14 @@ export default function Session({ id = null }) {
             ['date', fields.date, 'required', 'Date'],
             ['period', fields.period, 'required', 'Period'],
             ['sessionType', fields.liLo, 'required', 'Session'],
-            ['remarks', fields.remarksId, 'required', 'Remarks'],
+            // ['remarks', fields.remarksId, 'required', 'Remarks'],
+            ['fsgNumber', fields.fsgNumber, 'required', 'FSG'],
         ];
 
-        if (fields.remarksId === 1) {
-            // Tree Planting
-            validationConfig.push(['treesPlanted', fields.treesPlanted, 'Trees Planted']);
-        }
+        // if (fields.remarksId === 1) {
+        //     // Tree Planting
+        //     validationConfig.push(['treesPlanted', fields.treesPlanted, 'Trees Planted']);
+        // }
 
         if (attendees) {
             attendees.forEach((x, i) => {
@@ -494,6 +501,17 @@ export default function Session({ id = null }) {
                         <p className="form-error-message">{errors.sessionType}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="remarks" className="font-semibold text-gray-500">FSG</label>
+                        <Input
+                            type="number"
+                            id="fsgNumber"
+                            {...bindFsgNumber}
+                            hasError={errors.fsgNumber}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.remarks}</p>
+                    </div>
+                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
                         <RemarksDropdown
                             id="remarks"
@@ -507,9 +525,9 @@ export default function Session({ id = null }) {
                             isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.remarks}</p>
-                    </div>
+                    </div> */}
                 </div>
-                <div className="md:flex md:space-x-5">
+                {/* <div className="md:flex md:space-x-5">
                     {
                         (remarks && (remarks == 1 || remarks.value == 1))
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
@@ -524,7 +542,7 @@ export default function Session({ id = null }) {
                             <p className="form-error-message">{errors.treesPlanted}</p>
                         </div>
                     }
-                </div>
+                </div> */}
 
                 <div className="md:flex md:space-x-5 mt-8">
                     <div className="w-full flex flex-col space-y-2 mt-3">
