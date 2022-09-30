@@ -3,6 +3,7 @@ import { useQuery } from 'react-query';
 import axios from 'axios';
 
 interface Props {
+    phase?: number | null,
     isDisabled?: boolean,
     isLoading?: boolean,
     value?: number | object | null,
@@ -10,7 +11,7 @@ interface Props {
 }
 
 const SessionActivityDropdown = ({
-    phase,
+    phase = null,
     isDisabled = false,
     isLoading = false,
     value = null,
@@ -35,24 +36,26 @@ const SessionActivityDropdown = ({
 
     return (
         <SelectBox
-            options={response?.data?.data?.filter(x => {
-                const phaseId = typeof phase === 'object' ? phase?.value : phase
+            options={
+                response?.data?.data?.filter(x => {
+                    const phaseId = typeof phase === 'object' ? phase?.value : phase
 
-                if (!phaseId || x.phaseId === phaseId || x.phaseId === null) {
-                    return x
-                }
-            }).map(data => ({
-                label: data.name,
-                value: data.sessionActivityId,
-                // value: data.fieldOfficeId,
-            }))}
+                    if (!phaseId || x.phaseId === phaseId || x.phaseId === null) {
+                        return x
+                    }
+                }).map(data => ({
+                    label: data.name,
+                    value: data.sessionActivityId,
+                    isTreePlanting: data.treePlanting,
+                }))
+            }
             value={
                 typeof value === 'object'
                     ? value
                     : response?.data?.data?.map(data => ({
                         label: data.name,
                         value: data.sessionActivityId,
-                        // value: data.fieldOfficeId,
+                        isTreePlanting: data.treePlanting,
                     }))?.find(obj => obj.value == value)
             }
             isDisabled={isDisabled || isError}

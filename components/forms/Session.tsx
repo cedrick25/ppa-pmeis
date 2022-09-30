@@ -46,7 +46,7 @@ export default function Session({ id = null }) {
     const { value: period, setValue: setPeriod } = useInput('');
     const { value: sessionType, setValue: setSessionType } = useInput('');
     // const { value: remarks, setValue: setRemarks } = useInput('');
-    // const { value: treesPlanted, setValue: setTreesPlanted, bind: bindTreesPlanted, reset: resetTreesPlanted } = useInput('');
+    const { value: treesPlanted, setValue: setTreesPlanted, bind: bindTreesPlanted, reset: resetTreesPlanted } = useInput('');
     const { value: fsgNumber, setValue: setFsgNumber, bind: bindFsgNumber, reset: resetFsgNumber } = useInput('');
 
     const [clients, setClients] = useState([]);
@@ -137,10 +137,22 @@ export default function Session({ id = null }) {
         }
     }, [session]);
 
+    const getSessionActivities = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session-activity/list`);
+    const {
+        isLoading: isSessionLoading,
+        data: sessionActivities,
+    } = useQuery(
+        'sessionActivities',
+        getSessionActivities,
+        {
+            enabled: !!id,
+        },
+    );
+
     const {
         isLoading,
     } = useQuery('session', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/by/id/${id}`), {
-        enabled: !!id,
+        enabled: !!id && !isSessionLoading,
         // retry: false,
         onSuccess: response => {
             const {
@@ -155,7 +167,7 @@ export default function Session({ id = null }) {
                 period,
                 li_lo,
                 // remarks_id,
-                // trees_planted,
+                trees_planted,
                 fsg_number,
                 attendees,
                 absentees,
@@ -166,14 +178,19 @@ export default function Session({ id = null }) {
             setFieldOffice(field_office_id);
             setPhase(phase_id);
             setBatch(batch);
-            setSessionActivity(session_activity_id);
+            // setSessionActivity(session_activity_id);
+            setSessionActivity(sessionActivities?.data?.data?.map(data => ({
+                label: data.name,
+                value: data.sessionActivityId,
+                isTreePlanting: data.treePlanting,
+            }))?.find(obj => obj.value == session_activity_id));
             setTreatmentCategory(treatment_category_id);
             setVenue(venue_id);
             setDate(date);
             setPeriod(period);
             setSessionType(li_lo);
             // setRemarks(remarks_id);
-            // setTreesPlanted(trees_planted)
+            setTreesPlanted(trees_planted)
             setFsgNumber(fsg_number)
 
             setAttendees(attendees)
@@ -217,7 +234,7 @@ export default function Session({ id = null }) {
                 setPeriod(null);
                 setSessionType(null);
                 // setRemarks(null);
-                // resetTreesPlanted();
+                resetTreesPlanted();
                 resetFsgNumber();
 
                 setAttendees([attendee])
@@ -269,9 +286,8 @@ export default function Session({ id = null }) {
             period: period && (typeof period === 'object' ? period.value : period),
             liLo: sessionType && (typeof sessionType === 'object' ? sessionType.value : sessionType),
             // remarksId: remarks && (typeof remarks === 'object' ? remarks.value : remarks),
-            // treesPlanted: treesPlanted ? parseInt(treesPlanted) : 0,
+            treesPlanted: treesPlanted ? parseInt(treesPlanted) : 0,
             fsgNumber: fsgNumber ? parseInt(fsgNumber) : 0,
-            treesPlanted: 0,
             attendees,
             absentees,
             facilitators,
@@ -290,13 +306,13 @@ export default function Session({ id = null }) {
             ['period', fields.period, 'required', 'Period'],
             ['sessionType', fields.liLo, 'required', 'Session'],
             // ['remarks', fields.remarksId, 'required', 'Remarks'],
-            ['fsgNumber', fields.fsgNumber, 'required', 'FSG'],
+            ['fsgNumber', fsgNumber, 'required', 'FSG'],
         ];
 
-        // if (fields.remarksId === 1) {
-        //     // Tree Planting
-        //     validationConfig.push(['treesPlanted', fields.treesPlanted, 'Trees Planted']);
-        // }
+        if (sessionActivity?.isTreePlanting) {
+            // Tree Planting
+            validationConfig.push(['treesPlanted', treesPlanted, 'required', 'Trees Planted']);
+        }
 
         if (attendees) {
             attendees.forEach((x, i) => {
@@ -408,6 +424,7 @@ export default function Session({ id = null }) {
                             onChange={e => {
                                 setPhase(e?.value)
                                 setSessionActivity(null)
+                                resetTreesPlanted()
                             }}
                             hasError={errors.phase}
                             isLoading={isLoading}
@@ -433,7 +450,10 @@ export default function Session({ id = null }) {
                             id="sessionActivity"
                             value={sessionActivity}
                             phase={phase}
-                            onChange={setSessionActivity}
+                            onChange={e => {
+                                setSessionActivity(e)
+                                resetTreesPlanted()
+                            }}
                             hasError={errors.sessionActivity}
                             isLoading={isLoading}
                         />
@@ -509,7 +529,7 @@ export default function Session({ id = null }) {
                             hasError={errors.fsgNumber}
                             isLoading={isLoading}
                         />
-                        <p className="form-error-message">{errors.remarks}</p>
+                        <p className="form-error-message">{errors.fsgNumber}</p>
                     </div>
                     {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
@@ -527,14 +547,15 @@ export default function Session({ id = null }) {
                         <p className="form-error-message">{errors.remarks}</p>
                     </div> */}
                 </div>
-                {/* <div className="md:flex md:space-x-5">
+                <div className="md:flex md:space-x-5">
                     {
-                        (remarks && (remarks == 1 || remarks.value == 1))
+                        // (remarks && (remarks == 1 || remarks.value == 1))
+                        (sessionActivity?.isTreePlanting)
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="trees_planted" className="font-semibold text-gray-500">Trees Planted</label>
                             <Input
                                 type="number"
-                                id="trees_planted"
+                                id="treesPlanted"
                                 {...bindTreesPlanted}
                                 hasError={errors.treesPlanted}
                                 isLoading={isLoading}
@@ -542,7 +563,7 @@ export default function Session({ id = null }) {
                             <p className="form-error-message">{errors.treesPlanted}</p>
                         </div>
                     }
-                </div> */}
+                </div>
 
                 <div className="md:flex md:space-x-5 mt-8">
                     <div className="w-full flex flex-col space-y-2 mt-3">
