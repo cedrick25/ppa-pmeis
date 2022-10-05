@@ -31,8 +31,7 @@ const Input = ({
         className={cn('form-input', {
             'border-red-400 outline-none shadow-none': hasError,
             'border-gray-50 bg-gray-50 cursor-not-allowed': isLoading || disabled,
-            className,
-        })}
+        }, className)}
         autoComplete={autoComplete}
         autoCapitalize={autoCapitalize}
         placeholder={isLoading ? 'Loading...' : placeholder}

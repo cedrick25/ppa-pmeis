@@ -345,7 +345,7 @@ const Navigation = () => {
         // (item.roles ? Object.values(item.roles).every(x => session?.user?.roles.includes(x)) : true)
         (item.roles ? Object.values(item.roles).every(x => session?.user?.roles && Object.values(session.user.roles).indexOf(x) > -1) : true)
         && <Link
-            href={!item.children ? item.link : '#'}
+            href={!item.children ? item.link : 'javascript:;'}
             key={item.link}
             scroll={false}
         >
