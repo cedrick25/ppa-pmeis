@@ -101,6 +101,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice }) {
             enabled,
             keepPreviousData: true,
             staleTime: 'Infinity',
+            refetchOnWindowFocus: false,
             onSuccess: response => {
                 if (response?.data?.data) {
                     setComputation(response.data.data);
@@ -172,7 +173,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice }) {
         setComputation(payload)
     }
 
-    return (computation
+    return ((computation && computation.activeSupervisions)
         ? <>
             <div className="table-container mt-10">
                 <table className="table">
