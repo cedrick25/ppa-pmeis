@@ -173,7 +173,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice }) {
         setComputation(payload)
     }
 
-    return ((computation && computation.activeSupervisions)
+    return ((computation && computation.totalSupervisionCaseloadEndOfQuarter)
         ? <>
             <div className="table-container mt-10">
                 <table className="table">
