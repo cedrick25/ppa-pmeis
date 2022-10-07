@@ -8,7 +8,7 @@ import Button from '../components/partials/Button'
 import AgencyDropdown from '../components/partials/dropdowns/AgencyDropdown'
 import YearDropdown from '../components/partials/dropdowns/YearDropdown'
 import QuarterDropdown from '../components/partials/dropdowns/QuarterDropdown'
-import { validate } from '../utils/validation'
+import { ValidationItems, validate } from '../utils/validation'
 
 export default function AgencyIQPRConsolidationForm(props) {
     const [errors, setErrors] = useState({})
@@ -19,7 +19,8 @@ export default function AgencyIQPRConsolidationForm(props) {
 
     const [fileName, setFileName] = useState('Report');
 
-    const validateForm = (config, callback) => {
+
+    const validateForm = (config: ValidationItems, callback: () => void) => {
         const validationErrors = validate(config)
 
         setErrors(validationErrors)

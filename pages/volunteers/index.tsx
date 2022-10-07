@@ -132,7 +132,8 @@ export default function Volunteers(props) {
         },
     });
 
-    const validateForm = (config, callback) => {
+
+    const validateForm = (config: ValidationItems, callback: () => void) => {
         const validationErrors = validate(config)
 
         setErrors(validationErrors)

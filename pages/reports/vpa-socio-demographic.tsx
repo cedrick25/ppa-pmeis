@@ -26,7 +26,8 @@ export default function VpaSocioDemographic(props) {
         }
     }, [session])
 
-    const validateForm = (config, callback) => {
+
+    const validateForm = (config: ValidationItems, callback: () => void) => {
         const validationErrors = validate(config)
 
         setErrors(validationErrors)

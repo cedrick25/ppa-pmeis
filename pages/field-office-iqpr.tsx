@@ -12,11 +12,11 @@ import YearDropdown from '../components/partials/dropdowns/YearDropdown'
 import QuarterDropdown from '../components/partials/dropdowns/QuarterDropdown'
 import RegionDropdown from '../components/partials/dropdowns/RegionDropdown'
 import FieldOfficeDropdown from '../components/partials/dropdowns/FieldOfficeDropdown'
-import { validate } from '../utils/validation'
-import Computation from '../components/forms/Computation'
+import { ValidationItems, validate } from '../utils/validation'
+import Computation from '../components/computation/FieldOffice'
 import X from '../components/partials/icons/X'
 
-export default function FieldOfficeIQPR(props) {
+export default function FieldOfficeIQPR() {
     const { data: session } = useSession()
     const [errors, setErrors] = useState({})
 
@@ -47,7 +47,7 @@ export default function FieldOfficeIQPR(props) {
         }
     }, [session])
 
-    const validateForm = (config, callback) => {
+    const validateForm = (config: ValidationItems, callback: () => void) => {
         const validationErrors = validate(config)
 
         setErrors(validationErrors)

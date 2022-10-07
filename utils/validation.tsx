@@ -1,11 +1,11 @@
 interface ValidationItem {
-    key: string, 
-    value: any, 
+    key: string,
+    value: any,
     rules: string,
     name?: string,
 }
 
-interface ValidationItems extends Array<ValidationItem>{}
+export interface ValidationItems extends Array<ValidationItem> { }
 
 const parseConfig = (config: Array<Array<any>>) => config.map(x => ({
     key: x[0],
@@ -17,12 +17,12 @@ const parseConfig = (config: Array<Array<any>>) => config.map(x => ({
 export const validate = (params: ValidationItems | Array<Array<any>>) => {
     const config = typeof params[0]['key'] !== 'undefined' ? params : parseConfig(params);
     const result = {};
-    
+
     config.forEach((item: ValidationItem) => {
         const { key, value, rules, name } = item;
-        
+
         if (rules) {
-            const validationRules = rules.split('|'); 
+            const validationRules = rules.split('|');
             const fieldName = name || 'This field';
 
             validationRules.forEach(rule => {
@@ -32,8 +32,8 @@ export const validate = (params: ValidationItems | Array<Array<any>>) => {
                 switch (ruleName) {
                     case 'required':
                         if (
-                            value === null 
-                            || value === undefined 
+                            value === null
+                            || value === undefined
                             || value === ''
                         ) {
                             result[key] = `${fieldName} is required`;
