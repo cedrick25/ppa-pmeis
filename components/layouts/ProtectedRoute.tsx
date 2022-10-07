@@ -6,10 +6,11 @@ import PageContainer from './PageContainer';
 import Link from 'next/link';
 
 import { useEffect } from 'react';
-import { useSession } from 'next-auth/react';
+import { signOut, useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
 import axios from 'axios';
+import dayjs from 'dayjs';
 
 export default function ProtectedRoute({
     children,
@@ -35,6 +36,14 @@ export default function ProtectedRoute({
                 console.log('logged out')
             } else {
                 axios.defaults.headers.common['Authorization'] = 'Bearer ' + session?.accessToken;
+
+                const current = dayjs()
+                const expiration = dayjs(session.expires)
+                const isExpired = expiration.diff(current) <= 0 // 20214000000 default milliseconds
+
+                // console.log(current)
+                // console.log(expiration)
+                if (isExpired) signOut()
             }
         }
     }, [session, status])

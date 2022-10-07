@@ -117,7 +117,7 @@ export default function Computation({ enabled = false, quarter, region }) {
             const tempLink = document.createElement('a');
 
             tempLink.href = file;
-            tempLink.setAttribute('download', 'Table I.A.7.xlsx');
+            tempLink.setAttribute('download', 'Regional Table I.A.7.xlsx');
             document.body.appendChild(tempLink);
             tempLink.click();
         },
@@ -132,51 +132,6 @@ export default function Computation({ enabled = false, quarter, region }) {
             payload[fieldOffice][15] = +payload[fieldOffice][4] - +payload[fieldOffice][14]
             payload[fieldOffice][17] = (+payload[fieldOffice][16] > 0 && +payload[fieldOffice][15] > 0) ? (+payload[fieldOffice][16] / +payload[fieldOffice][15]) : 0;
         })
-
-        // forms.map(form => {
-
-        //     // 1. Total Supervision Caseload End of Previous Quarter = [a. Active Supervision] + [b. Active Courtesy Supervision]
-        //     payload.totalSupervisionCaseloadEndOfQuarter[form] = +payload.activeSupervisions[form] + +payload.activeCourtesySupervision[form];
-
-        //     // 2.a. New Supervision Referrals
-        //     payload.totalNewSuperVisionReferrals[form] = 0;
-
-        //     // 2.b. New Courtesy Supervision Referrals
-        //     payload.totalNewCourtesySupervisionReferrals[form] = 0;
-
-        //     // 3. LESS: Supervision cases dropped (Terminated, Revoked, Transferred)
-        //     payload.totalSupervisionCasesDropped[form] = 0;
-        //     months[quarter.label].map((month: string) => {
-
-        //         // 2.a. New Supervision Referrals = SUM of Months 1-3
-        //         payload.totalNewSuperVisionReferrals[form] += +payload.superVisionReferrals[month][form]
-
-        //         // 2.b. New Courtesy Supervision Referrals = SUM of Months 1-3
-        //         payload.totalNewCourtesySupervisionReferrals[form] += +payload.courtesySupervisionReferrals[month][form]
-
-        //         // 3. LESS: Supervision cases dropped (Terminated, Revoked, Transferred) = SUM of Months 1-3
-        //         payload.totalSupervisionCasesDropped[form] += +payload.supervisionCasesDropped[month][form]
-        //     })
-
-        //     // 3. Total Supervision Cases Handled = ( [1. Total Supervision Caseload End of Previous Quarter] + [2.a. New Supervision Referrals] + [2.b. New Courtesy Supervision Referrals] ) - [3. LESS: Supervision cases dropped (Terminated, Revoked, Transferred)]
-        //     payload.totalSupervisionCasesHandled[form] = (payload.totalSupervisionCaseloadEndOfQuarter[form] + payload.totalNewSuperVisionReferrals[form] + payload.totalNewCourtesySupervisionReferrals[form]) - payload.totalSupervisionCasesDropped[form];
-
-        //     // 4. LESS
-        //     payload.totalLess[form] = 0;
-        //     clientRemarks.map(remarks => {
-        //         payload.totalLess[form] += +((payload.less[remarks.id] && payload.less[remarks.id][form]) || 0)
-        //     });
-
-        //     // 5. Total Adjusted Supervision Caseload This Quarter = [3. Total Supervision Cases Handled] - [4. LESS: Clients under the following circumstances]
-        //     payload.totalAdjustedSupervisionCaseLoad[form] = payload.totalSupervisionCasesHandled[form] - payload.totalLess[form];
-
-        //     // 7.   Percentage of Clients Attending TC = [6.Total Number of Clients Attending TC] / [5. Total Adjusted Supervision Caseload This Quarter]
-        //     payload.percentageOfClientsAttendingTC[form] =
-        //         (payload.clientsAttendingTC[form] > 0 && payload.totalAdjustedSupervisionCaseLoad[form] > 0)
-        //             ? (payload.clientsAttendingTC[form] / payload.totalAdjustedSupervisionCaseLoad[form])
-        //             : 0;
-
-        // });
 
         setComputation(payload)
     }
