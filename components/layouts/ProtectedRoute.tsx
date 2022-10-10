@@ -41,11 +41,11 @@ export default function ProtectedRoute({
                 const expiration = dayjs.unix(session.user.exp)
                 const isExpired = expiration.diff(current) <= 0 // 20214000000 default milliseconds
 
-                // console.log(session)
-                // console.log(current)
-                // console.log(expiration)
-                // console.log(expiration.diff(current))
-                // console.log(isExpired)
+                console.log(session)
+                console.log(current)
+                console.log(expiration)
+                console.log(expiration.diff(current))
+                console.log(isExpired)
                 if (isExpired) signOut()
             }
         }
