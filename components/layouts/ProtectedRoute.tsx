@@ -38,13 +38,14 @@ export default function ProtectedRoute({
                 axios.defaults.headers.common['Authorization'] = 'Bearer ' + session?.accessToken;
 
                 const current = dayjs().unix()
-                const expiration = dayjs.unix(session.user.exp)
-                const isExpired = expiration.diff(current) <= 0 // 20214000000 default milliseconds
+                // const expiration = dayjs.unix(session.user.exp)
+                const expiration = session.user.exp
+                const isExpired = (expiration - current) <= 0// 20214000000 default milliseconds
 
                 console.log(session)
                 console.log(current)
                 console.log(expiration)
-                console.log(expiration.diff(current))
+                // console.log(expiration.diff(current))
                 console.log(isExpired)
                 if (isExpired) signOut()
             }
