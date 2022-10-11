@@ -17,6 +17,8 @@ import RJStatusDropdown from '../../components/partials/dropdowns/RJStatusDropdo
 import RJOutcomeDropdown from '../../components/partials/dropdowns/RJOutcomeDropdown';
 import ClientDropdown from '../../components/partials/dropdowns/ClientDropdown';
 import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
+import FacilitatorTypeDropdown from '../../components/partials/dropdowns/FacilitatorTypeDropdown';
+import RemoveIcon from '../../components/partials/icons/X';
 import GroupDropdown from '../../components/partials/dropdowns/GroupDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
@@ -48,8 +50,33 @@ export default function ProcessesConducted({ id = null }) {
     const { value: rjpsId, setValue: setRjpsId } = useInput('');
     const { value: rjoId, setValue: setRjoId } = useInput('');
 
-    const { value: stakeHolders, bind: bindStakeHolders, reset: resetStakeHolders } = useInput('');
+    const MAX_FACILITATORS = 50;
+    const personInvolved = {
+        type: {
+            label: 'PPO (Parole Probation Officer)',
+            value: 'PPO'
+        },
+        id: null,
+        othersName: null,
+        // role: '',
+    };
+    const [personsInvolved, setPersonsInvolved] = useState([personInvolved]);
 
+    const updatePersonInvolvedField = (index, fieldName = null) => e => {
+        const updatedPersonsInvolved = [...personsInvolved];
+        const field = e?.target?.othersName || fieldName;
+
+        if (field) {
+            updatedPersonsInvolved[index][field] = e?.target?.othersName ? e?.target.value : e;
+
+            // console.log(e)
+            // console.log(field)
+            // console.log(updatedPersonsInvolved[index][field])
+            // console.log(updatedPersonsInvolved)
+
+            setPersonsInvolved(updatedPersonsInvolved);
+        }
+    }
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -95,7 +122,7 @@ export default function ProcessesConducted({ id = null }) {
                 resetPeActivity();
                 resetPeDate();
                 resetRjpDate();
-                resetStakeHolders();
+                setPersonsInvolved([personInvolved]);
             } else {
                 setStatus('Error');
 
@@ -126,7 +153,7 @@ export default function ProcessesConducted({ id = null }) {
             plannerId: planner && (typeof planner === 'object' ? planner.value : planner),
             peDate,
             rjpDate,
-            stakeholders: stakeHolders,
+            personsInvolved,
         };
 
         const validationConfig = [
@@ -135,7 +162,7 @@ export default function ProcessesConducted({ id = null }) {
             ['region', region, 'required'],
             ['clientId', fields.clientId, 'required'],
             ['rjGroup', fields.rjGroup, 'required'],
-            ['fieldOfficeId', fields.fieldOfficeId, 'required'],
+            ['fieldOffice', fields.fieldOfficeId, 'required'],
             ['offenseId', fields.offenseId, 'required'],
             ['peVenueId', fields.peVenueId, 'required'],
             ['peActivity', fields.peActivity, 'required'],
@@ -147,8 +174,25 @@ export default function ProcessesConducted({ id = null }) {
             ['plannerId', fields.plannerId, 'required'],
             ['peDate', fields.peDate, 'required'],
             ['rjpDate', fields.rjpDate, 'required'],
-            ['stakeholders', fields.stakeholders, 'required'],
         ];
+
+        if (personsInvolved) {
+            personsInvolved.forEach((x, i) => {
+                validationConfig.push([`facilitatorType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
+
+                // Manual input for External Resource Person
+                const type = x.type && (typeof x.type === 'object' ? x.type.value : x.type)
+                const facilitatorId = (type && type !== 'ERP')
+                    ? (x.id && (typeof x.id === 'object' ? x.id.value : x.id))
+                    : x.othersName;
+
+                validationConfig.push([`facilitatorId${i}`, facilitatorId, 'required']);
+
+                // validationConfig.push([`facilitatorRole${i}`, x.role, 'required']);
+            });
+        }
+
+        console.log(fields)
 
         // Send request to API
         validateForm(
@@ -340,7 +384,7 @@ export default function ProcessesConducted({ id = null }) {
                 </div>
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="planner" className="font-semibold text-gray-500">Planner</label>
                         <PersonnelDropdown
                             isMulti={false}
@@ -350,17 +394,6 @@ export default function ProcessesConducted({ id = null }) {
                             hasError={errors.planner}
                         />
                         <p className="form-error-message">{errors.planner}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="stakeholders" className="font-semibold text-gray-500">Stakeholders</label>
-                        <Input
-                            type="text"
-                            id="stakeholders"
-                            {...bindStakeHolders}
-                            hasError={errors.stakeHolders}
-                            required
-                        />
-                        <p className="form-error-message">{errors.stakeHolders}</p>
                     </div>
                 </div>
 
@@ -384,6 +417,115 @@ export default function ProcessesConducted({ id = null }) {
                             hasError={errors.rjoId}
                         />
                         <p className="form-error-message">{errors.rjoId}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 mt-8">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Person/s Involved ({personsInvolved.length})</div>
+                            {
+                                personsInvolved.length < MAX_FACILITATORS
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                personsInvolved
+                                && personsInvolved.map((personInvolved, i) => {
+                                    const type = personInvolved.type && (typeof personInvolved.type === 'object' ? personInvolved.type.value : personInvolved.type)
+
+                                    return (
+                                        <div key={i}>
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`facilitatorType${i}`} className="font-semibold text-gray-500">Type</label>
+                                                    <FacilitatorTypeDropdown
+                                                        isMulti={false}
+                                                        id={`facilitatorType${i}`}
+                                                        name="type"
+                                                        value={personInvolved.type}
+                                                        onChange={updatePersonInvolvedField(i, 'type')}
+                                                        hasError={errors[`facilitatorType${i}`]}
+                                                        isClearable={false}
+                                                    />
+                                                    <p className="form-error-message">{errors[`facilitatorType${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`facilitatorId${i}`} className="font-semibold text-gray-500">Name</label>
+                                                    {
+                                                        type === 'PPO'
+                                                        && <PersonnelDropdown
+                                                            isMulti={false}
+                                                            id={`facilitatorId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`facilitatorId${i}`]}
+                                                        />
+                                                    }
+                                                    {
+                                                        type === 'VPA'
+                                                        && <VolunteerDropdown
+                                                            isMulti={false}
+                                                            id={`facilitatorId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`facilitatorId${i}`]}
+                                                        />
+                                                    }
+                                                    {
+                                                        type === 'ERP'
+                                                        && <Input
+                                                            type="text"
+                                                            id={`facilitatorId${i}`}
+                                                            name="name"
+                                                            value={personInvolved.othersName}
+                                                            onChange={updatePersonInvolvedField(i, 'name')}
+                                                            hasError={errors[`facilitatorId${i}`]}
+                                                        />
+                                                    }
+                                                    <p className="form-error-message">{errors[`facilitatorId${i}`]}</p>
+                                                </div>
+                                                {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`facilitatorRole${i}`} className="font-semibold text-gray-500">Role</label>
+                                                    <Input
+                                                        type="text"
+                                                        id={`facilitatorRole${i}`}
+                                                        name="role"
+                                                        value={personInvolved.role}
+                                                        onChange={updatePersonInvolvedField(i)}
+                                                        hasError={errors[`facilitatorRole${i}`]}
+                                                    />
+                                                    <p className="form-error-message">{errors[`facilitatorRole${i}`]}</p>
+                                                </div> */}
+                                                {
+                                                    personsInvolved.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                            onClick={() => {
+                                                                setPersonsInvolved(personsInvolved.filter((x, index) => index !== i && x))
+                                                            }}
+                                                            title="Remove Facilitator"
+                                                        >
+                                                            <RemoveIcon />
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    )
+                                })
+                            }
+                        </div>
                     </div>
                 </div>
 
