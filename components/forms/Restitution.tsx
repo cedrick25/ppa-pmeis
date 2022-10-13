@@ -38,7 +38,8 @@ export default function ProcessesConducted({ id = null }) {
     const { value: paymentForm, setValue: setPaymentForm } = useInput('');
     const { value: paymentMode, setValue: setPaymentMode } = useInput('');
 
-    const { value: originalAmount, bind: bindOriginalAmount, reset: resetOriginalAmount } = useInput('');
+    const [isOriginalAmountDisabled, setIsOriginalAmountDisabled] = useState(true)
+    const { value: originalAmount, setValue: setOriginalAmount, bind: bindOriginalAmount, reset: resetOriginalAmount } = useInput('');
     const { value: startOfQuarter, setValue: setStartOfQuarter, reset: resetStartOfQuarter } = useInput('');
     const { value: amountPaid, setValue: setAmountPaid, reset: resetAmountPaid } = useInput('');
     const { value: balance, setValue: setBalance, reset: resetBalance } = useInput('');
@@ -60,6 +61,34 @@ export default function ProcessesConducted({ id = null }) {
             }
         }
     }, [session]);
+
+    // Fetch data
+    const loadForm = (fieldOffice: number | object, client: number | object) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/loadform/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/${(typeof client === 'object' ? client.value : client)}`);
+    const {
+        isLoading: isFetching,
+        isError,
+        data: response,
+    } = useQuery(
+        ['loadForm', fieldOffice, client],
+        () => loadForm(fieldOffice, client),
+        {
+            enabled: !!fieldOffice && !!client,
+            keepPreviousData: true,
+            staleTime: 'Infinity',
+            onSuccess: response => {
+                let { isOriginalAmountDisabled, originalAmount, startOfQuarter } = response.data
+
+                originalAmount = originalAmount > 0 ? originalAmount : ''
+                startOfQuarter = startOfQuarter > 0 ? startOfQuarter : ''
+
+                setIsOriginalAmountDisabled(isOriginalAmountDisabled)
+                setOriginalAmount(originalAmount)
+                setStartOfQuarter(startOfQuarter)
+
+                setBalance(+startOfQuarter - +amountPaid);
+            }
+        },
+    );
 
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
@@ -140,7 +169,7 @@ export default function ProcessesConducted({ id = null }) {
             ['rjGroup', fields.rjGroup, 'required'],
             ['quarterId', fields.quarterId, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
-            ['offenseId', fields.offenseId, 'required'],
+            ['offense', fields.offenseId, 'required'],
 
             ['originalAmount', fields.originalAmount, 'required'],
             ['startOfQuarter', fields.startOfQuarter, 'required'],
@@ -272,6 +301,7 @@ export default function ProcessesConducted({ id = null }) {
                             {...bindOriginalAmount}
                             hasError={errors.originalAmount}
                             required
+                            disabled={!fieldOffice || !client || isOriginalAmountDisabled}
                         />
                         <p className="form-error-message">{errors.originalAmount}</p>
                     </div>
@@ -285,7 +315,7 @@ export default function ProcessesConducted({ id = null }) {
                                 const { value } = e.target;
 
                                 setStartOfQuarter(value);
-                                setBalance(parseInt(value) - parseInt(amountPaid));
+                                setBalance(+value - +amountPaid);
                             }}
                             hasError={errors.startOfQuarter}
                             required
@@ -305,7 +335,7 @@ export default function ProcessesConducted({ id = null }) {
                                 const { value } = e.target;
 
                                 setAmountPaid(value);
-                                setBalance(parseInt(startOfQuarter) - parseInt(value));
+                                setBalance(+startOfQuarter - +value);
                             }}
                             hasError={errors.amountPaid}
                             required
