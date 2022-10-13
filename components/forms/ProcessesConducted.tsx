@@ -17,7 +17,7 @@ import RJStatusDropdown from '../../components/partials/dropdowns/RJStatusDropdo
 import RJOutcomeDropdown from '../../components/partials/dropdowns/RJOutcomeDropdown';
 import ClientDropdown from '../../components/partials/dropdowns/ClientDropdown';
 import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
-import FacilitatorTypeDropdown from '../../components/partials/dropdowns/FacilitatorTypeDropdown';
+import PersonsInvolvedTypeDropdown from '../../components/partials/dropdowns/PersonsInvolvedTypeDropdown';
 import RemoveIcon from '../../components/partials/icons/X';
 import GroupDropdown from '../../components/partials/dropdowns/GroupDropdown';
 import Alert from '../../components/partials/Alert';
@@ -50,7 +50,7 @@ export default function ProcessesConducted({ id = null }) {
     const { value: rjpsId, setValue: setRjpsId } = useInput('');
     const { value: rjoId, setValue: setRjoId } = useInput('');
 
-    const MAX_FACILITATORS = 50;
+    const MAX_PERSONS = 50;
     const personInvolved = {
         type: {
             label: 'PPO (Parole Probation Officer)',
@@ -64,10 +64,10 @@ export default function ProcessesConducted({ id = null }) {
 
     const updatePersonInvolvedField = (index, fieldName = null) => e => {
         const updatedPersonsInvolved = [...personsInvolved];
-        const field = e?.target?.othersName || fieldName;
+        const field = e?.target?.name || fieldName;
 
         if (field) {
-            updatedPersonsInvolved[index][field] = e?.target?.othersName ? e?.target.value : e;
+            updatedPersonsInvolved[index][field] = e?.target?.name ? e?.target.value : e;
 
             // console.log(e)
             // console.log(field)
@@ -178,17 +178,15 @@ export default function ProcessesConducted({ id = null }) {
 
         if (personsInvolved) {
             personsInvolved.forEach((x, i) => {
-                validationConfig.push([`facilitatorType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
+                validationConfig.push([`personType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
 
                 // Manual input for External Resource Person
                 const type = x.type && (typeof x.type === 'object' ? x.type.value : x.type)
-                const facilitatorId = (type && type !== 'ERP')
+                const personId = (type && type !== 'others')
                     ? (x.id && (typeof x.id === 'object' ? x.id.value : x.id))
                     : x.othersName;
 
-                validationConfig.push([`facilitatorId${i}`, facilitatorId, 'required']);
-
-                // validationConfig.push([`facilitatorRole${i}`, x.role, 'required']);
+                validationConfig.push([`personId${i}`, personId, 'required']);
             });
         }
 
@@ -425,7 +423,7 @@ export default function ProcessesConducted({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Person/s Involved ({personsInvolved.length})</div>
                             {
-                                personsInvolved.length < MAX_FACILITATORS
+                                personsInvolved.length < MAX_PERSONS
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
@@ -445,67 +443,55 @@ export default function ProcessesConducted({ id = null }) {
                                         <div key={i}>
                                             <div className="md:flex md:space-x-5 items-center">
                                                 <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                                    <label htmlFor={`facilitatorType${i}`} className="font-semibold text-gray-500">Type</label>
-                                                    <FacilitatorTypeDropdown
+                                                    <label htmlFor={`personType${i}`} className="font-semibold text-gray-500">Type</label>
+                                                    <PersonsInvolvedTypeDropdown
                                                         isMulti={false}
-                                                        id={`facilitatorType${i}`}
+                                                        id={`personType${i}`}
                                                         name="type"
                                                         value={personInvolved.type}
                                                         onChange={updatePersonInvolvedField(i, 'type')}
-                                                        hasError={errors[`facilitatorType${i}`]}
+                                                        hasError={errors[`personType${i}`]}
                                                         isClearable={false}
                                                     />
-                                                    <p className="form-error-message">{errors[`facilitatorType${i}`]}</p>
+                                                    <p className="form-error-message">{errors[`personType${i}`]}</p>
                                                 </div>
                                                 <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                                    <label htmlFor={`facilitatorId${i}`} className="font-semibold text-gray-500">Name</label>
+                                                    <label htmlFor={`personId${i}`} className="font-semibold text-gray-500">Name</label>
                                                     {
                                                         type === 'PPO'
                                                         && <PersonnelDropdown
                                                             isMulti={false}
-                                                            id={`facilitatorId${i}`}
+                                                            id={`personId${i}`}
                                                             name="id"
                                                             value={personInvolved.id}
                                                             onChange={updatePersonInvolvedField(i, 'id')}
-                                                            hasError={errors[`facilitatorId${i}`]}
+                                                            hasError={errors[`personId${i}`]}
                                                         />
                                                     }
                                                     {
                                                         type === 'VPA'
                                                         && <VolunteerDropdown
                                                             isMulti={false}
-                                                            id={`facilitatorId${i}`}
+                                                            id={`personId${i}`}
                                                             name="id"
                                                             value={personInvolved.id}
                                                             onChange={updatePersonInvolvedField(i, 'id')}
-                                                            hasError={errors[`facilitatorId${i}`]}
+                                                            hasError={errors[`personId${i}`]}
                                                         />
                                                     }
                                                     {
-                                                        type === 'ERP'
+                                                        type === 'others'
                                                         && <Input
                                                             type="text"
-                                                            id={`facilitatorId${i}`}
-                                                            name="name"
+                                                            id={`personId${i}`}
+                                                            name="othersName"
                                                             value={personInvolved.othersName}
-                                                            onChange={updatePersonInvolvedField(i, 'name')}
-                                                            hasError={errors[`facilitatorId${i}`]}
+                                                            onChange={updatePersonInvolvedField(i, 'othersName')}
+                                                            hasError={errors[`personId${i}`]}
                                                         />
                                                     }
-                                                    <p className="form-error-message">{errors[`facilitatorId${i}`]}</p>
+                                                    <p className="form-error-message">{errors[`personId${i}`]}</p>
                                                 </div>
-                                                {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                                    <label htmlFor={`facilitatorRole${i}`} className="font-semibold text-gray-500">Role</label>
-                                                    <Input
-                                                        type="text"
-                                                        id={`facilitatorRole${i}`}
-                                                        name="role"
-                                                        value={personInvolved.role}
-                                                        onChange={updatePersonInvolvedField(i)}
-                                                        hasError={errors[`facilitatorRole${i}`]}
-                                                    />
-                                                    <p className="form-error-message">{errors[`facilitatorRole${i}`]}</p>
-                                                </div> */}
                                                 {
                                                     personsInvolved.length > 1
                                                     && <div className="flex justify-end">

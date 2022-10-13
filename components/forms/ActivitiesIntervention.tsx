@@ -15,6 +15,9 @@ import OffenseDropdown from '../../components/partials/dropdowns/OffenseDropdown
 import RJProcessDropdown from '../../components/partials/dropdowns/RJProcessDropdown';
 import RJOutcomeDropdown from '../../components/partials/dropdowns/RJOutcomeDropdown';
 import ClientDropdown from '../../components/partials/dropdowns/ClientDropdown';
+import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
+import PersonsInvolvedTypeDropdown from '../../components/partials/dropdowns/PersonsInvolvedTypeDropdown';
+import RemoveIcon from '../../components/partials/icons/X';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import VolunteerDropdown from '../partials/dropdowns/VolunteerDropdown';
@@ -31,7 +34,6 @@ export default function ProcessesConducted({ id = null }) {
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
     const { value: client, setValue: setClient } = useInput('');
-    const { value: volunteers, setValue: setVolunteers } = useInput('');
     const { value: offense, setValue: setOffense } = useInput('');
     const { value: venueDate, bind: bindVenueDate, reset: resetVenueDate } = useInput('');
     const { value: venue, setValue: setVenue } = useInput('');
@@ -39,6 +41,32 @@ export default function ProcessesConducted({ id = null }) {
     const { value: rjpId, setValue: setRjpId } = useInput('');
     const { value: rjoId, setValue: setRjoId } = useInput('');
 
+    const MAX_PERSONS = 50;
+    const personInvolved = {
+        type: {
+            label: 'PPO (Parole Probation Officer)',
+            value: 'PPO'
+        },
+        id: null,
+        othersName: null,
+    };
+    const [personsInvolved, setPersonsInvolved] = useState([personInvolved]);
+
+    const updatePersonInvolvedField = (index, fieldName = null) => e => {
+        const updatedPersonsInvolved = [...personsInvolved];
+        const field = e?.target?.name || fieldName;
+
+        if (field) {
+            updatedPersonsInvolved[index][field] = e?.target?.name ? e?.target.value : e;
+
+            // console.log(e)
+            // console.log(field)
+            // console.log(updatedPersonsInvolved[index][field])
+            // console.log(updatedPersonsInvolved)
+
+            setPersonsInvolved(updatedPersonsInvolved);
+        }
+    }
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -79,7 +107,7 @@ export default function ProcessesConducted({ id = null }) {
                 setRjpId(null);
                 resetVictims();
                 resetVenueDate();
-                setVolunteers(null)
+                setPersonsInvolved([personInvolved]);
             } else {
                 setStatus('Error');
 
@@ -108,8 +136,7 @@ export default function ProcessesConducted({ id = null }) {
             rjpId: rjpId && (typeof rjpId === 'object' ? rjpId.value : rjpId),
             rjoId: rjoId && (typeof rjoId === 'object' ? rjoId.value : rjoId),
             rjGroup: 'ACTIVE_SUPERVISION',
-
-            volunteersId: volunteers ? volunteers.map(c => c.value) : [],
+            personsInvolved,
         };
 
         const validationConfig = [
@@ -125,8 +152,21 @@ export default function ProcessesConducted({ id = null }) {
             ['rjoId', fields.rjoId, 'required'],
             ['rjGroup', fields.rjGroup, 'required'],
             ['venueDate', fields.venueDate, 'required'],
-            ['volunteers', fields.volunteersId, 'required'],
         ];
+
+        if (personsInvolved) {
+            personsInvolved.forEach((x, i) => {
+                validationConfig.push([`personType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
+
+                // Manual input for External Resource Person
+                const type = x.type && (typeof x.type === 'object' ? x.type.value : x.type)
+                const personId = (type && type !== 'others')
+                    ? (x.id && (typeof x.id === 'object' ? x.id.value : x.id))
+                    : x.othersName;
+
+                validationConfig.push([`personId${i}`, personId, 'required']);
+            });
+        }
 
         // Send request to API
         validateForm(
@@ -294,17 +334,100 @@ export default function ProcessesConducted({ id = null }) {
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5">
+                <div className="md:flex md:space-x-5 mt-8">
                     <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="volunteers" className="font-semibold text-gray-500">Persons Involved</label>
-                        <VolunteerDropdown
-                            isMulti={true}
-                            id="volunteers"
-                            value={volunteers}
-                            onChange={setVolunteers}
-                            hasError={errors.volunteers}
-                        />
-                        <p className="form-error-message">{errors.volunteers}</p>
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Person/s Involved ({personsInvolved.length})</div>
+                            {
+                                personsInvolved.length < MAX_PERSONS
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                personsInvolved
+                                && personsInvolved.map((personInvolved, i) => {
+                                    const type = personInvolved.type && (typeof personInvolved.type === 'object' ? personInvolved.type.value : personInvolved.type)
+
+                                    return (
+                                        <div key={i}>
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personType${i}`} className="font-semibold text-gray-500">Type</label>
+                                                    <PersonsInvolvedTypeDropdown
+                                                        isMulti={false}
+                                                        id={`personType${i}`}
+                                                        name="type"
+                                                        value={personInvolved.type}
+                                                        onChange={updatePersonInvolvedField(i, 'type')}
+                                                        hasError={errors[`personType${i}`]}
+                                                        isClearable={false}
+                                                    />
+                                                    <p className="form-error-message">{errors[`personType${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personId${i}`} className="font-semibold text-gray-500">Name</label>
+                                                    {
+                                                        type === 'PPO'
+                                                        && <PersonnelDropdown
+                                                            isMulti={false}
+                                                            id={`personId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`personId${i}`]}
+                                                        />
+                                                    }
+                                                    {
+                                                        type === 'VPA'
+                                                        && <VolunteerDropdown
+                                                            isMulti={false}
+                                                            id={`personId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`personId${i}`]}
+                                                        />
+                                                    }
+                                                    {
+                                                        type === 'others'
+                                                        && <Input
+                                                            type="text"
+                                                            id={`personId${i}`}
+                                                            name="othersName"
+                                                            value={personInvolved.othersName}
+                                                            onChange={updatePersonInvolvedField(i, 'othersName')}
+                                                            hasError={errors[`personId${i}`]}
+                                                        />
+                                                    }
+                                                    <p className="form-error-message">{errors[`personId${i}`]}</p>
+                                                </div>
+                                                {
+                                                    personsInvolved.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                            onClick={() => {
+                                                                setPersonsInvolved(personsInvolved.filter((x, index) => index !== i && x))
+                                                            }}
+                                                            title="Remove Facilitator"
+                                                        >
+                                                            <RemoveIcon />
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    )
+                                })
+                            }
+                        </div>
                     </div>
                 </div>
 

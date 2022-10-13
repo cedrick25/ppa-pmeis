@@ -1,0 +1,142 @@
+import { useState, useEffect } from 'react'
+import { useQuery, useMutation } from 'react-query'
+import Input from '../partials/Input'
+import Button from '../partials/Button'
+import Block from '../partials/placeholders/Block'
+import axios from 'axios'
+
+export default function Computation({ enabled = false, quarter, region }) {
+    const [computation, setComputation] = useState(null)
+
+    useEffect(() => {
+        generatePreview.refetch()
+    }, [enabled])
+
+    // Fetch data
+    const getComputation = (quarter, region) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/national-tca7/full/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
+
+    const generatePreview = useQuery(
+        ['computation', quarter, region],
+        () => getComputation(quarter, region),
+        {
+            // retry: false,
+            enabled,
+            keepPreviousData: true,
+            staleTime: 'Infinity',
+            refetchOnWindowFocus: false,
+            onSuccess: response => {
+                if (response?.data?.data) {
+                    setComputation(response.data.data);
+                }
+            }
+        },
+    );
+
+    const download = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-table`, data), {
+        onSuccess: res => {
+            const file = res.data.data.file;
+            const tempLink = document.createElement('a');
+
+            tempLink.href = file;
+            tempLink.setAttribute('download', 'Agency Table I.A.7.xlsx');
+            document.body.appendChild(tempLink);
+            tempLink.click();
+        },
+    });
+
+    const compute = (computation) => {
+        const payload = computation;
+
+        Object.keys(payload).map(fieldOffice => {
+            payload[fieldOffice][4] = +payload[fieldOffice][1] + +payload[fieldOffice][2]
+            payload[fieldOffice][14] = [...Array(9).keys()].map(column => +payload[fieldOffice][5 + +column]).reduce((a, b) => a + b, 0);
+            payload[fieldOffice][15] = +payload[fieldOffice][4] - +payload[fieldOffice][14]
+            payload[fieldOffice][17] = (+payload[fieldOffice][16] > 0 && +payload[fieldOffice][15] > 0) ? (+payload[fieldOffice][16] / +payload[fieldOffice][15]) : 0;
+        })
+
+        setComputation(payload)
+    }
+
+    return (computation
+        ? <>
+            <div className="table-container mt-10">
+                <table className="table">
+                    <thead className="table-head">
+                        <tr>
+                            <th className="table-header-pointed whitespace-nowrap" rowSpan={2}>REGIONAL OFFICES</th>
+                            <th className="table-header-pointed whitespace-nowrap" rowSpan={2}>Carry-over</th>
+                            <th className="table-header-pointed whitespace-nowrap" rowSpan={2}>ADD: NEW <br />Referrals</th>
+                            <th className="table-header-pointed whitespace-nowrap" rowSpan={2}>Total Active <br /> Supervision</th>
+                            <th className="table-header-pointed whitespace-nowrap" colSpan={10}>LESS</th>
+                            <th className="table-header-pointed whitespace-nowrap" rowSpan={2}>Total Adjusted<br /> Active Supervision<br /> Caseload this Qtr.</th>
+                            <th className="table-header-pointed whitespace-nowrap" rowSpan={2}>Total<br /> Number TC<br /> Pax this Qtr.</th>
+                            <th className="table-header-pointed whitespace-nowrap" rowSpan={2}>%</th>
+                        </tr>
+                        <tr>
+                            <th className="table-header-pointed whitespace-nowrap">On Courtesy<br /> Supervision to<br /> other FOs</th>
+                            <th className="table-header-pointed whitespace-nowrap">Died</th>
+                            <th className="table-header-pointed whitespace-nowrap">Absconded</th>
+                            <th className="table-header-pointed whitespace-nowrap">In Jail w/no<br /> report<br /> submitted to<br /> court/BPP</th>
+                            <th className="table-header-pointed whitespace-nowrap">With<br /> serious<br /> ailment</th>
+                            <th className="table-header-pointed whitespace-nowrap">On travel<br /> abroad</th>
+                            <th className="table-header-pointed whitespace-nowrap">Supervision<br /> cases dropped<br /> (Terminated,<br /> Revoked,<br /> Transferred)</th>
+                            <th className="table-header-pointed whitespace-nowrap">Cases Pending<br /> In Court/BPP</th>
+                            <th className="table-header-pointed whitespace-nowrap">Others</th>
+                            <th className="table-header-pointed whitespace-nowrap">Sub-Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            Object.keys(computation).map((fieldOffice, index) =>
+                                <tr>
+                                    <td className="table-data whitespace-nowrap font-semibold" key={index}>{fieldOffice}</td>
+                                    {
+                                        [...Array(17).keys()]
+                                            .filter(column => column !== 2)
+                                            .map(column =>
+                                                <td className="table-data">
+                                                    {
+                                                        [0, 1].includes(column)
+                                                            ? <Input
+                                                                type="number"
+                                                                min="0"
+                                                                placeholder="0"
+                                                                className="shadow-none rounded-none border-0 border-b-2 border-black px-0 w-20"
+                                                                value={computation[fieldOffice][++column] || ''}
+                                                                onChange={e => compute({
+                                                                    ...computation,
+                                                                    [fieldOffice]: {
+                                                                        ...computation[fieldOffice],
+                                                                        [column]: e.target.value,
+                                                                    },
+                                                                })}
+                                                            />
+                                                            : computation[fieldOffice][++column]
+                                                    }
+                                                </td>
+                                            )
+                                    }
+                                </tr>
+                            )
+                        }
+
+                    </tbody>
+                </table>
+            </div>
+            <Button
+                className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                onClick={() => download.mutate(
+                    {
+                        'table_name': 'TableIA7SummaryFormRegional',
+                        'quarter_id': (typeof quarter === 'object' ? quarter.value : quarter),
+                        // 'region_id': (typeof region === 'object' ? region.value : region),
+                        'rows': computation,
+                    }
+                )}
+            >
+                Download
+            </Button>
+        </>
+        : <Block className="mt-5">No data found.</Block>
+    )
+}

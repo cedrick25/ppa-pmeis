@@ -37,7 +37,6 @@ export default function RegionalOfficeIQPRConsolidationForm() {
         }
     }, [session])
 
-
     const validateForm = (config: ValidationItems, callback: () => void) => {
         const validationErrors = validate(config)
 

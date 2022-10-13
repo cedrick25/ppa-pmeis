@@ -9,6 +9,8 @@ import AgencyDropdown from '../components/partials/dropdowns/AgencyDropdown'
 import YearDropdown from '../components/partials/dropdowns/YearDropdown'
 import QuarterDropdown from '../components/partials/dropdowns/QuarterDropdown'
 import { ValidationItems, validate } from '../utils/validation'
+import Computation from '../components/computation/Regional'
+import X from '../components/partials/icons/X'
 
 export default function AgencyIQPRConsolidationForm(props) {
     const [errors, setErrors] = useState({})
@@ -16,9 +18,9 @@ export default function AgencyIQPRConsolidationForm(props) {
     const { value: report, setValue: setReport } = useInput('')
     const { value: year, setValue: setYear } = useInput('')
     const { value: quarter, setValue: setQuarter } = useInput('')
+    const [isGeneratingReport, setIsGeneratingReport] = useState(false);
 
     const [fileName, setFileName] = useState('Report');
-
 
     const validateForm = (config: ValidationItems, callback: () => void) => {
         const validationErrors = validate(config)
@@ -92,7 +94,7 @@ export default function AgencyIQPRConsolidationForm(props) {
         }
 
         // Send request to API
-        validateForm(validationConfig, () => download.mutate(payload))
+        validateForm(validationConfig, () => payload.table_name !== 'TableIA7SummaryFormNational' ? download.mutate(payload) : setIsGeneratingReport(true))
     }
 
     const download = useMutation(
@@ -116,67 +118,86 @@ export default function AgencyIQPRConsolidationForm(props) {
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
-            <h1 className="page-title">Agency IQPR Consolidation Form</h1>
+            {
+                isGeneratingReport ? (
+                    <>
+                        <div className="flex justify-between items-center">
+                            <h1 className="page-title">Table I.A.7 Computation</h1>
+                            <Button onClick={() => setIsGeneratingReport(false)} className="bg-red-400 text-white hover:bg-red-500">
+                                <X className="h-4 mr-2" />
+                                <span>Cancel</span>
+                            </Button>
+                        </div>
+                        <Computation
+                            enabled={isGeneratingReport}
+                            quarter={quarter}
+                        />
+                    </>
+                ) : (
+                    <>
+                        <h1 className="page-title">Agency IQPR Consolidation Form</h1>
 
-            <form action="" onSubmit={onFormSubmit}>
-                <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
-                    <div className="md:flex md:space-x-5">
-                        <div className="w-full flex flex-col space-y-2 mt-3">
-                            <label htmlFor="report" className="font-semibold text-gray-500">
-                                Report Name
-                            </label>
-                            <AgencyDropdown
-                                id="report"
-                                value={report}
-                                onChange={e => {
-                                    setReport(e)
-                                    setFileName(e.label)
-                                }}
-                                hasError={errors.report}
-                            />
-                            <p className="form-error-message">{errors.report}</p>
-                        </div>
-                    </div>
-                    <div className="md:flex md:space-x-5">
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                            <label htmlFor="year" className="font-semibold text-gray-500">
-                                Year
-                            </label>
-                            <YearDropdown
-                                id="year"
-                                value={year}
-                                onChange={(e) => {
-                                    setYear(e)
-                                    setQuarter(null)
-                                }}
-                                hasError={errors.year}
-                            />
-                            <p className="form-error-message">{errors.year}</p>
-                        </div>
+                        <form action="" onSubmit={onFormSubmit}>
+                            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+                                <div className="md:flex md:space-x-5">
+                                    <div className="w-full flex flex-col space-y-2 mt-3">
+                                        <label htmlFor="report" className="font-semibold text-gray-500">
+                                            Report Name
+                                        </label>
+                                        <AgencyDropdown
+                                            id="report"
+                                            value={report}
+                                            onChange={e => {
+                                                setReport(e)
+                                                setFileName(e.label)
+                                            }}
+                                            hasError={errors.report}
+                                        />
+                                        <p className="form-error-message">{errors.report}</p>
+                                    </div>
+                                </div>
+                                <div className="md:flex md:space-x-5">
+                                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                        <label htmlFor="year" className="font-semibold text-gray-500">
+                                            Year
+                                        </label>
+                                        <YearDropdown
+                                            id="year"
+                                            value={year}
+                                            onChange={(e) => {
+                                                setYear(e)
+                                                setQuarter(null)
+                                            }}
+                                            hasError={errors.year}
+                                        />
+                                        <p className="form-error-message">{errors.year}</p>
+                                    </div>
 
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                            <label htmlFor="quarter" className="font-semibold text-gray-500">
-                                Quarter
-                            </label>
-                            <QuarterDropdown
-                                id="quarter"
-                                year={year}
-                                value={quarter}
-                                onChange={setQuarter}
-                                hasError={errors.quarter}
-                                isDisabled={!year}
-                            />
-                            <p className="form-error-message">{errors.quarter}</p>
-                        </div>
-                    </div>
-                    <Button
-                        type="submit"
-                        className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                    >
-                        Download
-                    </Button>
-                </div>
-            </form>
+                                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                        <label htmlFor="quarter" className="font-semibold text-gray-500">
+                                            Quarter
+                                        </label>
+                                        <QuarterDropdown
+                                            id="quarter"
+                                            year={year}
+                                            value={quarter}
+                                            onChange={setQuarter}
+                                            hasError={errors.quarter}
+                                            isDisabled={!year}
+                                        />
+                                        <p className="form-error-message">{errors.quarter}</p>
+                                    </div>
+                                </div>
+                                <Button
+                                    type="submit"
+                                    className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                                >
+                                    {report?.value !== 'TableIA7SummaryFormNational' ? 'Download' : 'Generate Report'}
+                                </Button>
+                            </div>
+                        </form>
+                    </>
+                )}
         </ProtectedRoute>
     )
 }

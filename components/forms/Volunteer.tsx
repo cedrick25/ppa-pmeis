@@ -681,7 +681,7 @@ export default function Volunteer({ id = null }) {
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5">
+                {/* <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="image" className="font-semibold text-gray-500">ID Picture</label>
                         <Input
@@ -712,7 +712,7 @@ export default function Volunteer({ id = null }) {
                         />
                         <p className="form-error-message">{errors.applicantSignature}</p>
                     </div>
-                </div>
+                </div> */}
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
@@ -754,6 +754,18 @@ export default function Volunteer({ id = null }) {
                         <p className="form-error-message">{errors.recruitingOfficer}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="dateSigned" className="font-semibold text-gray-500">Date Signed</label>
+                        <Input
+                            type="date"
+                            id="dateSigned"
+                            {...bindDateSigned}
+                            hasError={errors.dateSigned}
+                            isLoading={isLoading}
+                            required
+                        />
+                        <p className="form-error-message">{errors.dateSigned}</p>
+                    </div>
+                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="officerSignature" className="font-semibold text-gray-500">Officers Signature</label>
                         <Input
                             type="file"
@@ -767,22 +779,7 @@ export default function Volunteer({ id = null }) {
                         // required
                         />
                         <p className="form-error-message">{errors.officerSignature}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="dateSigned" className="font-semibold text-gray-500">Date Signed</label>
-                        <Input
-                            type="date"
-                            id="dateSigned"
-                            {...bindDateSigned}
-                            hasError={errors.dateSigned}
-                            isLoading={isLoading}
-                            required
-                        />
-                        <p className="form-error-message">{errors.dateSigned}</p>
-                    </div>
+                    </div> */}
                 </div>
 
                 <div className="md:flex md:space-x-5 justify-end">

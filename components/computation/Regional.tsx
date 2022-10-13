@@ -8,91 +8,12 @@ import axios from 'axios'
 export default function Computation({ enabled = false, quarter, region }) {
     const [computation, setComputation] = useState(null)
 
-    const months = {
-        '1st Quarter': [
-            'January',
-            'February',
-            'March',
-        ],
-        '2nd Quarter': [
-            'April',
-            'May',
-            'June',
-        ],
-        '3rd Quarter': [
-            'July',
-            'August',
-            'September',
-        ],
-        '4th Quarter': [
-            'October',
-            'November',
-            'December',
-        ],
-    }
-
-    const forms = [
-        'form5',
-        'form21',
-        'form44',
-        'form45',
-    ]
-
-    const clientRemarks = [
-        {
-            'id': 13,
-            'letter': 'a',
-            'name': 'On CS to other FOs',
-        },
-        {
-            'id': 7,
-            'letter': 'b',
-            'name': 'Died with no report submitted to Court/ BPP',
-        },
-        {
-            'id': 6,
-            'letter': 'c',
-            'name': 'Absconded with no report submitted to Court/ BPP',
-        },
-        {
-            'id': 8,
-            'letter': 'd',
-            'name': 'In jail with no report submitted to court/ BPP',
-        },
-        {
-            'id': 9,
-            'letter': 'e',
-            'name': 'With serious ailment',
-        },
-        {
-            'id': 10,
-            'letter': 'f',
-            'name': 'On travel abroad (with permit)',
-        },
-        {
-            'id': 4,
-            'letter': 'g',
-            'name': 'Supervision cases dropped (Terminated, Revoked, Transferred)',
-        },
-        {
-            'id': 11,
-            'letter': 'h',
-            'name': 'Cases Pending in Court/ BPP',
-        },
-        {
-            'id': 12,
-            'letter': 'i',
-            'name': 'Others',
-        },
-    ]
-
     useEffect(() => {
         generatePreview.refetch()
     }, [enabled])
 
     // Fetch data
-    // const getComputation = (quarter, region) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/regional-tca7/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof region === 'object' ? region.value : region)}`);
-    const getComputation = (quarter, region) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/regional-tca7/full/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
+    const getComputation = (quarter, region) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/regional-tca7/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof region === 'object' ? region.value : region)}`);
 
     const generatePreview = useQuery(
         ['computation', quarter, region],
