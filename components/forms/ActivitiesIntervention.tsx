@@ -23,6 +23,7 @@ import { validate } from '../../utils/validation';
 import VolunteerDropdown from '../partials/dropdowns/VolunteerDropdown';
 
 export default function ProcessesConducted({ id = null }) {
+    const router = useRouter();
     const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});
@@ -35,9 +36,9 @@ export default function ProcessesConducted({ id = null }) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
     const { value: client, setValue: setClient } = useInput('');
     const { value: offense, setValue: setOffense } = useInput('');
-    const { value: venueDate, bind: bindVenueDate, reset: resetVenueDate } = useInput('');
+    const { value: venueDate, bind: bindVenueDate, setValue: setVenueDate, reset: resetVenueDate } = useInput('');
     const { value: venue, setValue: setVenue } = useInput('');
-    const { value: victims, bind: bindVictims, reset: resetVictims } = useInput('');
+    const { value: victims, bind: bindVictims, setValue: setVictims, reset: resetVictims } = useInput('');
     const { value: rjpId, setValue: setRjpId } = useInput('');
     const { value: rjoId, setValue: setRjoId } = useInput('');
 
@@ -80,6 +81,46 @@ export default function ProcessesConducted({ id = null }) {
         }
     }, [session]);
 
+    const {
+        isLoading,
+    } = useQuery('activity-intervention', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-activities/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                quarterId,
+                fieldOfficeId,
+                clientId,
+                offenseId,
+                venueDate,
+                victims,
+                rjpId,
+                venueId,
+                rjoId,
+                // rjGroup,
+                personsInvolved,
+            } = response.data.data;
+
+            setClient(clientId);
+            setYear(null);
+            setQuarter(quarterId);
+            setRegion(null);
+            setFieldOffice(fieldOfficeId);
+            setOffense(offenseId);
+            setVenue(venueId);
+            setRjoId(rjoId);
+            setRjpId(rjpId);
+            setVictims(victims);
+            setVenueDate(venueDate);
+            setPersonsInvolved(personsInvolved[[Object.keys(personsInvolved)[0]]]
+                ? personsInvolved[[Object.keys(personsInvolved)[0]]].map(a => ({
+                    ...a,
+                }))
+                : [personsInvolved[[Object.keys(personsInvolved)[0]]]])
+        },
+        onError: () => router.push('/session-activities'),
+    });
+
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
 
@@ -115,6 +156,25 @@ export default function ProcessesConducted({ id = null }) {
                     setMessage(res.data.errors.app);
                 } else {
                     setErrors(res.data.errors);
+                }
+            }
+        },
+    });
+
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-activities/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Activity has been updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
                 }
             }
         },
@@ -171,7 +231,9 @@ export default function ProcessesConducted({ id = null }) {
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 

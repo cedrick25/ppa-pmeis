@@ -39,11 +39,11 @@ export default function ProcessesConducted({ id = null }) {
     const { value: group, setValue: setGroup } = useInput('');
     const { value: client, setValue: setClient } = useInput('');
     const { value: offense, setValue: setOffense } = useInput('');
-    const { value: peDate, bind: bindPeDate, reset: resetPeDate } = useInput('');
+    const { value: peDate, bind: bindPeDate, setValue: setPeDate, reset: resetPeDate } = useInput('');
     const { value: peVenue, setValue: setPeVenue } = useInput('');
-    const { value: peActivity, bind: bindPeActivity, reset: resetPeActivity } = useInput('');
+    const { value: peActivity, bind: bindPeActivity, setValue: setPeActivity, reset: resetPeActivity } = useInput('');
 
-    const { value: rjpDate, bind: bindRjpDate, reset: resetRjpDate } = useInput('');
+    const { value: rjpDate, bind: bindRjpDate, setValue: setRjpDate, reset: resetRjpDate } = useInput('');
     const { value: rjpVenue, setValue: setRjpVenue, } = useInput('');
     const { value: rjpId, setValue: setRjpId } = useInput('');
     const { value: planner, setValue: setPlanner } = useInput('');
@@ -90,6 +90,56 @@ export default function ProcessesConducted({ id = null }) {
         }
     }, [session]);
 
+    const {
+        isLoading,
+    } = useQuery('process-conducted', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/conduct-process/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                clientId,
+                quarterId,
+                fieldOfficeId,
+                offenseId,
+                peDate,
+                peVenueId,
+                peActivity,
+                rjpDate,
+                rjpId,
+                rjpVenueId,
+                rjpsId,
+                rjoId,
+                rjGroup,
+                plannerId,
+                personsInvolved,
+            } = response.data.data;
+
+            setClient(clientId);
+            setGroup(rjGroup);
+            setQuarter(quarterId);
+            setYear(null);
+            setRegion(null);
+            setFieldOffice(fieldOfficeId);
+            setOffense(offenseId);
+            setPeVenue(peVenueId);
+            setRjpVenue(rjpVenueId);
+            setPlanner(plannerId);
+            setRjoId(rjoId);
+            setRjpsId(rjpsId);
+            setRjpId(rjpId);
+            setPeActivity(peActivity);
+            setPeDate(peDate);
+            setRjpDate(rjpDate);
+            setPersonsInvolved([personInvolved]);
+            setPersonsInvolved(personsInvolved[[Object.keys(personsInvolved)[0]]]
+                ? personsInvolved[[Object.keys(personsInvolved)[0]]].map(a => ({
+                    ...a,
+                }))
+                : [personsInvolved[[Object.keys(personsInvolved)[0]]]])
+        },
+        onError: () => router.push('/session-activities'),
+    });
+
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
 
@@ -130,6 +180,25 @@ export default function ProcessesConducted({ id = null }) {
                     setMessage(res.data.errors.app);
                 } else {
                     setErrors(res.data.errors);
+                }
+            }
+        },
+    });
+
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/conduct-process/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Process has been updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
                 }
             }
         },
@@ -195,7 +264,9 @@ export default function ProcessesConducted({ id = null }) {
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 

@@ -109,20 +109,29 @@ export default function ProcessesConducted(props) {
                                             {
                                                 response.data.data.map(row => {
                                                     const {
-                                                        rJConductProcessId,
+                                                        rjConductProcessId,
                                                         peActivity,
                                                         peDate,
                                                         rjpDate,
                                                     } = row;
 
                                                     return (
-                                                        <tr key={rJConductProcessId} className="">
+                                                        <tr key={rjConductProcessId} className="">
                                                             <td className="table-data">{peActivity}</td>
                                                             <td className="table-data whitespace-normal">{dayjs(peDate).format('MMM DD, YYYY')}</td>
                                                             <td className="table-data whitespace-normal">{dayjs(rjpDate).format('MMM DD, YYYY')}</td>
                                                             <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/processes-conducted/[id]',
+                                                                        query: { id: rjConductProcessId },
+                                                                    }}
+                                                                    passHref
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
                                                                 <DeleteLink
-                                                                    onClick={() => showConfirmation(rJConductProcessId)}
+                                                                    onClick={() => showConfirmation(rjConductProcessId)}
                                                                     className="text-xs uppercase"
                                                                 />
                                                             </td>

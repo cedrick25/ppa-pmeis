@@ -132,6 +132,15 @@ export default function ProcessesConducted(props) {
                                                             <td className="table-data">{offense}</td>
                                                             <td className="table-data">{victims}</td>
                                                             <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/activities-intervention/[id]',
+                                                                        query: { id: rj_related_activity_id },
+                                                                    }}
+                                                                    passHref
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
                                                                 <DeleteLink
                                                                     onClick={() => showConfirmation(rj_related_activity_id)}
                                                                     className="text-xs uppercase"

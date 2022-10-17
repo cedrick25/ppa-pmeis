@@ -41,7 +41,7 @@ const ConfirmationModal = ({
             <div className="flex justify-center space-x-5 mt-8">
                 <button
                     onClick={completeOperation}
-                    className="px-4 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none"
+                    className="px-4 py-2 text-sm font-medium text-white shadow bg-blue-500 focus:outline-none focus:ring rounded hover:bg-blue-600 hover:shadow-none"
                 >
                     {confirmText}
                 </button>
@@ -71,7 +71,7 @@ const ConfirmationModal = ({
                 <div className="text-3xl font-semibold">{successTitle}</div>
                 <div className="mt-3 px-10"> {successContent}</div>
             </div>
-            <button onClick={closeModal} className="mx-auto mt-8 px-7 py-2 text-sm font-medium text-white shadow bg-light-blue-500 focus:outline-none focus:ring rounded hover:bg-light-blue-600 hover:shadow-none">OK</button>
+            <button onClick={closeModal} className="mx-auto mt-8 px-7 py-2 text-sm font-medium text-white shadow bg-blue-500 focus:outline-none focus:ring rounded hover:bg-blue-600 hover:shadow-none">OK</button>
         </>,
     };
 
