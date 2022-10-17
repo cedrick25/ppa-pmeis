@@ -9,7 +9,7 @@ import AgencyDropdown from '../components/partials/dropdowns/AgencyDropdown'
 import YearDropdown from '../components/partials/dropdowns/YearDropdown'
 import QuarterDropdown from '../components/partials/dropdowns/QuarterDropdown'
 import { ValidationItems, validate } from '../utils/validation'
-import Computation from '../components/computation/Regional'
+import Computation from '../components/computation/National'
 import X from '../components/partials/icons/X'
 
 export default function AgencyIQPRConsolidationForm(props) {

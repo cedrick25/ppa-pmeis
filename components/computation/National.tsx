@@ -5,7 +5,7 @@ import Button from '../partials/Button'
 import Block from '../partials/placeholders/Block'
 import axios from 'axios'
 
-export default function Computation({ enabled = false, quarter, region }) {
+export default function Computation({ enabled = false, quarter }) {
     const [computation, setComputation] = useState(null)
 
     useEffect(() => {
@@ -13,11 +13,11 @@ export default function Computation({ enabled = false, quarter, region }) {
     }, [enabled])
 
     // Fetch data
-    const getComputation = (quarter, region) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/national-tca7/full/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
+    const getComputation = (quarter) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/national-tca7/full/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
 
     const generatePreview = useQuery(
-        ['computation', quarter, region],
-        () => getComputation(quarter, region),
+        ['computation', quarter],
+        () => getComputation(quarter),
         {
             // retry: false,
             enabled,
