@@ -97,14 +97,16 @@ export default function ProcessesConducted({ id = null }) {
                 rjpId,
                 venueId,
                 rjoId,
+                year,
+                regionName,
                 // rjGroup,
                 personsInvolved,
             } = response.data.data;
 
+            setYear(year);
+            setRegion(regionName);
             setClient(clientId);
-            setYear(null);
             setQuarter(quarterId);
-            setRegion(null);
             setFieldOffice(fieldOfficeId);
             setOffense(offenseId);
             setVenue(venueId);
