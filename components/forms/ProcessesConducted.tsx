@@ -98,7 +98,7 @@ export default function ProcessesConducted({ id = null }) {
         onSuccess: response => {
             const {
                 year,
-                regionName,
+                regionId,
                 clientId,
                 quarterId,
                 fieldOfficeId,
@@ -120,7 +120,7 @@ export default function ProcessesConducted({ id = null }) {
             setGroup(rjGroup);
             setQuarter(quarterId);
             setYear(year);
-            setRegion(regionName);
+            setRegion(regionId);
             setFieldOffice(fieldOfficeId);
             setOffense(offenseId);
             setPeVenue(peVenueId);
