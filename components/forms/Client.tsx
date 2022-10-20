@@ -315,7 +315,7 @@ export default function Client({ id = null }) {
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="senior_citizen" className="font-semibold text-gray-500">Senior Citizen</label>
                         <BooleanDropdown
                             id="senior_citizen"
@@ -327,8 +327,8 @@ export default function Client({ id = null }) {
                             className="hidden"
                         />
                         <Input type="text" value={seniorCitizen?.value === true ? 'Yes' : 'No'} readonly disabled />
-                        {/* <p className="form-error-message">{errors.seniorCitizen}</p> */}
-                    </div>
+                        <p className="form-error-message">{errors.seniorCitizen}</p>
+                    </div> */}
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="pwd" className="font-semibold text-gray-500">PWD</label>
                         <BooleanDropdown
