@@ -37,6 +37,7 @@ export default function Volunteer({ id = null }) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
     const { value: seniorCitizen, setValue: setSeniorCitizen } = useInput('');
     const { value: pwd, setValue: setPwd } = useInput('');
+    const { value: tcTrained, setValue: setTcTrained } = useInput('');
 
     const { value: dateRecruited, setValue: setDateRecruited, bind: bindDateRecruited, reset: resetDateRecruited } = useInput('');
     const { value: recruitingOfficer, setValue: setRecruitingOfficer, bind: bindRecruitingOfficer, reset: resetRecruitingOfficer } = useInput('');
@@ -58,11 +59,13 @@ export default function Volunteer({ id = null }) {
     const { value: specialSkill, setValue: setSpecialSkill, bind: bindSpecialSkill, reset: resetSpecialSkill } = useInput('');
     const { value: emergencyName, setValue: setEmergencyName, bind: bindEmergencyName, reset: resetEmergencyName } = useInput('');
     const { value: emergencyNumber, setValue: setEmergencyNumber, bind: bindEmergencyNumber, reset: resetEmergencyNumber } = useInput('');
-    const { value: image, setValue: setImage, reset: resetImage } = useInput('');
-    const { value: applicantSignature, setValue: setApplicantSignature, reset: resetApplicantSignature } = useInput('');
+    // const { value: image, setValue: setImage, reset: resetImage } = useInput('');
+    // const { value: applicantSignature, setValue: setApplicantSignature, reset: resetApplicantSignature } = useInput('');
     const { value: dateAccomplished, setValue: setDateAccomplished, bind: bindDateAccomplished, reset: resetDateAccomplished } = useInput('');
-    const { value: officerSignature, setValue: setOfficerSignature, reset: resetOfficerSignature } = useInput('');
+    // const { value: officerSignature, setValue: setOfficerSignature, reset: resetOfficerSignature } = useInput('');
     const { value: dateSigned, setValue: setDateSigned, bind: bindDateSigned, reset: resetDateSigned } = useInput('');
+    const [vpaStatus, setVpaStatus] = useState('APPLICANT')
+    const [dateAppointed, setDateAppointed] = useState(null)
 
     useEffect(() => {
         if (session?.user?.roles && !Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
@@ -103,12 +106,15 @@ export default function Volunteer({ id = null }) {
                 special_skill,
                 emergency_name,
                 emergency_number,
-                image,
-                applicant_signature,
+                // image,
+                // applicant_signature,
                 date_accomplished,
-                officer_signature,
+                // officer_signature,
                 date_signed,
                 region_id,
+                vpa_status,
+                date_appointed,
+                is_tc_trained,
             } = response.data.data;
 
             setFirstName(first_name);
@@ -121,6 +127,7 @@ export default function Volunteer({ id = null }) {
             setFieldOffice(field_office_id);
             setSeniorCitizen(!!parseInt(is_senior_citizen));
             setPwd(!!parseInt(is_pwd));
+            setTcTrained(!!parseInt(is_tc_trained));
 
             setDateRecruited(dayjs(date_recruited).format('YYYY-MM-DD'));
             setRecruitingOfficer(recruiting_officer);
@@ -139,11 +146,13 @@ export default function Volunteer({ id = null }) {
             setSpecialSkill(special_skill);
             setEmergencyName(emergency_name);
             setEmergencyNumber(emergency_number);
-            setImage(image);
-            setApplicantSignature(applicant_signature);
+            // setImage(image);
+            // setApplicantSignature(applicant_signature);
             setDateAccomplished(dayjs(date_accomplished).format('YYYY-MM-DD'));
-            setOfficerSignature(officer_signature);
+            // setOfficerSignature(officer_signature);
             setDateSigned(dayjs(date_signed).format('YYYY-MM-DD'));
+            setVpaStatus(vpa_status)
+            setDateAppointed(date_appointed)
         },
         onError: () => router.push('/volunteers'),
     });
@@ -176,6 +185,7 @@ export default function Volunteer({ id = null }) {
                 setFieldOffice(null);
                 setSeniorCitizen(null);
                 setPwd(null);
+                setTcTrained(null);
 
                 resetDateRecruited();
                 resetRecruitingOfficer();
@@ -194,10 +204,10 @@ export default function Volunteer({ id = null }) {
                 resetSpecialSkill();
                 resetEmergencyName();
                 resetEmergencyNumber();
-                resetImage();
-                resetApplicantSignature();
+                // resetImage();
+                // resetApplicantSignature();
                 resetDateAccomplished();
-                resetOfficerSignature();
+                // resetOfficerSignature();
                 resetDateSigned();
             } else {
                 setStatus('Error');
@@ -244,6 +254,7 @@ export default function Volunteer({ id = null }) {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             isSeniorCitizen: seniorCitizen && (typeof seniorCitizen === 'object' ? !!(seniorCitizen.value) : seniorCitizen),
             isPwd: pwd && (typeof pwd === 'object' ? !!(pwd.value) : pwd),
+            isTcTrained: pwd && (typeof tcTrained === 'object' ? !!(tcTrained.value) : tcTrained),
 
             dateRecruited,
             recruitingOfficer,
@@ -262,12 +273,13 @@ export default function Volunteer({ id = null }) {
             specialSkill,
             emergencyName,
             emergencyNumber,
-            image,
-            applicantSignature,
+            // image,
+            // applicantSignature,
             dateAccomplished,
-            officerSignature,
+            // officerSignature,
             dateSigned,
-            vpaStatus: 'APPLICANT',
+            vpaStatus,
+            dateAppointed,
         };
 
         console.log(fields);
@@ -283,6 +295,7 @@ export default function Volunteer({ id = null }) {
             ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
             ['seniorCitizen', seniorCitizen, 'required', 'Senior Citizen'],
             ['pwd', pwd, 'required', 'PWD'],
+            ['tcTrained', tcTrained, 'required', 'TC Trained'],
 
             ['dateRecruited', fields.dateRecruited, 'required'],
             ['recruitingOfficer', fields.recruitingOfficer, 'required'],
@@ -301,10 +314,10 @@ export default function Volunteer({ id = null }) {
             ['specialSkill', fields.specialSkill, 'required'],
             ['emergencyName', fields.emergencyName, 'required'],
             ['emergencyNumber', fields.emergencyNumber, 'required'],
-            ['image', fields.image, id ? null : 'required'],
-            ['applicantSignature', fields.applicantSignature, id ? null : 'required'],
+            // ['image', fields.image, id ? null : 'required'],
+            // ['applicantSignature', fields.applicantSignature, id ? null : 'required'],
             ['dateAccomplished', fields.dateAccomplished, 'required'],
-            ['officerSignature', fields.officerSignature, id ? null : 'required'],
+            // ['officerSignature', fields.officerSignature, id ? null : 'required'],
             ['dateSigned', fields.dateSigned, 'required'],
         ];
 
@@ -485,7 +498,7 @@ export default function Volunteer({ id = null }) {
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="senior_citizen" className="font-semibold text-gray-500">Senior Citizen</label>
                         <BooleanDropdown
                             id="senior_citizen"
@@ -496,6 +509,17 @@ export default function Volunteer({ id = null }) {
                             isDisabled={true}
                         />
                         <p className="form-error-message">{errors.seniorCitizen}</p>
+                    </div> */}
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="tcTrained" className="font-semibold text-gray-500">TC Trained</label>
+                        <BooleanDropdown
+                            id="tcTrained"
+                            value={tcTrained}
+                            onChange={setTcTrained}
+                            hasError={errors.tcTrained}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.tcTrained}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="pwd" className="font-semibold text-gray-500">PWD</label>
