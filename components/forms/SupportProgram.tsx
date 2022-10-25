@@ -13,6 +13,7 @@ import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDrop
 import VolunteerDropdown from '../../components/partials/dropdowns/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
+import ProgramDropdown from '../../components/partials/dropdowns/ProgramDropdown';
 
 export default function ProcessesConducted({ id = null }) {
     const router = useRouter();
@@ -28,7 +29,7 @@ export default function ProcessesConducted({ id = null }) {
     const { value: type, setValue: setType } = useInput('');
     const { value: person, setValue: setPerson } = useInput('');
 
-    const { value: program, bind: bindProgram, reset: resetProgram } = useInput('');
+    const { value: program, setValue: setProgram, reset: resetProgram } = useInput('');
     const { value: activity, bind: bindActivity, reset: resetActivity } = useInput('');
 
     const { value: date, bind: bindDate, reset: resetDate } = useInput('');
@@ -68,7 +69,7 @@ export default function ProcessesConducted({ id = null }) {
                 setFieldOffice(null);
                 setType(null);
                 setPerson(null);
-                resetProgram();
+                setProgram(null);
                 resetActivity();
                 resetDate();
                 resetVenue();
@@ -93,7 +94,8 @@ export default function ProcessesConducted({ id = null }) {
             type: type && (typeof type === 'object' ? type.value : type),
             vpaPersonnelId: person && (typeof person === 'object' ? person.value : person),
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
-            program: program || '',
+            // program: program || '',
+            program: program && (typeof program === 'object' ? program.value : program),
             activity: activity || '',
             date: date || '',
             venue: venue || '',
@@ -210,10 +212,12 @@ export default function ProcessesConducted({ id = null }) {
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="program" className="font-semibold text-gray-500">Program</label>
-                        <Input
-                            type="text"
+                        <ProgramDropdown
                             id="program"
-                            {...bindProgram}
+                            value={program}
+                            onChange={e => {
+                                setProgram(e);
+                            }}
                             hasError={errors.program}
                         />
                         <p className="form-error-message">{errors.program}</p>

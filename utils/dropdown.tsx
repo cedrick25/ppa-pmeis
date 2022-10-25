@@ -52,6 +52,10 @@ export const userTypes = [
         'label': 'Regional Director',
         'value': 'RD',
     },
+    {
+        'label': 'CSD',
+        'value': 'CSD',
+    },
     // {
     //     'label': 'National Director',
     //     'value': 'ND',
@@ -608,6 +612,33 @@ export const supportTypes = [
     {
         'label': 'OTHERS',
         'value': 'OTHERS',
+    },
+];
+
+export const programs = [
+    {
+        'label': 'TC',
+        'value': 'TC',
+    },
+    {
+        'label': 'RJ',
+        'value': 'RJ',
+    },
+    {
+        'label': 'VPA',
+        'value': 'VPA',
+    },
+    {
+        'label': 'GAD',
+        'value': 'GAD',
+    },
+    {
+        'label': 'PWD',
+        'value': 'PWD',
+    },
+    {
+        'label': 'SC',
+        'value': 'SC',
     },
 ];
 

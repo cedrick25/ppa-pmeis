@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery, useMutation } from 'react-query';
+import { useSession } from 'next-auth/react';
 import axios from 'axios';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
 import dayjs from 'dayjs';
 
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
-import SearchBox from '../../components/partials/SearchBox';
+// import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import DeleteLink from '../../components/partials/DeleteLink';
@@ -14,30 +15,34 @@ import EditLink from '../../components/partials/EditLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Modal from '../../components/partials/Modal';
 import Button from '../../components/partials/Button';
-import Input from '../../components/partials/Input';
+// import Input from '../../components/partials/Input';
 import Pagination from '../../components/partials/Pagination';
 import { alertIcon } from '../../components/partials/Alert';
 import { validate } from '../../utils/validation'
+import CreateButton from '../../components/partials/CreateButton';
+import cn from 'classnames';
 
 export default function Volunteers(props) {
+    const { data: session } = useSession();
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
     const [searchQuery, setSearchQuery] = useState('');
+    const [vpaStatus, setVpaStatus] = useState('APPLICANT');
 
     // On page change callback
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getVolunteers = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/${pageNo}/${pageLength}`);
+    const getVolunteers = (vpaStatus, pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/${vpaStatus}/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
         data: response,
         refetch,
     } = useQuery(
-        ['volunteers', pageNo, searchQuery],
-        () => getVolunteers(pageNo, searchQuery),
+        ['volunteers', vpaStatus, pageNo, searchQuery],
+        () => getVolunteers(vpaStatus, pageNo, searchQuery),
         {
             // initialData: props.quarters,
             // retry: false,
@@ -52,6 +57,7 @@ export default function Volunteers(props) {
     const [id, setId] = useState();
     const [reason, setReason] = useState();
     const [dateIndorsed, setDateIndorsed] = useState();
+    const [statusList, setStatusList] = useState([])
 
     const [code, setCode] = useState();
     const [administrator, setAdministrator] = useState();
@@ -187,29 +193,102 @@ export default function Volunteers(props) {
     }
 
     const changeStatus = (id, status, dateIndorsed = null) => {
-        updateStatus.mutate({
-            id: parseInt(id),
+        const currentDate = dayjs().format('YYYY-MM-DD')
+        const statusParams = {
+            id,
             status,
-        });
-
-        createOperation.mutate({
+        }
+        const operationParams = {
             volunteerId: id,
             status,
-            dateEndorsed: dateIndorsed,
-            date: dayjs().format('YYYY-MM-DD'),
-        });
+            date: currentDate,
+        }
+
+        // ENDORSED -> APPOINTED
+        if (status === 'APPOINTED') {
+            statusParams.dateAppointed = currentDate
+        }
+
+        // ANY STATUS -> DROPPED
+        if (dateIndorsed) {
+            operationParams.dateEndorsed = dateIndorsed
+        }
+
+        updateStatus.mutate(statusParams);
+        createOperation.mutate(operationParams);
     };
+
+    useEffect(() => {
+        if (session?.user?.roles) {
+            const visibleToAll = [
+                'APPOINTED',
+                'DROPPED',
+                'EXPIRING',
+            ]
+
+            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+                if (!Object.values(session.user.roles).includes('CSD')) {
+                    if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
+                        // FIELD OFFICER
+                        setStatusList([
+                            'APPLICANT',
+                            'COMPLETED',
+                            ...visibleToAll
+                        ])
+                    } else {
+                        // REGIONAL DIRECTOR
+                        setStatusList([
+                            'COMPLETED',
+                            'ENDORSED',
+                            ...visibleToAll
+                        ])
+                    }
+                } else {
+                    // CSD
+                    setStatusList([
+                        'ENDORSED',
+                        ...visibleToAll
+                    ])
+                }
+            } else {
+                // NATIONAL DIRECTOR
+                setStatusList([
+                    'APPLICANT',
+                    'COMPLETED',
+                    'ENDORSED',
+                    ...visibleToAll
+                ])
+            }
+        }
+    }, [session]);
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
             <h1 className="page-title">Volunteers</h1>
             <div className="flex justify-between pb-5">
-                <SearchBox
+                {/* <SearchBox
                     className="w-full md:w-4/12 xl:w-3/12 text-sm opacity-0"
                     // value={query}
                     // onChange={e => handleSearchInput(e, setQuery)}
                     placeholder="Search Volunteers"
-                />
+                /> */}
+
+                <div className="flex space-x-3">
+                    {
+                        statusList.map(status =>
+                            <Button
+                                onClick={() => setVpaStatus(status)}
+                                className={cn({ 'text-white bg-emerald-500': status === vpaStatus })}
+                            >
+                                {status}
+                            </Button>
+                        )
+                    }
+                </div>
+
+                <Link href="/volunteers/create">
+                    <CreateButton>Add Applicant</CreateButton>
+                </Link>
             </div>
 
             {
@@ -267,33 +346,75 @@ export default function Volunteers(props) {
                                                             {/* <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td> */}
                                                             {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
                                                             <td className="table-data table-controls">
-                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => {
-                                                                    setIsIdVisible(true);
-                                                                    setId(volunteer_id);
-                                                                }}>
-                                                                    Download ID
-                                                                </Button>
-                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => {
-                                                                    setIsCertificateVisible(true);
-                                                                    setId(volunteer_id);
-                                                                }}>
-                                                                    Download Certificate
-                                                                </Button>
-                                                                {/* <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
+                                                                {
+                                                                    vpaStatus === 'APPLICANT' &&
+                                                                    <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
+                                                                        onClick={() => changeStatus(+volunteer_id, 'COMPLETED')}
+                                                                    >
+                                                                        Mark as Complete
+                                                                    </Button>
+                                                                }
+
+                                                                {
+                                                                    vpaStatus === 'COMPLETED' &&
+                                                                    <>
+                                                                        <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
+                                                                            onClick={() => changeStatus(+volunteer_id, 'APPLICANT')}
+                                                                        >
+                                                                            Mark as Incomplete
+                                                                        </Button>
+                                                                        <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
+                                                                            onClick={() => changeStatus(+volunteer_id, 'ENDORSED')}
+                                                                        >
+                                                                            Endorse
+                                                                        </Button>
+                                                                    </>
+                                                                }
+
+                                                                {
+                                                                    vpaStatus === 'ENDORSED' &&
+                                                                    <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
+                                                                        onClick={() => changeStatus(+volunteer_id, 'APPOINTED')}
+                                                                    >
+                                                                        Appoint
+                                                                    </Button>
+                                                                }
+
+                                                                {
+                                                                    (['APPOINTED', 'DROPPED', 'EXPIRING'].includes(vpaStatus))
+                                                                    &&
+                                                                    (
+                                                                        <>
+                                                                            <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => {
+                                                                                setIsIdVisible(true);
+                                                                                setId(volunteer_id);
+                                                                            }}>
+                                                                                Download ID
+                                                                            </Button>
+                                                                            <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => {
+                                                                                setIsCertificateVisible(true);
+                                                                                setId(volunteer_id);
+                                                                            }}>
+                                                                                Download Certificate
+                                                                            </Button>
+                                                                            {/* <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
                                                                     ID Card
                                                                 </Button> */}
-                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
-                                                                    onClick={() => {
-                                                                        if (vpa_status == 'APPOINTED') {
-                                                                            setIsOperationVisible(true);
-                                                                            setId(volunteer_id);
-                                                                        } else {
-                                                                            changeStatus(volunteer_id, 'REAPPOINTED');
-                                                                        }
-                                                                    }}
-                                                                >
-                                                                    {vpa_status == 'APPOINTED' ? 'DROP' : 'RENEW'}
-                                                                </Button>
+                                                                            <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
+                                                                                onClick={() => {
+                                                                                    if (vpa_status == 'APPOINTED') {
+                                                                                        setIsOperationVisible(true);
+                                                                                        setId(volunteer_id);
+                                                                                    } else {
+                                                                                        changeStatus(+volunteer_id, 'REAPPOINTED');
+                                                                                    }
+                                                                                }}
+                                                                            >
+                                                                                {vpa_status == 'APPOINTED' ? 'DROP' : 'RENEW'}
+                                                                            </Button></>
+                                                                    )
+                                                                }
+
                                                                 <Link
                                                                     href={{
                                                                         pathname: '/volunteers/[id]',

@@ -110,11 +110,11 @@ export default function Personnel({ id = null }) {
                 resetMiddleName();
                 resetSuffix();
                 resetDateOfBirth();
-                resetGender();
-                resetRegion();
-                resetFieldOffice();
-                resetUserType();
-                resetPosition();
+                setGender(null);
+                setRegion(null);
+                setFieldOffice(null);
+                setUserType(null);
+                setPosition(null);
                 resetSeniorCitizen();
                 resetPwd();
                 resetEmailAddress();
@@ -368,7 +368,7 @@ export default function Personnel({ id = null }) {
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="senior_citizen" className="font-semibold text-gray-500">Senior Citizen</label>
                         <BooleanDropdown
                             id="senior_citizen"
@@ -379,7 +379,7 @@ export default function Personnel({ id = null }) {
                             isDisabled={true}
                         />
                         <p className="form-error-message">{errors.seniorCitizen}</p>
-                    </div>
+                    </div> */}
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="pwd" className="font-semibold text-gray-500">PWD</label>
                         <BooleanDropdown
