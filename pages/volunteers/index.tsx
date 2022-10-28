@@ -242,6 +242,7 @@ export default function Volunteers(props) {
                             'ENDORSED',
                             ...visibleToAll
                         ])
+                        setVpaStatus('COMPLETED')
                     }
                 } else {
                     // CSD
@@ -249,6 +250,7 @@ export default function Volunteers(props) {
                         'ENDORSED',
                         ...visibleToAll
                     ])
+                    setVpaStatus('ENDORSED')
                 }
             } else {
                 // NATIONAL DIRECTOR
@@ -286,9 +288,12 @@ export default function Volunteers(props) {
                     }
                 </div>
 
-                <Link href="/volunteers/create">
-                    <CreateButton>Add Applicant</CreateButton>
-                </Link>
+                {
+                    vpaStatus === 'APPLICANT' &&
+                    <Link href="/volunteers/create">
+                        <CreateButton>Add Applicant</CreateButton>
+                    </Link>
+                }
             </div>
 
             {
@@ -415,18 +420,23 @@ export default function Volunteers(props) {
                                                                     )
                                                                 }
 
-                                                                <Link
-                                                                    href={{
-                                                                        pathname: '/volunteers/[id]',
-                                                                        query: { id: volunteer_id },
-                                                                    }}
-                                                                >
-                                                                    <EditLink className="text-xs uppercase" />
-                                                                </Link>
-                                                                <DeleteLink
-                                                                    onClick={() => showConfirmation(volunteer_id)}
-                                                                    className="text-xs uppercase"
-                                                                />
+                                                                {
+                                                                    vpaStatus === 'APPLICANT' &&
+                                                                    <>
+                                                                        <Link
+                                                                            href={{
+                                                                                pathname: '/volunteers/[id]',
+                                                                                query: { id: volunteer_id },
+                                                                            }}
+                                                                        >
+                                                                            <EditLink className="text-xs uppercase" />
+                                                                        </Link>
+                                                                        <DeleteLink
+                                                                            onClick={() => showConfirmation(volunteer_id)}
+                                                                            className="text-xs uppercase"
+                                                                        />
+                                                                    </>
+                                                                }
                                                             </td>
                                                         </tr>
                                                     );

@@ -245,35 +245,35 @@ export const reports = [
             },
         ]
     },
-    {
-        label: 'FINANCIAL/MATERIAL SUPPORT OF REGIONAL OFFICE TO FIELD OFFICES',
-        options: [
-            {
-                label: 'TC ACTIVITIES',
-                value: 'SORTFO-TC',
-            },
-            {
-                label: 'RJ ACTIVITIES',
-                value: 'SORTFO-RJ',
-            },
-            {
-                label: 'VPA ACTIVITIES',
-                value: 'SORTFO-VPA',
-            },
-            {
-                label: 'GAD ACTIVITIES',
-                value: 'SORTFO-GAD',
-            },
-            {
-                label: 'PERSONS WITH DISABILITY (PWD) / SENIOR CITIZENS (SC)',
-                value: 'SORTFO-PWDSC',
-            },
-            {
-                label: 'OTHER ACTIVITIES (TRICON, REGIONAL/NATIONAL COMMITTEE MEETINGS, FIELD AUDIT, EXECON, ETC.',
-                value: 'SORTFO-OTHERS',
-            },
-        ]
-    },
+    // {
+    //     label: 'FINANCIAL/MATERIAL SUPPORT OF REGIONAL OFFICE TO FIELD OFFICES',
+    //     options: [
+    //         {
+    //             label: 'TC ACTIVITIES',
+    //             value: 'SORTFO-TC',
+    //         },
+    //         {
+    //             label: 'RJ ACTIVITIES',
+    //             value: 'SORTFO-RJ',
+    //         },
+    //         {
+    //             label: 'VPA ACTIVITIES',
+    //             value: 'SORTFO-VPA',
+    //         },
+    //         {
+    //             label: 'GAD ACTIVITIES',
+    //             value: 'SORTFO-GAD',
+    //         },
+    //         {
+    //             label: 'PERSONS WITH DISABILITY (PWD) / SENIOR CITIZENS (SC)',
+    //             value: 'SORTFO-PWDSC',
+    //         },
+    //         {
+    //             label: 'OTHER ACTIVITIES (TRICON, REGIONAL/NATIONAL COMMITTEE MEETINGS, FIELD AUDIT, EXECON, ETC.',
+    //             value: 'SORTFO-OTHERS',
+    //         },
+    //     ]
+    // },
 ];
 
 export const summaryFormReports = [
@@ -423,6 +423,35 @@ export const regionalReports = [
     {
         label: 'Table VI.A.2',
         value: 'TableVIA2Regional',
+    },
+    {
+        label: 'FINANCIAL/MATERIAL SUPPORT OF REGIONAL OFFICE TO FIELD OFFICES',
+        options: [
+            {
+                label: 'TC ACTIVITIES',
+                value: 'SORTFO-TC',
+            },
+            {
+                label: 'RJ ACTIVITIES',
+                value: 'SORTFO-RJ',
+            },
+            {
+                label: 'VPA ACTIVITIES',
+                value: 'SORTFO-VPA',
+            },
+            {
+                label: 'GAD ACTIVITIES',
+                value: 'SORTFO-GAD',
+            },
+            {
+                label: 'PERSONS WITH DISABILITY (PWD) / SENIOR CITIZENS (SC)',
+                value: 'SORTFO-PWDSC',
+            },
+            {
+                label: 'OTHER ACTIVITIES (TRICON, REGIONAL/NATIONAL COMMITTEE MEETINGS, FIELD AUDIT, EXECON, ETC.',
+                value: 'SORTFO-OTHERS',
+            },
+        ]
     },
 ];
 

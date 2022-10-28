@@ -9,7 +9,7 @@ import Button from '../../components/partials/Button';
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
 import SupportTypeDropdown from '../../components/partials/dropdowns/SupportTypeDropdown';
-import SpecialAssignmentSubTypeDropdown from '../../components/partials/dropdowns/SpecialAssignmentSubTypeDropdown';
+// import SpecialAssignmentSubTypeDropdown from '../../components/partials/dropdowns/SpecialAssignmentSubTypeDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -25,7 +25,8 @@ export default function SupportOfRegion({ id = null }) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
     const { value: category, setValue: setCategory } = useInput('');
-    const { value: subCategory, setValue: setSubCategory } = useInput('');
+    // const { value: subCategory, setValue: setSubCategory } = useInput('');
+    // const { value: subCategory, setValue: setSubCategory } = useInput('');
 
     const { value: particulars, bind: bindParticulars, reset: resetParticulars } = useInput('');
     const { value: amount, setValue: setAmount, reset: resetAmount } = useInput('');
@@ -67,7 +68,7 @@ export default function SupportOfRegion({ id = null }) {
                 setRegion(null);
                 setFieldOffice(null);
                 setCategory(null);
-                setSubCategory(null);
+                // setSubCategory(null);
                 resetDate();
                 resetRemarks();
                 resetParticulars();
@@ -94,7 +95,8 @@ export default function SupportOfRegion({ id = null }) {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
 
             category: category && (typeof category === 'object' ? category.value : category),
-            subCategory: subCategory && (typeof subCategory === 'object' ? subCategory.value : subCategory),
+            // subCategory: subCategory && (typeof subCategory === 'object' ? subCategory.value : subCategory),
+            subCategory: 'regional',
 
             particulars,
             amount,
@@ -191,7 +193,7 @@ export default function SupportOfRegion({ id = null }) {
                         />
                         <p className="form-error-message">{errors.category}</p>
                     </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="subCategory" className="font-semibold text-gray-500">Sub Type</label>
                         <SpecialAssignmentSubTypeDropdown
                             id="subCategory"
@@ -202,10 +204,7 @@ export default function SupportOfRegion({ id = null }) {
                             hasError={errors.subCategory}
                         />
                         <p className="form-error-message">{errors.subCategory}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
+                    </div> */}
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="particulars" className="font-semibold text-gray-500">Particulars</label>
                         <Input
@@ -216,6 +215,9 @@ export default function SupportOfRegion({ id = null }) {
                         />
                         <p className="form-error-message">{errors.particulars}</p>
                     </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="amount" className="font-semibold text-gray-500">Amount</label>
                         <Input
@@ -232,9 +234,6 @@ export default function SupportOfRegion({ id = null }) {
                         />
                         <p className="form-error-message">{errors.amount}</p>
                     </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="attributableCost" className="font-semibold text-gray-500">Attributable Cost</label>
                         <Input
@@ -251,6 +250,9 @@ export default function SupportOfRegion({ id = null }) {
                         />
                         <p className="form-error-message">{errors.attributableCost}</p>
                     </div>
+                </div>
+
+                <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="totalAmount" className="font-semibold text-gray-500">Total Amount</label>
                         <Input
@@ -262,9 +264,6 @@ export default function SupportOfRegion({ id = null }) {
                         />
                         <p className="form-error-message">{errors.totalAmount}</p>
                     </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="date" className="font-semibold text-gray-500">Date</label>
                         <Input
@@ -275,7 +274,10 @@ export default function SupportOfRegion({ id = null }) {
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
                         <Input
                             type="text"
