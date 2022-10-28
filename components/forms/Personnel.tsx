@@ -15,6 +15,7 @@ import BooleanDropdown from '../../components/partials/dropdowns/BooleanDropdown
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import { getAge } from '../../utils/date';
+import dayjs from 'dayjs'
 
 export default function Personnel({ id = null }) {
     const router = useRouter();
@@ -79,7 +80,7 @@ export default function Personnel({ id = null }) {
             setContactNumber(contact_number);
             setPosition(position_id);
             setSuffix(suffix);
-            setDateOfBirth(date_of_birth);
+            setDateOfBirth(dayjs(date_of_birth).format('YYYY-MM-DD'));
             setGender(gender);
             setRegion(region_id);
             setFieldOffice(field_office_id);
@@ -278,6 +279,7 @@ export default function Personnel({ id = null }) {
                         <Input
                             type="date"
                             id="date_of_birth"
+                            value={dateOfBirth}
                             onChange={e => {
                                 const { value } = e.target;
                                 const age = getAge(value);
