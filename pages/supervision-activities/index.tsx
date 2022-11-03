@@ -3,29 +3,33 @@ import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
-import dayjs from 'dayjs';
-
+import Pagination from '../../components/partials/Pagination';
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
+import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 
 export default function SupervisionActivities() {
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
+    const [pageNo, setPageNo] = useState(1);
+
+    // On page change callback
+    const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getSupervisionActivities = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/volunteer-supervision/list`);
+    const getSupervisionActivities = (pageNo: number) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/volunteer-supervision/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
         data: response,
         refetch,
     } = useQuery(
-        'supervision-activities',
-        getSupervisionActivities,
+        ['supervision-activities', pageNo],
+        () => getSupervisionActivities(pageNo),
         {
             // initialData: props.quarters,
             // retry: false,
@@ -69,7 +73,7 @@ export default function SupervisionActivities() {
 
             {
                 isLoading
-                    ? <TableLoader headers={['Assistance Received', 'Community Resources Tapped', 'Remarks', '']} rowCount={pageLength} />
+                    ? <TableLoader headers={['Region', 'Field Office', 'Volunteer', 'Clients Supervised', 'Community Resources Tapped', 'Assistance Received', 'Remarks', '']} rowCount={pageLength} />
                     : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
                         ? <Block />
                         : (
@@ -78,30 +82,52 @@ export default function SupervisionActivities() {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
-                                                <th className="table-header w-auto whitespace-nowrap">Assistance Received</th>
+                                                <th className="table-header w-auto whitespace-nowrap">Region</th>
+                                                <th className="table-header w-auto whitespace-nowrap">Field Office</th>
+                                                <th className="table-header w-auto whitespace-nowrap">Volunteer</th>
+                                                <th className="table-header w-auto whitespace-nowrap">Clients Supervised</th>
                                                 <th className="table-header w-auto whitespace-nowrap">Community Resources Tapped</th>
+                                                <th className="table-header w-auto whitespace-nowrap">Assistance Received</th>
                                                 <th className="table-header w-auto whitespace-nowrap">Remarks</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {
-                                                response.data.data.map(row => {
+                                                response.data.data.items.map(row => {
                                                     const {
-                                                        volunteerSupervisionsId,
-                                                        communityResourcesTapped,
-                                                        assistanceReceived,
+                                                        region,
+                                                        field_office,
+                                                        first_name,
+                                                        middle_name,
+                                                        last_name,
+                                                        clients,
+                                                        volunteer_supervisions_id: id,
+                                                        community_resources_tapped,
+                                                        assistance_received,
                                                         remarks,
                                                     } = row;
 
                                                     return (
-                                                        <tr key={volunteerSupervisionsId} className="">
-                                                            <td className="table-data">{communityResourcesTapped}</td>
-                                                            <td className="table-data">{assistanceReceived}</td>
+                                                        <tr key={id} className="">
+                                                            <td className="table-data">{region}</td>
+                                                            <td className="table-data">{field_office}</td>
+                                                            <td className="table-data">{`${last_name}, ${first_name} ${middle_name || ''}`}</td>
+                                                            <td className="table-data">{clients.map(client => `${client.first_name} ${client.last_name}`).join(', ')}</td>
+                                                            <td className="table-data">{community_resources_tapped}</td>
+                                                            <td className="table-data">{assistance_received}</td>
                                                             <td className="table-data">{remarks}</td>
                                                             <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/supervision-activities/[id]',
+                                                                        query: { id },
+                                                                    }}
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
                                                                 <DeleteLink
-                                                                    onClick={() => showConfirmation(volunteerSupervisionsId)}
+                                                                    onClick={() => showConfirmation(id)}
                                                                     className="text-xs uppercase"
                                                                 />
                                                             </td>
@@ -112,6 +138,15 @@ export default function SupervisionActivities() {
                                         </tbody>
                                     </table>
                                 </div>
+
+                                <Pagination
+                                    itemCount={response?.data?.data?.itemCount}
+                                    itemLength={response?.data?.data?.items?.length}
+                                    pageNo={pageNo}
+                                    pageLength={pageLength}
+                                    pageCount={response?.data?.data?.pageCount}
+                                    onPageChange={changePage}
+                                />
                             </>
                         )
             }

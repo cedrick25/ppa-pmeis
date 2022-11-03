@@ -19,7 +19,7 @@ import { validate } from '../../utils/validation';
 import { getAge } from '../../utils/date';
 import dayjs from 'dayjs';
 
-export default function Volunteer({ id = null }) {
+export default function Volunteer({ id = null }: { id?: number | null }) {
     const router = useRouter();
     const { data: session } = useSession();
 

@@ -2,6 +2,7 @@ import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from 'react-query';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
@@ -15,7 +16,8 @@ import ClientDropdown from '../../components/partials/dropdowns/ClientDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
-export default function SupervisionActivities({ id = null }) {
+export default function SupervisionActivities({ id = null }: { id?: number | null }) {
+    const router = useRouter();
     const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});
@@ -30,9 +32,9 @@ export default function SupervisionActivities({ id = null }) {
     const { value: volunteer, setValue: setVolunteer } = useInput('');
     const { value: servicesRendered, setValue: setServicesRendered } = useInput('');
     const { value: clients, setValue: setClients } = useInput('');
-    const { value: assistanceReceived, bind: bindAssistanceReceived, reset: resetAssistanceReceived } = useInput('');
-    const { value: communityResourcesTapped, bind: bindResourcesTapped, reset: resetResourcesTapped } = useInput('');
-    const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
+    const { value: assistanceReceived, bind: bindAssistanceReceived, setValue: setAssistanceReceived, reset: resetAssistanceReceived } = useInput('');
+    const { value: communityResourcesTapped, bind: bindResourcesTapped, setValue: setResourcesTapped, reset: resetResourcesTapped } = useInput('');
+    const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
 
 
     useEffect(() => {
@@ -46,6 +48,44 @@ export default function SupervisionActivities({ id = null }) {
             }
         }
     }, [session]);
+
+    const {
+        isLoading,
+    } = useQuery('volunteer', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/volunteer-supervision/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                // volunteerSupervisionsId,
+                volunteer_id,
+                clients,
+                services_rendered_id,
+                community_resources_tapped,
+                assistance_received,
+                remarks,
+                region_id,
+                field_office_id,
+                year,
+                quarter_id,
+            } = response.data.data;
+
+            setQuarter(quarter_id);
+            setYear(year);
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setVolunteer(volunteer_id)
+            setServicesRendered(services_rendered_id)
+            setClients(clients.map(client => ({
+                label: `${client.last_name}, ${client.first_name}`,
+                value: client.client_id,
+            })))
+            setAssistanceReceived(assistance_received)
+            setResourcesTapped(community_resources_tapped)
+            setRemarks(remarks)
+        },
+        onError: () => router.push('/supervision-activities'),
+    });
+
 
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
@@ -86,6 +126,25 @@ export default function SupervisionActivities({ id = null }) {
         },
     });
 
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/volunteer-supervision/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Activity has been updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
+                }
+            }
+        },
+    });
+
     const onFormSubmit = e => {
         e.preventDefault();
 
@@ -117,7 +176,9 @@ export default function SupervisionActivities({ id = null }) {
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
