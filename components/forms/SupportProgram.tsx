@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
-import { useMutation } from 'react-query';
+import { useQuery, useMutation } from 'react-query';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
@@ -14,6 +14,7 @@ import VolunteerDropdown from '../../components/partials/dropdowns/VolunteerDrop
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import ProgramDropdown from '../../components/partials/dropdowns/ProgramDropdown';
+import dayjs from 'dayjs'
 
 export default function ProcessesConducted({ id = null }) {
     const router = useRouter();
@@ -29,13 +30,13 @@ export default function ProcessesConducted({ id = null }) {
     const { value: type, setValue: setType } = useInput('');
     const { value: person, setValue: setPerson } = useInput('');
 
-    const { value: program, setValue: setProgram, reset: resetProgram } = useInput('');
-    const { value: activity, bind: bindActivity, reset: resetActivity } = useInput('');
+    const { value: program, setValue: setProgram } = useInput('');
+    const { value: activity, bind: bindActivity, setValue: setActivity, reset: resetActivity } = useInput('');
 
-    const { value: date, bind: bindDate, reset: resetDate } = useInput('');
-    const { value: venue, bind: bindVenue, reset: resetVenue } = useInput('');
+    const { value: date, bind: bindDate, setValue: setDate, reset: resetDate } = useInput('');
+    const { value: venue, bind: bindVenue, setValue: setVenue, reset: resetVenue } = useInput('');
 
-    const { value: assistanceRendered, bind: bindAssistanceRendered, reset: resetAssistanceRendered } = useInput('');
+    const { value: assistanceRendered, bind: bindAssistanceRendered, setValue: setAssistanceRendered, reset: resetAssistanceRendered } = useInput('');
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -48,6 +49,37 @@ export default function ProcessesConducted({ id = null }) {
             }
         }
     }, [session]);
+
+    const {
+        isLoading,
+    } = useQuery('volunteer', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/id-support/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                type,
+                vpaPersonnelId,
+                program,
+                regionId,
+                fieldOfficeId,
+                activity,
+                date,
+                venue,
+                assistanceRendered,
+            } = response.data.data;
+
+            setRegion(regionId);
+            setFieldOffice(fieldOfficeId);
+            setType(type);
+            setPerson(vpaPersonnelId);
+            setProgram(program);
+            setActivity(activity);
+            setDate(dayjs(date).format('YYYY-MM-DD'));
+            setVenue(venue);
+            setAssistanceRendered(assistanceRendered);
+        },
+        onError: () => router.push('/support-programs'),
+    });
 
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);

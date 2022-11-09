@@ -75,7 +75,7 @@ export default function Client({ id = null }) {
             setMiddleName(middle_name);
             setLastName(last_name);
             setSuffix(suffix);
-            setDateOfBirth(dayjs(date_of_birth).format('YYYY-MM-DD'),);
+            setDateOfBirth(dayjs(date_of_birth).format('YYYY-MM-DD'));
             setGender(gender);
             setClientType(client_type_id);
             setOffenseCategory(offense_category);

@@ -14,6 +14,7 @@ import ServicesRenderedDropdown from '../../components/partials/dropdowns/Servic
 import VenueDropdown from '../../components/partials/dropdowns/VenueDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
+import dayjs from 'dayjs'
 
 export default function AssociationActivities({ id = null }) {
     const { data: session } = useSession();
@@ -27,13 +28,13 @@ export default function AssociationActivities({ id = null }) {
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
     const { value: volunteer, setValue: setVolunteer } = useInput('');
-    const { value: role, bind: bindRole, reset: resetRole } = useInput('');
+    const { value: role, bind: bindRole, reset: resetRole, setValue: setRole } = useInput('');
     const { value: servicesRendered, setValue: setServicesRendered } = useInput('');
-    const { value: venueDate, bind: bindVenueDate, reset: resetVenueDate } = useInput('');
+    const { value: venueDate, bind: bindVenueDate, reset: resetVenueDate, setValue: setVenueDate } = useInput('');
     const { value: venue, setValue: setVenue } = useInput('');
-    const { value: assistanceReceived, bind: bindAssistanceReceived, reset: resetAssistanceReceived } = useInput('');
-    const { value: communityResourcesTapped, bind: bindResourcesTapped, reset: resetResourcesTapped } = useInput('');
-    const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
+    const { value: assistanceReceived, bind: bindAssistanceReceived, reset: resetAssistanceReceived, setValue: setAssistanceReceived } = useInput('');
+    const { value: communityResourcesTapped, bind: bindResourcesTapped, reset: resetResourcesTapped, setValue: setResourcesTapped } = useInput('');
+    const { value: remarks, bind: bindRemarks, reset: resetRemarks, setValue: setRemarks } = useInput('');
 
 
     useEffect(() => {
@@ -47,6 +48,44 @@ export default function AssociationActivities({ id = null }) {
             }
         }
     }, [session]);
+
+    const {
+        isLoading,
+    } = useQuery('association-activity', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/vpa-association-initiated-ctivity/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                // vpa_association_initiated_activity_id,
+                service_rendered_id,
+                venue_date,
+                venue_id,
+                volunteer_id,
+                role,
+                crd_resources_tapped,
+                crd_assistance_received,
+                remarks,
+                field_office_id,
+                quarter_id,
+                region_id,
+                year,
+            } = response.data.data;
+
+            setQuarter(quarter_id);
+            setYear(year);
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setVolunteer(volunteer_id)
+            setServicesRendered(service_rendered_id)
+            setRole(role)
+            setVenue(venue_id)
+            setVenueDate(dayjs(venue_date).format('YYYY-MM-DD'))
+            setAssistanceReceived(crd_assistance_received)
+            setResourcesTapped(crd_resources_tapped)
+            setRemarks(remarks)
+        },
+        onError: () => router.push('/supervision-activities'),
+    });
 
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
@@ -89,6 +128,25 @@ export default function AssociationActivities({ id = null }) {
         },
     });
 
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/vpa-association-initiated-ctivity/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Activity has been updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
+                }
+            }
+        },
+    });
+
     const onFormSubmit = e => {
         e.preventDefault();
 
@@ -123,7 +181,9 @@ export default function AssociationActivities({ id = null }) {
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -153,6 +213,7 @@ export default function AssociationActivities({ id = null }) {
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -169,6 +230,7 @@ export default function AssociationActivities({ id = null }) {
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
                                 isDisabled={!region}
+                                isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
@@ -186,6 +248,7 @@ export default function AssociationActivities({ id = null }) {
                                 setQuarter(null);
                             }}
                             hasError={errors.year}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.year}</p>
                     </div>
@@ -197,6 +260,7 @@ export default function AssociationActivities({ id = null }) {
                             value={quarter}
                             onChange={setQuarter}
                             hasError={errors.quarter}
+                            isLoading={isLoading}
                             isDisabled={!year}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
@@ -212,6 +276,7 @@ export default function AssociationActivities({ id = null }) {
                             value={volunteer}
                             onChange={setVolunteer}
                             hasError={errors.volunteer}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.volunteer}</p>
                     </div>
@@ -222,6 +287,7 @@ export default function AssociationActivities({ id = null }) {
                             id="role"
                             {...bindRole}
                             hasError={errors.role}
+                            isLoading={isLoading}
                             required
                         />
                         <p className="form-error-message">{errors.role}</p>
@@ -236,6 +302,7 @@ export default function AssociationActivities({ id = null }) {
                             value={servicesRendered}
                             onChange={setServicesRendered}
                             hasError={errors.servicesRendered}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.servicesRendered}</p>
                     </div>
@@ -249,6 +316,7 @@ export default function AssociationActivities({ id = null }) {
                             id="venueDate"
                             {...bindVenueDate}
                             hasError={errors.venueDate}
+                            isLoading={isLoading}
                             required
                         />
                         <p className="form-error-message">{errors.venueDate}</p>
@@ -260,6 +328,7 @@ export default function AssociationActivities({ id = null }) {
                             value={venue}
                             onChange={setVenue}
                             hasError={errors.venue}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.venue}</p>
                     </div>
@@ -273,6 +342,7 @@ export default function AssociationActivities({ id = null }) {
                             id="resourcesTapped"
                             {...bindResourcesTapped}
                             hasError={errors.resourcesTapped}
+                            isLoading={isLoading}
                             required
                         />
                         <p className="form-error-message">{errors.resourcesTapped}</p>
@@ -284,6 +354,7 @@ export default function AssociationActivities({ id = null }) {
                             id="assistanceReceived"
                             {...bindAssistanceReceived}
                             hasError={errors.assistanceReceived}
+                            isLoading={isLoading}
                             required
                         />
                         <p className="form-error-message">{errors.assistanceReceived}</p>
@@ -298,6 +369,7 @@ export default function AssociationActivities({ id = null }) {
                             id="remarks"
                             {...bindRemarks}
                             hasError={errors.remarks}
+                            isLoading={isLoading}
                             required
                         />
                         <p className="form-error-message">{errors.remarks}</p>

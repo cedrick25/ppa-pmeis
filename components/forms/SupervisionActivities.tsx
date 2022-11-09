@@ -51,7 +51,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
 
     const {
         isLoading,
-    } = useQuery('volunteer', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/volunteer-supervision/by/id/${id}`), {
+    } = useQuery('supervision-activity', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/volunteer-supervision/by/id/${id}`), {
         enabled: !!id,
         // retry: false,
         onSuccess: response => {
@@ -208,6 +208,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -224,6 +225,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
                                 isDisabled={!region}
+                                isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
@@ -241,6 +243,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                                 setQuarter(null);
                             }}
                             hasError={errors.year}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.year}</p>
                     </div>
@@ -253,6 +256,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             onChange={setQuarter}
                             hasError={errors.quarter}
                             isDisabled={!year}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
@@ -267,6 +271,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             value={volunteer}
                             onChange={setVolunteer}
                             hasError={errors.volunteer}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.volunteer}</p>
                     </div>
@@ -277,6 +282,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             value={servicesRendered}
                             onChange={setServicesRendered}
                             hasError={errors.servicesRendered}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.servicesRendered}</p>
                     </div>
@@ -291,6 +297,8 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             value={clients}
                             onChange={setClients}
                             hasError={errors.clients}
+                            isLoading={isLoading}
+                            required
                         />
                         <p className="form-error-message">{errors.clients}</p>
                     </div>
@@ -304,6 +312,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             id="resourcesTapped"
                             {...bindResourcesTapped}
                             hasError={errors.resourcesTapped}
+                            isLoading={isLoading}
                             required
                         />
                         <p className="form-error-message">{errors.resourcesTapped}</p>
@@ -315,6 +324,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             id="assistanceReceived"
                             {...bindAssistanceReceived}
                             hasError={errors.assistanceReceived}
+                            isLoading={isLoading}
                             required
                         />
                         <p className="form-error-message">{errors.assistanceReceived}</p>
@@ -329,6 +339,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             id="remarks"
                             {...bindRemarks}
                             hasError={errors.remarks}
+                            isLoading={isLoading}
                             required
                         />
                         <p className="form-error-message">{errors.remarks}</p>

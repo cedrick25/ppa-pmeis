@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from 'react-query';
 import axios from 'axios';
+import dayjs from 'dayjs';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
 import Pagination from '../../components/partials/Pagination';
@@ -73,7 +74,7 @@ export default function SupervisionActivities() {
 
             {
                 isLoading
-                    ? <TableLoader headers={['Region', 'Field Office', 'Volunteer', 'Clients Supervised', 'Community Resources Tapped', 'Assistance Received', 'Remarks', '']} rowCount={pageLength} />
+                    ? <TableLoader headers={['Region', 'Field Office', 'Volunteer', 'Clients Supervised', 'Community Resources Tapped', 'Assistance Received', 'Remarks', 'Date Updated', 'Date Created', '']} rowCount={pageLength} />
                     : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
                         ? <Block />
                         : (
@@ -89,6 +90,8 @@ export default function SupervisionActivities() {
                                                 <th className="table-header w-auto whitespace-nowrap">Community Resources Tapped</th>
                                                 <th className="table-header w-auto whitespace-nowrap">Assistance Received</th>
                                                 <th className="table-header w-auto whitespace-nowrap">Remarks</th>
+                                                <th className="table-header w-auto whitespace-nowrap">Date Updated</th>
+                                                <th className="table-header w-auto whitespace-nowrap">Date Created</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
@@ -106,6 +109,8 @@ export default function SupervisionActivities() {
                                                         community_resources_tapped,
                                                         assistance_received,
                                                         remarks,
+                                                        updated_at,
+                                                        created_at,
                                                     } = row;
 
                                                     return (
@@ -117,6 +122,8 @@ export default function SupervisionActivities() {
                                                             <td className="table-data">{community_resources_tapped}</td>
                                                             <td className="table-data">{assistance_received}</td>
                                                             <td className="table-data">{remarks}</td>
+                                                            <td className="table-data">{updated_at ? `${dayjs(updated_at).format('MMM DD, YYYY h:mm A')}` : 'None'}</td>
+                                                            <td className="table-data">{`${dayjs(created_at).format('MMM DD, YYYY h:mm A')}`}</td>
                                                             <td className="table-data table-controls">
                                                                 <Link
                                                                     href={{

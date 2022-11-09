@@ -24,7 +24,7 @@ export default function SpecialAssignment(props) {
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/support-of-region/list`);
+    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/support-of-region/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
@@ -53,7 +53,7 @@ export default function SpecialAssignment(props) {
         setIsModalVisible(true);
     };
 
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/support-of-region/delete/${id}`), {
+    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL} / api / volunteerism / support - of - region / delete /${id}`), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setModalState('SUCCESS');
@@ -103,27 +103,42 @@ export default function SpecialAssignment(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
+                                                <th className="table-header w-72 whitespace-nowrap">Region</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Fied Office</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Particulars</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Amount</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Attributable Cost</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Total Amount</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Remarks</th>
+                                                <th className="table-header w-auto whitespace-nowrap">Date Created</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {
-                                                response.data.data.map(row => {
+                                                response.data.data.items.map(row => {
                                                     const {
                                                         id,
+                                                        region,
+                                                        field_office,
                                                         particulars,
-                                                        totalAmount,
+                                                        amount,
+                                                        attributable_cost,
+                                                        total_amount,
                                                         remarks,
+                                                        created_at,
                                                     } = row;
 
                                                     return (
                                                         <tr key={id} className="">
+                                                            <td className="table-data">{region}</td>
+                                                            <td className="table-data">{field_office}</td>
                                                             <td className="table-data">{particulars}</td>
-                                                            <td className="table-data">{totalAmount}</td>
+                                                            <td className="table-data">{amount}</td>
+                                                            <td className="table-data">{attributable_cost}</td>
+                                                            <td className="table-data">{total_amount}</td>
                                                             <td className="table-data">{remarks}</td>
+                                                            <td className="table-data">{`${dayjs(created_at).format('MMM DD, YYYY h:mm A')}`}</td>
                                                             <td className="table-data table-controls">
                                                                 <DeleteLink
                                                                     onClick={() => showConfirmation(id)}
@@ -138,14 +153,14 @@ export default function SpecialAssignment(props) {
                                     </table>
                                 </div>
 
-                                {/* <Pagination
+                                <Pagination
                                     itemCount={response?.data?.data?.itemCount}
                                     itemLength={response?.data?.data?.items?.length}
                                     pageNo={pageNo}
                                     pageLength={pageLength}
                                     pageCount={response?.data?.data?.pageCount}
                                     onPageChange={changePage}
-                                /> */}
+                                />
                             </>
                         )
             }
