@@ -58,25 +58,25 @@ export default function ProcessesConducted({ id = null }) {
         onSuccess: response => {
             const {
                 type,
-                vpaPersonnelId,
+                vpa_personnel_id,
                 program,
-                regionId,
-                fieldOfficeId,
+                region_id,
+                field_office_id,
                 activity,
                 date,
                 venue,
-                assistanceRendered,
+                assistance_rendered,
             } = response.data.data;
 
-            setRegion(regionId);
-            setFieldOffice(fieldOfficeId);
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
             setType(type);
-            setPerson(vpaPersonnelId);
+            setPerson(vpa_personnel_id);
             setProgram(program);
             setActivity(activity);
             setDate(dayjs(date).format('YYYY-MM-DD'));
             setVenue(venue);
-            setAssistanceRendered(assistanceRendered);
+            setAssistanceRendered(assistance_rendered);
         },
         onError: () => router.push('/support-programs'),
     });

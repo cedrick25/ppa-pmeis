@@ -96,7 +96,7 @@ export default function SpecialAssignment(props) {
                         'Remarks',
                         // '',
                     ]} rowCount={pageLength} />
-                    : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
+                    : isError || !response?.data?.data || response?.data?.data?.filter(row => row.type === 'VPA').length <= 0
                         ? <Block />
                         : (
                             <>
@@ -107,27 +107,35 @@ export default function SpecialAssignment(props) {
                                                 <th className="table-header w-72 whitespace-nowrap">Date</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Category</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Title</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Participant</th>
+                                                <th className="table-header w-72 whitespace-nowrap">In-House</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Out-House</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Remarks</th>
                                                 {/* <th className="table-header w-auto"></th> */}
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {
-                                                response.data.data.map(row => {
+                                                response.data.data.filter(row => row.type === 'VPA').map(row => {
                                                     const {
                                                         capabilityBuildingId: id,
                                                         date,
                                                         subtype,
                                                         title,
+                                                        names,
+                                                        tcInHouse,
+                                                        tcOutHouse,
                                                         remarks,
                                                     } = row;
 
                                                     return (
-                                                        row.type === 'VPA' &&
                                                         <tr key={id} className="">
                                                             <td className="table-data">{dayjs(date).format('MMM DD, YYYY h:mm A')}</td>
                                                             <td className="table-data">{subtype}</td>
                                                             <td className="table-data">{title}</td>
+                                                            <td className="table-data">{names}</td>
+                                                            <td className="table-data">{tcInHouse}</td>
+                                                            <td className="table-data">{tcOutHouse}</td>
                                                             <td className="table-data">{remarks}</td>
                                                             {/* <td className="table-data table-controls">
                                                                 <DeleteLink

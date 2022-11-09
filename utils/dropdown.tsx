@@ -732,6 +732,21 @@ export const locationOfTrainings = [
     },
 ];
 
+export const inHouseTypes = [
+    {
+        'label': 'RO',
+        'value': 'RO',
+    },
+    {
+        'label': 'CO',
+        'value': 'CO',
+    },
+    {
+        'label': 'FO',
+        'value': 'FO',
+    },
+];
+
 export const relatedActivities = [
     {
         'label': 'Community Service',

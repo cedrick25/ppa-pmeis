@@ -14,6 +14,7 @@ import LocationOfTrainingDropdown from '../../components/partials/dropdowns/Loca
 import VolunteerDropdown from '../../components/partials/dropdowns/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
+import InHouseTypeDropdown from '../partials/dropdowns/InHouseTypeDropdown';
 
 export default function CBVpa({ id = null }) {
     const router = useRouter();
@@ -49,6 +50,8 @@ export default function CBVpa({ id = null }) {
     const { value: startDate, bind: bindStartDate, reset: resetStartDate } = useInput('');
     const { value: endDate, bind: bindEndDate, reset: resetEndDate } = useInput('');
     const { value: noOfTrainingHours, setValue: setNoOfTrainingHours, reset: resetNoOfTrainingHours } = useInput('');
+    const { value: inHouse, setValue: setInHouse } = useInput('');
+    const { value: outHouse, bind: bindOutHouse, setValue: setOutHouse, reset: resetOutHouse } = useInput('');
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -86,6 +89,8 @@ export default function CBVpa({ id = null }) {
                 resetEndDate();
                 resetNoOfTrainingHours();
                 setParticipants([participant])
+                setInHouse(null)
+                resetOutHouse()
 
             } else {
                 setStatus('Error');
@@ -108,8 +113,8 @@ export default function CBVpa({ id = null }) {
             subtype: subtype && (typeof subtype === 'object' ? subtype.value : subtype),
             title,
             noOfTrainingHours,
-            tcInHouse: locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'In-House' : locationOfTraining === 'In-House'),
-            tcOutHouse: locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'Out-House' : locationOfTraining === 'Out-House'),
+            tcInHouse: (locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'In-House' : locationOfTraining === 'In-House')) && (inHouse && (typeof inHouse === 'object' ? inHouse.value : inHouse)),
+            tcOutHouse: (locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'Out-House' : locationOfTraining === 'Out-House')) && outHouse,
             startDate,
             endDate,
             participants,
@@ -125,6 +130,8 @@ export default function CBVpa({ id = null }) {
             ['startDate', startDate, 'required'],
             ['endDate', endDate, 'required'],
             ['noOfTrainingHours', noOfTrainingHours, 'required'],
+            ['inHouse', inHouse, (locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'In-House' : locationOfTraining === 'In-House')) ? 'required' : null],
+            ['outHouse', outHouse, (locationOfTraining && (typeof locationOfTraining === 'object' ? locationOfTraining.value === 'Out-House' : locationOfTraining === 'Out-House')) ? 'required' : null],
         ];
 
         if (participants) {
@@ -239,6 +246,40 @@ export default function CBVpa({ id = null }) {
                         />
                         <p className="form-error-message">{errors.noOfTrainingHours}</p>
                     </div>
+                </div>
+                <div className="md:flex md:space-x-5">
+                    {
+                        (locationOfTraining && (locationOfTraining === 'In-House' || locationOfTraining.value === 'In-House')
+                            &&
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="inHouse" className="font-semibold text-gray-500">Indicate if RO / CO / FO</label>
+                                <InHouseTypeDropdown
+                                    id="inHouse"
+                                    value={inHouse}
+                                    onChange={e => {
+                                        setInHouse(e);
+                                    }}
+                                    hasError={errors.inHouse}
+                                />
+                                <p className="form-error-message">{errors.inHouse}</p>
+                            </div>
+                        )
+                    }
+                    {
+                        (locationOfTraining && (locationOfTraining === 'Out-House' || locationOfTraining.value === 'Out-House')
+                            &&
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="outHouse" className="font-semibold text-gray-500">Name of Agency / Organization</label>
+                                <Input
+                                    type="text"
+                                    id="outHouse"
+                                    {...bindOutHouse}
+                                    hasError={errors.outHouse}
+                                />
+                                <p className="form-error-message">{errors.outHouse}</p>
+                            </div>
+                        )
+                    }
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
