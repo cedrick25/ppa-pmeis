@@ -52,7 +52,7 @@ export default function ProcessesConducted({ id = null }) {
 
     const {
         isLoading,
-    } = useQuery('volunteer', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/id-support/by/id/${id}`), {
+    } = useQuery('support-program', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/id-support/by/id/${id}`), {
         enabled: !!id,
         // retry: false,
         onSuccess: response => {
@@ -90,6 +90,25 @@ export default function ProcessesConducted({ id = null }) {
             callback();
         }
     };
+
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/id-support/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Support Program has been Updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
+                }
+            }
+        },
+    });
 
     const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/id-support/create`, data), {
         onSuccess: res => {
@@ -149,7 +168,9 @@ export default function ProcessesConducted({ id = null }) {
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -195,6 +216,7 @@ export default function ProcessesConducted({ id = null }) {
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
                                 isDisabled={!region}
+                                isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
@@ -212,6 +234,7 @@ export default function ProcessesConducted({ id = null }) {
                                 setPerson(null);
                             }}
                             hasError={errors.type}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.type}</p>
                     </div>
@@ -251,6 +274,7 @@ export default function ProcessesConducted({ id = null }) {
                                 setProgram(e);
                             }}
                             hasError={errors.program}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.program}</p>
                     </div>
@@ -261,6 +285,7 @@ export default function ProcessesConducted({ id = null }) {
                             id="activity"
                             {...bindActivity}
                             hasError={errors.activity}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.activity}</p>
                     </div>
@@ -274,6 +299,7 @@ export default function ProcessesConducted({ id = null }) {
                             id="date"
                             {...bindDate}
                             hasError={errors.date}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
@@ -284,6 +310,7 @@ export default function ProcessesConducted({ id = null }) {
                             id="venue"
                             {...bindVenue}
                             hasError={errors.venue}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.venue}</p>
                     </div>
@@ -297,6 +324,7 @@ export default function ProcessesConducted({ id = null }) {
                             id="assistanceRendered"
                             {...bindAssistanceRendered}
                             hasError={errors.assistanceRendered}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.assistanceRendered}</p>
                     </div>

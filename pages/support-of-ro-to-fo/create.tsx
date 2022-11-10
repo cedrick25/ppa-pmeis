@@ -3,19 +3,19 @@ import Form from '../../components/forms/SupportOfRegion';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 
-export default function CreateInformationDissemination() {
+export default function CreateSupport() {
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/support-of-ro-to-fo">
-                    <span className="link font-bold p-0 text-emerald-600">FINANCIAL/ MATERIAL SUPPORT OF REGIONAL OFFICE TO FIELD OFFICES</span>
+                        <span className="link font-bold p-0 text-emerald-600">FINANCIAL/ MATERIAL SUPPORT OF REGIONAL OFFICE TO FIELD OFFICES</span>
                     </Link>
                     <ChevronRight className="h-6 w-6 mx-3" />
                     Create
                 </h1>
 
-                <Form/>
+                <Form />
             </div>
         </ProtectedRoute>
     );

@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
-import { useMutation } from 'react-query';
+import { useQuery, useMutation } from 'react-query';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
@@ -25,8 +25,8 @@ export default function CBVpa({ id = null }) {
 
     const MAX_PARTICIPANTS = 50;
     const participant = {
-        id: '',
-        remarks: '',
+        id: null,
+        remarks: null,
     };
     const [participants, setParticipants] = useState([participant]);
 
@@ -45,10 +45,10 @@ export default function CBVpa({ id = null }) {
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
     const { value: subtype, setValue: setSubtype } = useInput('');
-    const { value: title, bind: bindTitle, reset: resetTitle } = useInput('');
+    const { value: title, bind: bindTitle, setValue: setTitle, reset: resetTitle } = useInput('');
     const { value: locationOfTraining, setValue: setLocationOfTraining } = useInput('');
-    const { value: startDate, bind: bindStartDate, reset: resetStartDate } = useInput('');
-    const { value: endDate, bind: bindEndDate, reset: resetEndDate } = useInput('');
+    const { value: startDate, bind: bindStartDate, setValue: setStartDate, reset: resetStartDate } = useInput('');
+    const { value: endDate, bind: bindEndDate, setValue: setEndDate, reset: resetEndDate } = useInput('');
     const { value: noOfTrainingHours, setValue: setNoOfTrainingHours, reset: resetNoOfTrainingHours } = useInput('');
     const { value: inHouse, setValue: setInHouse } = useInput('');
     const { value: outHouse, bind: bindOutHouse, setValue: setOutHouse, reset: resetOutHouse } = useInput('');
@@ -65,6 +65,44 @@ export default function CBVpa({ id = null }) {
         }
     }, [session]);
 
+    const {
+        isLoading,
+    } = useQuery('cb-vpa', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                subtype,
+                title,
+                start_date,
+                end_date,
+                // not_managerial_supervisory,
+                // not_technical,
+                // not_foundation,
+                no_of_training_hours,
+                tc_in_house,
+                tc_out_house,
+                field_office_id,
+                region_id,
+                participants,
+            } = response.data.data;
+
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setSubtype(subtype);
+            setLocationOfTraining(tc_in_house ? 'In-House' : 'Out-House');
+            setTitle(title);
+            setStartDate(start_date);
+            setEndDate(end_date);
+            setNoOfTrainingHours(no_of_training_hours);
+            setParticipants([participant])
+            setInHouse(tc_in_house)
+            setOutHouse(tc_out_house)
+            setParticipants(participants)
+        },
+        onError: () => router.push('/cb-vpa'),
+    });
+
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
 
@@ -79,7 +117,7 @@ export default function CBVpa({ id = null }) {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Record has been Created.');
+                setMessage('Training has been Created.');
                 setRegion(null);
                 setFieldOffice(null);
                 setSubtype(null);
@@ -99,6 +137,25 @@ export default function CBVpa({ id = null }) {
                     setMessage(res.data.errors.app);
                 } else {
                     setErrors(res.data.errors);
+                }
+            }
+        },
+    });
+
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Training has been updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
                 }
             }
         },
@@ -144,7 +201,10 @@ export default function CBVpa({ id = null }) {
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            // () => console.log(fields)
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -190,6 +250,7 @@ export default function CBVpa({ id = null }) {
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
                                 isDisabled={!region}
+                                isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
@@ -206,6 +267,7 @@ export default function CBVpa({ id = null }) {
                                 setSubtype(e);
                             }}
                             hasError={errors.subtype}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.subtype}</p>
                     </div>
@@ -216,6 +278,7 @@ export default function CBVpa({ id = null }) {
                             id="title"
                             {...bindTitle}
                             hasError={errors.title}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.title}</p>
                     </div>
@@ -230,6 +293,7 @@ export default function CBVpa({ id = null }) {
                                 setLocationOfTraining(e);
                             }}
                             hasError={errors.locationOfTraining}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.locationOfTraining}</p>
                     </div>
@@ -243,6 +307,7 @@ export default function CBVpa({ id = null }) {
                             value={noOfTrainingHours}
                             onChange={e => setNoOfTrainingHours(e.target.value.replace(/[^\d]+/g, ''))}
                             hasError={errors.noOfTrainingHours}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.noOfTrainingHours}</p>
                     </div>
@@ -260,6 +325,7 @@ export default function CBVpa({ id = null }) {
                                         setInHouse(e);
                                     }}
                                     hasError={errors.inHouse}
+                                    isLoading={isLoading}
                                 />
                                 <p className="form-error-message">{errors.inHouse}</p>
                             </div>
@@ -275,6 +341,7 @@ export default function CBVpa({ id = null }) {
                                     id="outHouse"
                                     {...bindOutHouse}
                                     hasError={errors.outHouse}
+                                    isLoading={isLoading}
                                 />
                                 <p className="form-error-message">{errors.outHouse}</p>
                             </div>
@@ -289,6 +356,7 @@ export default function CBVpa({ id = null }) {
                             id="startDate"
                             {...bindStartDate}
                             hasError={errors.startDate}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.startDate}</p>
                     </div>
@@ -299,6 +367,7 @@ export default function CBVpa({ id = null }) {
                             id="endDate"
                             {...bindEndDate}
                             hasError={errors.endDate}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.endDate}</p>
                     </div>

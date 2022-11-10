@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
-import { useMutation } from 'react-query';
+import { useQuery, useMutation } from 'react-query';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
@@ -12,6 +12,7 @@ import SupportTypeDropdown from '../../components/partials/dropdowns/SupportType
 // import SpecialAssignmentSubTypeDropdown from '../../components/partials/dropdowns/SpecialAssignmentSubTypeDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
+import dayjs from 'dayjs'
 
 export default function SupportOfRegion({ id = null }) {
     const router = useRouter();
@@ -25,17 +26,15 @@ export default function SupportOfRegion({ id = null }) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
     const { value: category, setValue: setCategory } = useInput('');
-    // const { value: subCategory, setValue: setSubCategory } = useInput('');
-    // const { value: subCategory, setValue: setSubCategory } = useInput('');
 
-    const { value: particulars, bind: bindParticulars, reset: resetParticulars } = useInput('');
+    const { value: particulars, bind: bindParticulars, setValue: setParticulars, reset: resetParticulars } = useInput('');
     const { value: amount, setValue: setAmount, reset: resetAmount } = useInput('');
 
     const { value: attributableCost, setValue: setAttributableCost, reset: resetAttributableCost } = useInput('');
     const { value: totalAmount, setValue: setTotalAmount, reset: resetTotalAmount } = useInput('');
 
-    const { value: date, bind: bindDate, reset: resetDate } = useInput('');
-    const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
+    const { value: date, bind: bindDate, setValue: setDate, reset: resetDate } = useInput('');
+    const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -49,6 +48,37 @@ export default function SupportOfRegion({ id = null }) {
         }
     }, [session]);
 
+    const {
+        isLoading,
+    } = useQuery('support-of-region', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/support-of-region/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                region_id,
+                field_office_id,
+                category,
+                date,
+                particulars,
+                amount,
+                attributable_cost,
+                total_amount,
+                remarks,
+            } = response.data.data;
+
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setCategory(category);
+            setDate(dayjs(date).format('YYYY-MM-DD'));
+            setRemarks(remarks);
+            setParticulars(particulars);
+            setAmount(amount);
+            setAttributableCost(attributable_cost);
+            setTotalAmount(total_amount);
+        },
+        onError: () => router.push('/support-of-ro-to-fo'),
+    });
+
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
 
@@ -59,6 +89,25 @@ export default function SupportOfRegion({ id = null }) {
         }
     };
 
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/support-of-region/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Record has been Updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
+                }
+            }
+        },
+    });
+
     const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/support-of-region/create`, data), {
         onSuccess: res => {
             if (!res.data.errors) {
@@ -68,7 +117,6 @@ export default function SupportOfRegion({ id = null }) {
                 setRegion(null);
                 setFieldOffice(null);
                 setCategory(null);
-                // setSubCategory(null);
                 resetDate();
                 resetRemarks();
                 resetParticulars();
@@ -128,7 +176,9 @@ export default function SupportOfRegion({ id = null }) {
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -174,6 +224,7 @@ export default function SupportOfRegion({ id = null }) {
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
                                 isDisabled={!region}
+                                isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
@@ -190,6 +241,7 @@ export default function SupportOfRegion({ id = null }) {
                                 setCategory(e);
                             }}
                             hasError={errors.category}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.category}</p>
                     </div>
@@ -212,6 +264,7 @@ export default function SupportOfRegion({ id = null }) {
                             id="particulars"
                             {...bindParticulars}
                             hasError={errors.particulars}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.particulars}</p>
                     </div>
@@ -231,6 +284,7 @@ export default function SupportOfRegion({ id = null }) {
                             }}
                             value={amount}
                             hasError={errors.amount}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.amount}</p>
                     </div>
@@ -247,6 +301,7 @@ export default function SupportOfRegion({ id = null }) {
                             }}
                             value={attributableCost}
                             hasError={errors.attributableCost}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.attributableCost}</p>
                     </div>
@@ -261,6 +316,7 @@ export default function SupportOfRegion({ id = null }) {
                             value={totalAmount}
                             hasError={errors.totalAmount}
                             disabled
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.totalAmount}</p>
                     </div>
@@ -271,6 +327,7 @@ export default function SupportOfRegion({ id = null }) {
                             id="date"
                             {...bindDate}
                             hasError={errors.date}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
@@ -284,6 +341,7 @@ export default function SupportOfRegion({ id = null }) {
                             id="remarks"
                             {...bindRemarks}
                             hasError={errors.remarks}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>

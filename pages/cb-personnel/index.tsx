@@ -10,6 +10,7 @@ import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
+import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
@@ -24,7 +25,7 @@ export default function SpecialAssignment(props) {
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/list`);
+    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
@@ -83,7 +84,7 @@ export default function SpecialAssignment(props) {
                 />
 
                 <Link href="/cb-personnel/create" passHref>
-                    <CreateButton>New Record</CreateButton>
+                    <CreateButton>New Training</CreateButton>
                 </Link>
             </div>
 
@@ -91,12 +92,16 @@ export default function SpecialAssignment(props) {
                 isLoading
                     ? <TableLoader headers={[
                         'Date',
+                        'Region',
+                        'Field Office',
                         'Category',
                         'Title',
-                        'Remarks',
-                        // '',
+                        'Participants',
+                        'Nature of Training',
+                        'Training Hours',
+                        '',
                     ]} rowCount={pageLength} />
-                    : isError || !response?.data?.data || response?.data?.data?.filter(row => row.type === 'Personnel').length <= 0
+                    : isError || !response?.data?.data || response?.data?.data?.items?.filter(row => row.type === 'Personnel').length <= 0
                         ? <Block />
                         : (
                             <>
@@ -105,44 +110,58 @@ export default function SpecialAssignment(props) {
                                         <thead className="table-head">
                                             <tr>
                                                 <th className="table-header w-72 whitespace-nowrap">Date</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Region</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Field Office</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Category</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Title</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Participant</th>
-                                                {/* <th className="table-header w-72 whitespace-nowrap">In-House</th> */}
-                                                {/* <th className="table-header w-72 whitespace-nowrap">Out-House</th> */}
-                                                <th className="table-header w-72 whitespace-nowrap">Remarks</th>
-                                                {/* <th className="table-header w-auto"></th> */}
+                                                <th className="table-header w-72 whitespace-nowrap">Participants</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Nature of Training</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Training Hours</th>
+                                                <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {
-                                                response.data.data.filter(row => row.type === 'Personnel').map(row => {
+                                                response.data.data.items.filter(row => row.type === 'Personnel').map(row => {
                                                     const {
-                                                        capabilityBuildingId: id,
-                                                        date,
+                                                        capability_building_id: id,
                                                         subtype,
                                                         title,
-                                                        names,
-                                                        // tcInHouse,
-                                                        // tcOutHouse,
-                                                        remarks,
+                                                        start_date,
+                                                        end_date,
+                                                        no_of_participants,
+                                                        no_of_training_hours,
+                                                        not_managerial_supervisory,
+                                                        not_technical,
+                                                        not_foundation,
+                                                        field_office,
+                                                        region,
                                                     } = row;
 
                                                     return (
                                                         <tr key={id} className="">
-                                                            <td className="table-data">{dayjs(date).format('MMM DD, YYYY h:mm A')}</td>
+                                                            <td className="table-data">{dayjs(start_date).format('MMM DD, YYYY')} - {dayjs(end_date).format('MMM DD, YYYY')}</td>
+                                                            <td className="table-data">{region}</td>
+                                                            <td className="table-data">{field_office}</td>
                                                             <td className="table-data">{subtype}</td>
                                                             <td className="table-data">{title}</td>
-                                                            <td className="table-data">{names}</td>
-                                                            {/* <td className="table-data">{tcInHouse}</td> */}
-                                                            {/* <td className="table-data">{tcOutHouse}</td> */}
-                                                            <td className="table-data">{remarks}</td>
-                                                            {/* <td className="table-data table-controls">
+                                                            <td className="table-data">{no_of_participants}</td>
+                                                            <td className="table-data">{not_managerial_supervisory && 'Managerial/Supervisory'} {not_technical && 'Technical'} {not_foundation && 'Foundation'}</td>
+                                                            <td className="table-data">{no_of_training_hours}</td>
+                                                            <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/cb-personnel/[id]',
+                                                                        query: { id },
+                                                                    }}
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
                                                                 <DeleteLink
                                                                     onClick={() => showConfirmation(id)}
                                                                     className="text-xs uppercase"
                                                                 />
-                                                            </td> */}
+                                                            </td>
                                                         </tr>
                                                     );
                                                 })
@@ -151,14 +170,14 @@ export default function SpecialAssignment(props) {
                                     </table>
                                 </div>
 
-                                {/* <Pagination
+                                <Pagination
                                     itemCount={response?.data?.data?.itemCount}
                                     itemLength={response?.data?.data?.items?.length}
                                     pageNo={pageNo}
                                     pageLength={pageLength}
                                     pageCount={response?.data?.data?.pageCount}
                                     onPageChange={changePage}
-                                /> */}
+                                />
                             </>
                         )
             }
@@ -168,8 +187,8 @@ export default function SpecialAssignment(props) {
                 visible={isModalVisible}
                 onConfirm={() => deleteRow.mutate()}
                 onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Record?"
-                successContent="Record has been deleted."
+                confirmationContent="Are you sure you want to delete this Training?"
+                successContent="Training has been deleted."
                 errorContent={errors}
             />
         </ProtectedRoute>

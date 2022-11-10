@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
-import { useMutation } from 'react-query';
+import { useQuery, useMutation } from 'react-query';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
@@ -24,8 +24,8 @@ export default function CBPersonnel({ id = null }) {
 
     const MAX_PARTICIPANTS = 50;
     const participant = {
-        id: '',
-        remarks: '',
+        id: null,
+        remarks: null,
     };
     const [participants, setParticipants] = useState([participant]);
 
@@ -44,10 +44,10 @@ export default function CBPersonnel({ id = null }) {
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
     const { value: subtype, setValue: setSubtype } = useInput('');
-    const { value: title, bind: bindTitle, reset: resetTitle } = useInput('');
+    const { value: title, bind: bindTitle, setValue: setTitle, reset: resetTitle } = useInput('');
     const { value: natureOfTraining, setValue: setNatureOfTraining } = useInput('');
-    const { value: startDate, bind: bindStartDate, reset: resetStartDate } = useInput('');
-    const { value: endDate, bind: bindEndDate, reset: resetEndDate } = useInput('');
+    const { value: startDate, bind: bindStartDate, setValue: setStartDate, reset: resetStartDate } = useInput('');
+    const { value: endDate, bind: bindEndDate, setValue: setEndDate, reset: resetEndDate } = useInput('');
     const { value: noOfTrainingHours, setValue: setNoOfTrainingHours, reset: resetNoOfTrainingHours } = useInput('');
 
     useEffect(() => {
@@ -61,6 +61,40 @@ export default function CBPersonnel({ id = null }) {
             }
         }
     }, [session]);
+
+    const {
+        isLoading,
+    } = useQuery('cb-personnel', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                subtype,
+                title,
+                start_date,
+                end_date,
+                not_managerial_supervisory,
+                not_technical,
+                not_foundation,
+                no_of_training_hours,
+                field_office_id,
+                region_id,
+                participants,
+            } = response.data.data;
+
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setSubtype(subtype);
+            setTitle(title);
+            setStartDate(start_date);
+            setEndDate(end_date);
+            setNatureOfTraining(not_managerial_supervisory ? 'Managerial' : (not_technical ? 'Technical' : 'Foundation'))
+            setNoOfTrainingHours(no_of_training_hours);
+            setParticipants([participant])
+            setParticipants(participants)
+        },
+        onError: () => router.push('/cb-personnel'),
+    });
 
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
@@ -76,7 +110,7 @@ export default function CBPersonnel({ id = null }) {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Record has been Created.');
+                setMessage('Training has been Created.');
                 setRegion(null);
                 setFieldOffice(null);
                 setSubtype(null);
@@ -94,6 +128,25 @@ export default function CBPersonnel({ id = null }) {
                     setMessage(res.data.errors.app);
                 } else {
                     setErrors(res.data.errors);
+                }
+            }
+        },
+    });
+
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Training has been updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
                 }
             }
         },
@@ -140,7 +193,10 @@ export default function CBPersonnel({ id = null }) {
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            // () => console.log(fields)
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
