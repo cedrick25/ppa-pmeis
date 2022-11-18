@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
-import { useMutation } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
@@ -10,10 +10,12 @@ import ReportTypeDropdown from '../../components/partials/dropdowns/ReportTypeDr
 import PersonTypeDropdown from '../../components/partials/dropdowns/PersonTypeDropdown';
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
-import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
-import VolunteerDropdown from '../../components/partials/dropdowns/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
+import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
+import PersonsInvolvedTypeDropdown from '../../components/partials/dropdowns/PersonsInvolvedTypeDropdown';
+import RemoveIcon from '../../components/partials/icons/X';
+import VolunteerDropdown from '../partials/dropdowns/VolunteerDropdown';
 
 export default function ProgramMaterials({ id = null }) {
     const router = useRouter();
@@ -26,14 +28,37 @@ export default function ProgramMaterials({ id = null }) {
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
-    const { value: type, setValue: setType } = useInput('');
-    const { value: person, setValue: setPerson } = useInput('');
-
-    const { value: date, bind: bindDate, reset: resetDate } = useInput('');
-    const { value: particulars, bind: bindParticulars, reset: resetParticulars } = useInput('');
+    const { value: date, bind: bindDate, setValue: setDate, reset: resetDate } = useInput('');
+    const { value: particulars, bind: bindParticulars, setValue: setParticulars, reset: resetParticulars } = useInput('');
 
     const { value: utilizedFor, setValue: setUtilizedFor } = useInput('');
-    const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
+    const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
+
+    const MAX_PERSONS = 50;
+    const personInvolved = {
+        type: {
+            label: 'PPO (Parole Probation Officer)',
+            value: 'PPO'
+        },
+        id: null,
+    };
+    const [personsInvolved, setPersonsInvolved] = useState([personInvolved]);
+
+    const updatePersonInvolvedField = (index, fieldName = null) => e => {
+        const updatedPersonsInvolved = [...personsInvolved];
+        const field = e?.target?.name || fieldName;
+
+        if (field) {
+            updatedPersonsInvolved[index][field] = e?.target?.name ? e?.target.value : e;
+
+            // console.log(e)
+            // console.log(field)
+            // console.log(updatedPersonsInvolved[index][field])
+            // console.log(updatedPersonsInvolved)
+
+            setPersonsInvolved(updatedPersonsInvolved);
+        }
+    }
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -46,6 +71,33 @@ export default function ProgramMaterials({ id = null }) {
             }
         }
     }, [session]);
+
+    const {
+        isLoading,
+    } = useQuery('programs-materials', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/program-materials-development/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                region_id,
+                field_office_id,
+                program,
+                remarks,
+                date,
+                particulars,
+                personsResponsible,
+            } = response.data.data;
+
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setUtilizedFor(program);
+            setRemarks(remarks);
+            setDate(date);
+            setParticulars(particulars);
+            setPersonsInvolved(personsResponsible)
+        },
+        onError: () => router.push('/session-activities'),
+    });
 
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
@@ -65,13 +117,11 @@ export default function ProgramMaterials({ id = null }) {
 
                 setRegion(null);
                 setFieldOffice(null);
-                setType(null);
-                setPerson(null);
                 setUtilizedFor(null);
                 resetRemarks();
                 resetDate();
                 resetParticulars();
-
+                setPersonsInvolved([personInvolved]);
             } else {
                 setStatus('Error');
 
@@ -88,19 +138,16 @@ export default function ProgramMaterials({ id = null }) {
         e.preventDefault();
 
         const fields = {
-            personResponsibleType: type && (typeof type === 'object' ? type.value : type),
-            vpaPpoId: person && (typeof person === 'object' ? person.value : person),
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
-            utilizedFor: utilizedFor && (typeof utilizedFor === 'object' ? utilizedFor.value : utilizedFor),
+            program: utilizedFor && (typeof utilizedFor === 'object' ? utilizedFor.value : utilizedFor),
             remarks: remarks || '',
             date: date || '',
             particulars: particulars || '',
+            personsResponsible: personsInvolved,
         };
 
         const validationConfig = [
             ['region', region, 'required'],
-            ['personResponsibleType', fields.personResponsibleType, 'required'],
-            ['vpaPpoId', fields.vpaPpoId, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
             ['utilizedFor', utilizedFor, 'required'],
             ['remarks', remarks, 'required'],
@@ -108,10 +155,26 @@ export default function ProgramMaterials({ id = null }) {
             ['particulars', particulars, 'required'],
         ];
 
+        if (personsInvolved) {
+            personsInvolved.forEach((x, i) => {
+                validationConfig.push([`personType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
+
+                // Manual input for External Resource Person
+                const type = x.type && (typeof x.type === 'object' ? x.type.value : x.type)
+                const personId = (type && type !== 'others')
+                    ? (x.id && (typeof x.id === 'object' ? x.id.value : x.id))
+                    : x.othersName;
+
+                validationConfig.push([`personId${i}`, personId, 'required']);
+            });
+        }
+
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -141,6 +204,7 @@ export default function ProgramMaterials({ id = null }) {
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -157,6 +221,7 @@ export default function ProgramMaterials({ id = null }) {
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
                                 isDisabled={!region}
+                                isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
@@ -171,6 +236,7 @@ export default function ProgramMaterials({ id = null }) {
                             id="date"
                             {...bindDate}
                             hasError={errors.date}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
@@ -181,6 +247,7 @@ export default function ProgramMaterials({ id = null }) {
                             id="particulars"
                             {...bindParticulars}
                             hasError={errors.particulars}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.particulars}</p>
                     </div>
@@ -188,47 +255,7 @@ export default function ProgramMaterials({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="type" className="font-semibold text-gray-500">Type</label>
-                        <PersonTypeDropdown
-                            id="type"
-                            value={type}
-                            onChange={e => {
-                                setType(e);
-                                setPerson(null);
-                            }}
-                            hasError={errors.type}
-                        />
-                        <p className="form-error-message">{errors.type}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="person" className="font-semibold text-gray-500">Name</label>
-                        {
-                            (type && (typeof type === 'object' ? type.value : type)) == 'VPA'
-                                ? <VolunteerDropdown
-                                    isMulti={false}
-                                    id="person"
-                                    value={person}
-                                    onChange={setPerson}
-                                    hasError={errors.person}
-                                    isDisabled={!type}
-                                />
-                                : <PersonnelDropdown
-                                    isMulti={false}
-                                    id="person"
-                                    value={person}
-                                    onChange={setPerson}
-                                    hasError={errors.person}
-                                    isDisabled={!type}
-                                />
-                        }
-
-                        <p className="form-error-message">{errors.person}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="utilizedFor" className="font-semibold text-gray-500">Utilized For</label>
+                        <label htmlFor="utilizedFor" className="font-semibold text-gray-500">Programs</label>
                         <ReportTypeDropdown
                             id="utilizedFor"
                             value={utilizedFor}
@@ -236,6 +263,7 @@ export default function ProgramMaterials({ id = null }) {
                                 setUtilizedFor(e);
                             }}
                             hasError={errors.utilizedFor}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.utilizedFor}</p>
                     </div>
@@ -246,8 +274,111 @@ export default function ProgramMaterials({ id = null }) {
                             id="remarks"
                             {...bindRemarks}
                             hasError={errors.remarks}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.remarks}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 mt-8">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Person/s Responsible ({personsInvolved.length})</div>
+                            {
+                                personsInvolved.length < MAX_PERSONS
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                personsInvolved
+                                && personsInvolved.map((personInvolved, i) => {
+                                    const type = personInvolved.type && (typeof personInvolved.type === 'object' ? personInvolved.type.value : personInvolved.type)
+
+                                    return (
+                                        <div key={i}>
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personType${i}`} className="font-semibold text-gray-500">Type</label>
+                                                    <PersonsInvolvedTypeDropdown
+                                                        isMulti={false}
+                                                        id={`personType${i}`}
+                                                        name="type"
+                                                        value={personInvolved.type}
+                                                        onChange={updatePersonInvolvedField(i, 'type')}
+                                                        hasError={errors[`personType${i}`]}
+                                                        isClearable={false}
+                                                        withOthers={false}
+                                                        isLoading={isLoading}
+                                                    />
+                                                    <p className="form-error-message">{errors[`personType${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personId${i}`} className="font-semibold text-gray-500">Name</label>
+                                                    {
+                                                        type === 'PPO'
+                                                        && <PersonnelDropdown
+                                                            isMulti={false}
+                                                            id={`personId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`personId${i}`]}
+                                                            isLoading={isLoading}
+                                                        />
+                                                    }
+                                                    {
+                                                        type === 'VPA'
+                                                        && <VolunteerDropdown
+                                                            isMulti={false}
+                                                            id={`personId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`personId${i}`]}
+                                                            isLoading={isLoading}
+                                                        />
+                                                    }
+                                                    {
+                                                        type === 'others'
+                                                        && <Input
+                                                            type="text"
+                                                            id={`personId${i}`}
+                                                            name="othersName"
+                                                            value={personInvolved.othersName}
+                                                            onChange={updatePersonInvolvedField(i, 'othersName')}
+                                                            hasError={errors[`personId${i}`]}
+                                                            isLoading={isLoading}
+                                                        />
+                                                    }
+                                                    <p className="form-error-message">{errors[`personId${i}`]}</p>
+                                                </div>
+                                                {
+                                                    personsInvolved.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                            onClick={() => {
+                                                                setPersonsInvolved(personsInvolved.filter((x, index) => index !== i && x))
+                                                            }}
+                                                            title="Remove Facilitator"
+                                                        >
+                                                            <RemoveIcon />
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    )
+                                })
+                            }
+                        </div>
                     </div>
                 </div>
 

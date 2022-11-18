@@ -16,6 +16,7 @@ import RJProcessDropdown from '../../components/partials/dropdowns/RJProcessDrop
 import RJStatusDropdown from '../../components/partials/dropdowns/RJStatusDropdown';
 import RJOutcomeDropdown from '../../components/partials/dropdowns/RJOutcomeDropdown';
 import ClientDropdown from '../../components/partials/dropdowns/ClientDropdown';
+import VolunteerDropdown from '../../components/partials/dropdowns/VolunteerDropdown';
 import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
 import PersonsInvolvedTypeDropdown from '../../components/partials/dropdowns/PersonsInvolvedTypeDropdown';
 import RemoveIcon from '../../components/partials/icons/X';

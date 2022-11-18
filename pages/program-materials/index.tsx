@@ -10,11 +10,12 @@ import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
+import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
 
-export default function ProcessesConducted(props) {
+export default function ProgramsMaterials(props) {
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
@@ -24,7 +25,7 @@ export default function ProcessesConducted(props) {
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/program-materials-development/list`);
+    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/program-materials-development/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
@@ -113,12 +114,12 @@ export default function ProcessesConducted(props) {
                                         </thead>
                                         <tbody>
                                             {
-                                                response.data.data.map(row => {
+                                                response.data.data.items.map(row => {
                                                     const {
-                                                        id,
+                                                        program_materials_development_id: id,
                                                         date,
                                                         particulars,
-                                                        utilizedFor,
+                                                        program,
                                                         remarks,
                                                     } = row;
 
@@ -126,9 +127,18 @@ export default function ProcessesConducted(props) {
                                                         <tr key={id} className="">
                                                             <td className="table-data whitespace-normal">{dayjs(date).format('MMM DD, YYYY')}</td>
                                                             <td className="table-data">{particulars}</td>
-                                                            <td className="table-data">{utilizedFor}</td>
+                                                            <td className="table-data">{program}</td>
                                                             <td className="table-data">{remarks}</td>
                                                             <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/program-materials/[id]',
+                                                                        query: { id },
+                                                                    }}
+                                                                    passHref
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
                                                                 <DeleteLink
                                                                     onClick={() => showConfirmation(id)}
                                                                     className="text-xs uppercase"
@@ -142,14 +152,14 @@ export default function ProcessesConducted(props) {
                                     </table>
                                 </div>
 
-                                {/* <Pagination
+                                <Pagination
                                     itemCount={response?.data?.data?.itemCount}
                                     itemLength={response?.data?.data?.items?.length}
                                     pageNo={pageNo}
                                     pageLength={pageLength}
                                     pageCount={response?.data?.data?.pageCount}
                                     onPageChange={changePage}
-                                /> */}
+                                />
                             </>
                         )
             }

@@ -22,7 +22,7 @@ import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import VolunteerDropdown from '../partials/dropdowns/VolunteerDropdown';
 
-export default function ProcessesConducted({ id = null }) {
+export default function ActivitiesIntervention({ id = null }) {
     const router = useRouter();
     const { data: session } = useSession();
 

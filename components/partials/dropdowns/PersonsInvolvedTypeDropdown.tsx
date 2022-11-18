@@ -3,15 +3,17 @@ import { personsInvolvedTypes } from '../../../utils/dropdown';
 
 interface Props {
     value?: string | object | null,
+    withOthers?: boolean,
     rest?: any,
 }
 
 const PersonsInvolvedTypeDropdown = ({
     value = null,
+    withOthers = true,
     ...rest
 }: Props) =>
     <SelectBox
-        options={personsInvolvedTypes}
+        options={withOthers ? personsInvolvedTypes : personsInvolvedTypes.filter(type => type.value !== 'others')}
         value={
             typeof value === 'object'
                 ? value

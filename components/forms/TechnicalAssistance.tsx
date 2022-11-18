@@ -179,7 +179,7 @@ export default function ProcessesConducted({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="agencyName" className="font-semibold text-gray-500">Agency Name</label>
+                        <label htmlFor="agencyName" className="font-semibold text-gray-500">Agency Assisted</label>
                         <Input
                             type="text"
                             id="agencyName"
