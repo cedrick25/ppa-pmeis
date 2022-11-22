@@ -62,8 +62,8 @@ export default function ProcessesConducted({ id = null }) {
 
     const MAX_PARTICIPANTS = 50;
     const participant = {
-        no: null,
-        type: null,
+        no: '',
+        type: '',
     };
     const [participants, setParticipants] = useState([participant]);
 

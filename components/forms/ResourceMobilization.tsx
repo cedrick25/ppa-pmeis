@@ -37,8 +37,8 @@ export default function ResourceMobilization({ id = null }) {
 
     const MAX_CASH = 50;
     const cashResource = {
-        amount: null,
-        sourceName: null,
+        amount: '',
+        sourceName: '',
         sourceType: {
             label: 'GO',
             value: 'GO'
@@ -59,10 +59,10 @@ export default function ResourceMobilization({ id = null }) {
 
     const MAX_MATERIALS = 50;
     const material = {
-        estimatedAmount: null,
-        particularQuantity: null,
-        particularType: null,
-        sourceName: null,
+        estimatedAmount: '',
+        particularQuantity: '',
+        particularType: '',
+        sourceName: '',
         sourceType: {
             label: 'GO',
             value: 'GO'
@@ -83,10 +83,10 @@ export default function ResourceMobilization({ id = null }) {
 
     const MAX_ASSISTANCE = 50;
     const assitanceReceived = {
-        estimatedAmount: null,
-        particularQuantity: null,
-        particularType: null,
-        sourceName: null,
+        estimatedAmount: '',
+        particularQuantity: '',
+        particularType: '',
+        sourceName: '',
         sourceType: {
             label: 'GO',
             value: 'GO'
