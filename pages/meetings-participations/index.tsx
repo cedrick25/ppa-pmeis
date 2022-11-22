@@ -96,7 +96,6 @@ export default function MeetingsParticipations(props) {
                         'Activity',
                         'Date',
                         'Venue',
-                        'Participants',
                         'Remarks',
                         '',
                     ]} rowCount={pageLength} />
@@ -113,7 +112,6 @@ export default function MeetingsParticipations(props) {
                                                 <th className="table-header w-72 whitespace-nowrap">Activity</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Date</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Venue</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Participants</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Remarks</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
@@ -128,7 +126,6 @@ export default function MeetingsParticipations(props) {
                                                         activity_name,
                                                         date,
                                                         venue,
-                                                        participants,
                                                         remarks,
                                                     } = row;
 
@@ -139,7 +136,6 @@ export default function MeetingsParticipations(props) {
                                                             <td className="table-data">{activity_name}</td>
                                                             <td className="table-data whitespace-normal">{dayjs(date).format('MMM DD, YYYY')}</td>
                                                             <td className="table-data">{venue}</td>
-                                                            <td className="table-data">{participants}</td>
                                                             <td className="table-data">{remarks}</td>
                                                             <td className="table-data table-controls">
                                                                 <Link

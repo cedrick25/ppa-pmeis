@@ -43,7 +43,7 @@ export default function SocialMarketing({ id = null, type }) {
             value: 'PPO'
         },
         id: null,
-        role: null,
+        role: '',
     };
     const [personsInvolved, setPersonsInvolved] = useState([personInvolved]);
 
@@ -60,8 +60,8 @@ export default function SocialMarketing({ id = null, type }) {
 
     const MAX_PARTICIPANTS = 50;
     const participant = {
-        no: null,
-        type: null,
+        no: '',
+        type: '',
     };
     const [participants, setParticipants] = useState([participant]);
 
@@ -104,7 +104,7 @@ export default function SocialMarketing({ id = null, type }) {
                 remarks,
                 region_id,
                 participants,
-                personsInvolved,
+                personInvolved,
             } = response.data.data;
 
             setRegion(region_id);
@@ -116,7 +116,7 @@ export default function SocialMarketing({ id = null, type }) {
             setRemarks(remarks);
             setPrimers(primers);
             setParticipants(participants)
-            setPersonsInvolved(personsInvolved)
+            setPersonsInvolved(personInvolved)
         },
         onError: () => router.push(`/${type !== 'MEETINGS_PARTICIPATIONS' ? 'information-dissemination' : 'meetings-participations'}`),
     });
@@ -182,6 +182,7 @@ export default function SocialMarketing({ id = null, type }) {
         e.preventDefault();
 
         const fields = {
+            type,
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             socialMarketingActivityId: socialMarketingActivityId && (typeof socialMarketingActivityId === 'object' ? socialMarketingActivityId.value : socialMarketingActivityId),
             activityName: activityName || '',
@@ -351,7 +352,7 @@ export default function SocialMarketing({ id = null, type }) {
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="primers" className="font-semibold text-gray-500">Primers</label>
                         <Input
-                            type="text"
+                            type="number"
                             id="primers"
                             {...bindPrimers}
                             hasError={errors.primers}
