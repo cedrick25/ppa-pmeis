@@ -10,6 +10,7 @@ import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
+import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
@@ -24,14 +25,14 @@ export default function SpecialAssignment(props) {
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/special-assignment/list`);
+    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/special-assignment/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
         data: response,
         refetch,
     } = useQuery(
-        ['sessions', pageNo, searchQuery],
+        ['special-assignment-activities', pageNo, searchQuery],
         () => getSessions(pageNo, searchQuery),
         {
             // initialData: props.quarters,
@@ -73,7 +74,7 @@ export default function SpecialAssignment(props) {
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
-            <h1 className="page-title">Special Assignment</h1>
+            <h1 className="page-title">Special Assignments / Miscellaneous Activities</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
                     className="w-full md:w-4/12 xl:w-3/12 text-sm opacity-0"
@@ -90,10 +91,10 @@ export default function SpecialAssignment(props) {
             {
                 isLoading
                     ? <TableLoader headers={[
+                        'Region',
+                        'Field Office',
                         'Activity',
-                        'Description',
                         'Venue',
-                        'Person Involved',
                         'Remarks',
                         '',
                     ]} rowCount={pageLength} />
@@ -105,36 +106,45 @@ export default function SpecialAssignment(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
+                                                <th className="table-header w-72 whitespace-nowrap">Region</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Field Office</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Activity</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Description</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Venue</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Person Involved</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Remarks</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {
-                                                response.data.data.map(row => {
+                                                response.data.data.items.map(row => {
                                                     const {
-                                                        specialAssignmentId,
+                                                        special_assignment_id: id,
+                                                        region,
+                                                        field_office,
                                                         activity,
-                                                        decsription,
                                                         venue,
-                                                        personInvolved,
                                                         remarks,
                                                     } = row;
 
                                                     return (
-                                                        <tr key={specialAssignmentId} className="">
+                                                        <tr key={id} className="">
+                                                            <td className="table-data">{region}</td>
+                                                            <td className="table-data">{field_office}</td>
                                                             <td className="table-data">{activity}</td>
-                                                            <td className="table-data">{decsription}</td>
                                                             <td className="table-data">{venue}</td>
-                                                            <td className="table-data">{personInvolved}</td>
                                                             <td className="table-data">{remarks}</td>
                                                             <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/special-assignment/[id]',
+                                                                        query: { id },
+                                                                    }}
+                                                                    passHref
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
                                                                 <DeleteLink
-                                                                    onClick={() => showConfirmation(specialAssignmentId)}
+                                                                    onClick={() => showConfirmation(id)}
                                                                     className="text-xs uppercase"
                                                                 />
                                                             </td>
@@ -146,14 +156,14 @@ export default function SpecialAssignment(props) {
                                     </table>
                                 </div>
 
-                                {/* <Pagination
+                                <Pagination
                                     itemCount={response?.data?.data?.itemCount}
                                     itemLength={response?.data?.data?.items?.length}
                                     pageNo={pageNo}
                                     pageLength={pageLength}
                                     pageCount={response?.data?.data?.pageCount}
                                     onPageChange={changePage}
-                                /> */}
+                                />
                             </>
                         )
             }

@@ -10,6 +10,7 @@ import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
+import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
@@ -24,7 +25,7 @@ export default function ProcessesConducted(props) {
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/technical-assistance/list`);
+    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/technical-assistance/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
@@ -90,9 +91,11 @@ export default function ProcessesConducted(props) {
             {
                 isLoading
                     ? <TableLoader headers={[
-                        'Date',
-                        'Agency Name',
+                        'Region',
+                        'Field Office',
                         'Activity Name',
+                        'Agency Assisted',
+                        'Date',
                         'Venue',
                         'Remarks',
                         '',
@@ -105,9 +108,11 @@ export default function ProcessesConducted(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
-                                                <th className="table-header w-72 whitespace-nowrap">Date</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Agency name</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Region</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Field Office</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Activity Name</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Agency Assisted</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Date</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Venue</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Remarks</th>
                                                 <th className="table-header w-auto"></th>
@@ -115,24 +120,37 @@ export default function ProcessesConducted(props) {
                                         </thead>
                                         <tbody>
                                             {
-                                                response.data.data.map(row => {
+                                                response.data.data.items.map(row => {
                                                     const {
                                                         id,
                                                         date,
-                                                        agencyName,
-                                                        activityName,
+                                                        region,
+                                                        field_office,
+                                                        activity_name,
+                                                        agency_name,
                                                         venue,
                                                         remarks,
                                                     } = row;
 
                                                     return (
                                                         <tr key={id} className="">
-                                                            <td className="table-data whitespace-normal">{dayjs(date).format('MMM DD, YYYY')}</td>
-                                                            <td className="table-data">{agencyName}</td>
-                                                            <td className="table-data">{activityName}</td>
+                                                            <td className="table-data">{region}</td>
+                                                            <td className="table-data">{field_office}</td>
+                                                            <td className="table-data">{activity_name}</td>
+                                                            <td className="table-data">{agency_name}</td>
+                                                            <td className="table-data">{dayjs(date).format('MMM DD, YYYY')}</td>
                                                             <td className="table-data">{venue}</td>
                                                             <td className="table-data">{remarks}</td>
                                                             <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/technical-assistance/[id]',
+                                                                        query: { id },
+                                                                    }}
+                                                                    passHref
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
                                                                 <DeleteLink
                                                                     onClick={() => showConfirmation(id)}
                                                                     className="text-xs uppercase"

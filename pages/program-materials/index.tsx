@@ -91,6 +91,8 @@ export default function ProgramsMaterials(props) {
             {
                 isLoading
                     ? <TableLoader headers={[
+                        'Region',
+                        'Field Office',
                         'Date',
                         'Particulars',
                         'Utilized For',
@@ -105,6 +107,8 @@ export default function ProgramsMaterials(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
+                                                <th className="table-header w-72 whitespace-nowrap">Region</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Field Office</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Date</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Particulars</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Utilized For</th>
@@ -117,6 +121,8 @@ export default function ProgramsMaterials(props) {
                                                 response.data.data.items.map(row => {
                                                     const {
                                                         program_materials_development_id: id,
+                                                        region,
+                                                        field_office,
                                                         date,
                                                         particulars,
                                                         program,
@@ -125,7 +131,9 @@ export default function ProgramsMaterials(props) {
 
                                                     return (
                                                         <tr key={id} className="">
-                                                            <td className="table-data whitespace-normal">{dayjs(date).format('MMM DD, YYYY')}</td>
+                                                            <td className="table-data">{region}</td>
+                                                            <td className="table-data">{field_office}</td>
+                                                            <td className="table-data whitespace-nowrap">{dayjs(date).format('MMM DD, YYYY')}</td>
                                                             <td className="table-data">{particulars}</td>
                                                             <td className="table-data">{program}</td>
                                                             <td className="table-data">{remarks}</td>

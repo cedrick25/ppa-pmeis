@@ -1,15 +1,18 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
-import { useMutation } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import TechnicalAssistanceRoleDropdown from '../../components/partials/dropdowns/TechnicalAssistanceRoleDropdown'
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
 import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
-// import VolunteerDropdown from '../../components/partials/VolunteerDropdown';
+import PersonsInvolvedTypeDropdown from '../../components/partials/dropdowns/PersonsInvolvedTypeDropdown';
+import RemoveIcon from '../../components/partials/icons/X';
+import VolunteerDropdown from '../partials/dropdowns/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -24,19 +27,56 @@ export default function ProcessesConducted({ id = null }) {
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
-    const { value: person, setValue: setPerson } = useInput('');
-    const { value: role, bind: bindRole, reset: resetRole } = useInput('');
+    const { value: agencyName, bind: bindAgencyName, setValue: setAgencyName, reset: resetAgencyName } = useInput('');
+    const { value: activityName, bind: bindActivityName, setValue: setActivityName, reset: resetActivityName } = useInput('');
 
-    const { value: agencyName, bind: bindAgencyName, reset: resetAgencyName } = useInput('');
-    const { value: activityName, bind: bindActivityName, reset: resetActivityName } = useInput('');
+    const { value: date, bind: bindDate, setValue: setDate, reset: resetDate } = useInput('');
+    const { value: venue, bind: bindVenue, setValue: setVenue, reset: resetVenue } = useInput('');
 
-    const { value: date, bind: bindDate, reset: resetDate } = useInput('');
-    const { value: venue, bind: bindVenue, reset: resetVenue } = useInput('');
+    const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
 
-    const { value: participantsNo, bind: bindParticipantsNo, reset: resetParticipantsNo } = useInput('');
-    const { value: participantsType, bind: bindParticipantsType, reset: resetParticipantsType } = useInput('');
+    const MAX_PERSONS = 50;
+    const personInvolved = {
+        type: {
+            label: 'PPO (Parole Probation Officer)',
+            value: 'PPO'
+        },
+        id: null,
+        role: {
+            label: 'TECHNICAL ASSISTANCE',
+            value: 'TECHNICAL ASSISTANCE'
+        },
+    };
+    const [personsInvolved, setPersonsInvolved] = useState([personInvolved]);
 
-    const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
+    const updatePersonInvolvedField = (index, fieldName = null) => e => {
+        const updatedPersonsInvolved = [...personsInvolved];
+        const field = e?.target?.name || fieldName;
+
+        if (field) {
+            updatedPersonsInvolved[index][field] = e?.target?.name ? e?.target.value : e;
+
+            setPersonsInvolved(updatedPersonsInvolved);
+        }
+    }
+
+    const MAX_PARTICIPANTS = 50;
+    const participant = {
+        no: null,
+        type: null,
+    };
+    const [participants, setParticipants] = useState([participant]);
+
+    const updateParticipant = (index, fieldName = null) => e => {
+        const updatedParticipants = [...participants];
+        const field = e?.target?.name || fieldName;
+
+        if (field) {
+            updatedParticipants[index][field] = e?.target?.name ? e?.target.value : e;
+
+            setParticipants(updatedParticipants);
+        }
+    }
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -50,6 +90,37 @@ export default function ProcessesConducted({ id = null }) {
         }
     }, [session]);
 
+    const {
+        isLoading,
+    } = useQuery('technical-assistance', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/technical-assistance/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                activity_name,
+                agency_name,
+                date,
+                venue,
+                field_office_id,
+                remarks,
+                region_id,
+                participants,
+                personsInvolved,
+            } = response.data.data;
+
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setAgencyName(agency_name);
+            setActivityName(activity_name);
+            setDate(date);
+            setVenue(venue);
+            setRemarks(remarks);
+            setParticipants(participants)
+            setPersonsInvolved(personsInvolved)
+        },
+        onError: () => router.push('/technical-assistance'),
+    });
+
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
 
@@ -60,6 +131,25 @@ export default function ProcessesConducted({ id = null }) {
         }
     };
 
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/technical-assistance/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Activity has been updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
+                }
+            }
+        },
+    });
+
     const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/technical-assistance/create`, data), {
         onSuccess: res => {
             if (!res.data.errors) {
@@ -68,15 +158,14 @@ export default function ProcessesConducted({ id = null }) {
 
                 setRegion(null);
                 setFieldOffice(null);
-                resetRole(null);
-                setPerson(null);
                 resetAgencyName();
                 resetActivityName();
                 resetDate();
                 resetVenue();
                 resetRemarks();
-                resetParticipantsNo();
-                resetParticipantsType();
+                setParticipants([participant]);
+                setPersonsInvolved([personInvolved]);
+
 
             } else {
                 setStatus('Error');
@@ -94,36 +183,54 @@ export default function ProcessesConducted({ id = null }) {
         e.preventDefault();
 
         const fields = {
-            personnelRole: role && (typeof role === 'object' ? role.value : role),
-            personnelId: person && (typeof person === 'object' ? person.value : person),
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             agencyName: agencyName || '',
             activityName: activityName || '',
             date: date || '',
             venue: venue || '',
-            participantsNo: participantsNo || '',
-            participantsType: participantsType || '',
             remarks: remarks || '',
+            participants,
+            personsInvolved,
         };
 
         const validationConfig = [
             ['region', region, 'required'],
-            ['role', fields.personnelRole, 'required'],
-            ['person', fields.personnelId, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
             ['agencyName', agencyName, 'required'],
             ['activityName', activityName, 'required'],
             ['date', date, 'required'],
             ['venue', venue, 'required'],
             ['remarks', remarks, 'required'],
-            ['participantsNo', participantsNo, 'required'],
-            ['participantsType', participantsType, 'required'],
         ];
+
+        if (participants) {
+            participants.forEach((x, i) => {
+                validationConfig.push([`participantNo${i}`, x.no, 'required']);
+                validationConfig.push([`participantType${i}`, x.type, 'required']);
+            });
+        }
+
+        if (personsInvolved) {
+            personsInvolved.forEach((x, i) => {
+                validationConfig.push([`personType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
+
+                // Manual input for External Resource Person
+                const type = x.type && (typeof x.type === 'object' ? x.type.value : x.type)
+                const personId = (type && type !== 'others')
+                    ? (x.id && (typeof x.id === 'object' ? x.id.value : x.id))
+                    : x.othersName;
+
+                validationConfig.push([`personRole${i}`, x.role && (typeof x.role === 'object' ? x.role.value : x.role), 'required']);
+                validationConfig.push([`personId${i}`, personId, 'required']);
+            });
+        }
 
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -153,6 +260,7 @@ export default function ProcessesConducted({ id = null }) {
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -164,13 +272,15 @@ export default function ProcessesConducted({ id = null }) {
                             <label htmlFor="fieldOfficeId" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
                                 id="fieldOfficeId"
+                                name="fieldOfficeId"
                                 region={region}
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
-                                hasError={errors.fieldOffice}
+                                hasError={errors.fieldOfficeId}
                                 isDisabled={!region}
+                                isLoading={isLoading}
                             />
-                            <p className="form-error-message">{errors.fieldOffice}</p>
+                            <p className="form-error-message">{errors.fieldOfficeId}</p>
                         </div>
                     }
                 </div>
@@ -179,24 +289,26 @@ export default function ProcessesConducted({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="agencyName" className="font-semibold text-gray-500">Agency Assisted</label>
-                        <Input
-                            type="text"
-                            id="agencyName"
-                            {...bindAgencyName}
-                            hasError={errors.agencyName}
-                        />
-                        <p className="form-error-message">{errors.agencyName}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="activityName" className="font-semibold text-gray-500">Activity Name</label>
                         <Input
                             type="text"
                             id="activityName"
                             {...bindActivityName}
                             hasError={errors.activityName}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.activityName}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="agencyName" className="font-semibold text-gray-500">Agency Assisted</label>
+                        <Input
+                            type="text"
+                            id="agencyName"
+                            {...bindAgencyName}
+                            hasError={errors.agencyName}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.agencyName}</p>
                     </div>
                 </div>
 
@@ -208,6 +320,7 @@ export default function ProcessesConducted({ id = null }) {
                             id="date"
                             {...bindDate}
                             hasError={errors.date}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
@@ -218,57 +331,9 @@ export default function ProcessesConducted({ id = null }) {
                             id="venue"
                             {...bindVenue}
                             hasError={errors.venue}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.venue}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="participantNo" className="font-semibold text-gray-500">Participants No.</label>
-                        <Input
-                            type="number"
-                            id="participantNo"
-                            {...bindParticipantsNo}
-                            hasError={errors.participantNo}
-                        />
-                        <p className="form-error-message">{errors.participantNo}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="participantType" className="font-semibold text-gray-500">Participants Type</label>
-                        <Input
-                            type="text"
-                            id="participantType"
-                            {...bindParticipantsType}
-                            hasError={errors.participantType}
-                        />
-                        <p className="form-error-message">{errors.participantType}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
-
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="person" className="font-semibold text-gray-500">Person Involved</label>
-                        <PersonnelDropdown
-                            isMulti={false}
-                            id="person"
-                            value={person}
-                            onChange={setPerson}
-                            hasError={errors.person}
-                        />
-
-                        <p className="form-error-message">{errors.person}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="role" className="font-semibold text-gray-500">Role</label>
-                        <Input
-                            type="text"
-                            id="role"
-                            {...bindRole}
-                            hasError={errors.role}
-                        />
-                        <p className="form-error-message">{errors.role}</p>
                     </div>
                 </div>
 
@@ -280,8 +345,186 @@ export default function ProcessesConducted({ id = null }) {
                             id="remarks"
                             {...bindRemarks}
                             hasError={errors.remarks}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.remarks}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 mt-8">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Participant/s ({participants.length})</div>
+                            {
+                                participants.length < MAX_PARTICIPANTS
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setParticipants([...participants, participant])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                participants
+                                && participants.map((participant, i) => {
+
+                                    return (
+                                        <div key={i}>
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`participantNo${i}`} className="font-semibold text-gray-500">Participant No.</label>
+                                                    <Input
+                                                        type="number"
+                                                        id={`participantNo${i}`}
+                                                        name="no"
+                                                        value={participant.no}
+                                                        onChange={updateParticipant(i)}
+                                                        hasError={errors[`participantNo${i}`]}
+                                                        isLoading={isLoading}
+                                                    />
+                                                    <p className="form-error-message">{errors[`participantNo${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`participantType${i}`} className="font-semibold text-gray-500">Participant Type</label>
+                                                    <Input
+                                                        type="text"
+                                                        id={`participantType${i}`}
+                                                        name="type"
+                                                        value={participant.type}
+                                                        onChange={updateParticipant(i)}
+                                                        hasError={errors[`participantType${i}`]}
+                                                        isLoading={isLoading}
+                                                    />
+                                                    <p className="form-error-message">{errors[`participantType${i}`]}</p>
+                                                </div>
+                                                {
+                                                    participants.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                            onClick={() => {
+                                                                setPersonsInvolved(participants.filter((x, index) => index !== i && x))
+                                                            }}
+                                                            title="Remove Facilitator"
+                                                        >
+                                                            <RemoveIcon />
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    )
+                                })
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 mt-8">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Person/s Involved ({personsInvolved.length})</div>
+                            {
+                                personsInvolved.length < MAX_PERSONS
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                personsInvolved
+                                && personsInvolved.map((personInvolved, i) => {
+                                    const type = personInvolved.type && (typeof personInvolved.type === 'object' ? personInvolved.type.value : personInvolved.type)
+
+                                    return (
+                                        <div key={i}>
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personType${i}`} className="font-semibold text-gray-500">Type</label>
+                                                    <PersonsInvolvedTypeDropdown
+                                                        isMulti={false}
+                                                        id={`personType${i}`}
+                                                        name="type"
+                                                        value={personInvolved.type}
+                                                        onChange={updatePersonInvolvedField(i, 'type')}
+                                                        hasError={errors[`personType${i}`]}
+                                                        isClearable={false}
+                                                        withOthers={false}
+                                                        isLoading={isLoading}
+                                                    />
+                                                    <p className="form-error-message">{errors[`personType${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personId${i}`} className="font-semibold text-gray-500">Name</label>
+                                                    {
+                                                        type === 'PPO'
+                                                        && <PersonnelDropdown
+                                                            isMulti={false}
+                                                            id={`personId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`personId${i}`]}
+                                                            isLoading={isLoading}
+                                                        />
+                                                    }
+                                                    {
+                                                        type === 'VPA'
+                                                        && <VolunteerDropdown
+                                                            isMulti={false}
+                                                            id={`personId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`personId${i}`]}
+                                                            isLoading={isLoading}
+                                                        />
+                                                    }
+                                                    <p className="form-error-message">{errors[`personId${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personRole${i}`} className="font-semibold text-gray-500">Role</label>
+                                                    <TechnicalAssistanceRoleDropdown
+                                                        isMulti={false}
+                                                        id={`personRole${i}`}
+                                                        name="role"
+                                                        value={personInvolved.role}
+                                                        onChange={updatePersonInvolvedField(i, 'role')}
+                                                        hasError={errors[`personRole${i}`]}
+                                                        isClearable={false}
+                                                        withOthers={false}
+                                                        isLoading={isLoading}
+                                                    />
+                                                    <p className="form-error-message">{errors[`personRole${i}`]}</p>
+                                                </div>
+                                                {
+                                                    personsInvolved.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                            onClick={() => {
+                                                                setPersonsInvolved(personsInvolved.filter((x, index) => index !== i && x))
+                                                            }}
+                                                            title="Remove Facilitator"
+                                                        >
+                                                            <RemoveIcon />
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    )
+                                })
+                            }
+                        </div>
                     </div>
                 </div>
 

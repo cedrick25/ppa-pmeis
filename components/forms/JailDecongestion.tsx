@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
-import { useMutation } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
@@ -9,6 +9,10 @@ import Button from '../../components/partials/Button';
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
 import JailVenueDropdown from '../../components/partials/dropdowns/JailVenueDropdown';
+import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
+import PersonsInvolvedTypeDropdown from '../../components/partials/dropdowns/PersonsInvolvedTypeDropdown';
+import RemoveIcon from '../../components/partials/icons/X';
+import VolunteerDropdown from '../partials/dropdowns/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
@@ -23,23 +27,44 @@ export default function JailDecongestion({ id = null }) {
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
-    const { value: nameAddress, bind: bindNameAddress, reset: resetNameAddress } = useInput('');
+    const { value: nameAddress, bind: bindNameAddress, setValue: setNameAddress, reset: resetNameAddress } = useInput('');
 
-    const { value: date, bind: bindDate, reset: resetDate } = useInput('');
+    const { value: date, bind: bindDate, setValue: setDate, reset: resetDate } = useInput('');
     const { value: venue, setValue: setVenue } = useInput('');
 
-    const { value: probation, bind: bindProbation, reset: resetProbation } = useInput('');
-    const { value: clemency, bind: bindClemency, reset: resetClemency } = useInput('');
+    const { value: probation, bind: bindProbation, setValue: setProbation, reset: resetProbation } = useInput('');
+    const { value: clemency, bind: bindClemency, setValue: setClemency, reset: resetClemency } = useInput('');
 
-    const { value: referralPao, bind: bindReferralPao, reset: resetReferralPao } = useInput('');
-    const { value: referralProsecution, bind: bindReferralProsecution, reset: resetReferralProsecution } = useInput('');
-    const { value: referralOthers, bind: bindReferralOthers, reset: resetReferralOthers } = useInput('');
+    const { value: referralPao, bind: bindReferralPao, setValue: setReferralPao, reset: resetReferralPao } = useInput('');
+    const { value: referralProsecution, bind: bindReferralProsecution, setValue: setReferralProsecution, reset: resetReferralProsecution } = useInput('');
+    const { value: referralOthers, bind: bindReferralOthers, setValue: setReferralOthers, reset: resetReferralOthers } = useInput('');
 
-    const { value: gcta, bind: bindGcta, reset: resetGcta } = useInput('');
-    const { value: recognizance, bind: bindRecognizance, reset: resetRecognizance } = useInput('');
+    const { value: gcta, bind: bindGcta, setValue: setGcta, reset: resetGcta } = useInput('');
+    const { value: recognizance, bind: bindRecognizance, setValue: setRecognizance, reset: resetRecognizance } = useInput('');
 
-    const { value: personResponsible, bind: bindPersonResponsible, reset: resetPersonResponsible } = useInput('');
-    const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
+    const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
+
+    const MAX_PERSONS = 50;
+    const personInvolved = {
+        type: {
+            label: 'PPO (Parole Probation Officer)',
+            value: 'PPO'
+        },
+        id: null,
+        role: null,
+    };
+    const [personsInvolved, setPersonsInvolved] = useState([personInvolved]);
+
+    const updatePersonInvolvedField = (index, fieldName = null) => e => {
+        const updatedPersonsInvolved = [...personsInvolved];
+        const field = e?.target?.name || fieldName;
+
+        if (field) {
+            updatedPersonsInvolved[index][field] = e?.target?.name ? e?.target.value : e;
+
+            setPersonsInvolved(updatedPersonsInvolved);
+        }
+    }
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -53,6 +78,54 @@ export default function JailDecongestion({ id = null }) {
         }
     }, [session]);
 
+    const {
+        isLoading,
+    } = useQuery(`jail-decongestion`, () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/jail-decogenstion/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                date,
+                name_address,
+                jail_venue,
+                // jail_office,
+                probation,
+                clemency,
+                referral_pao,
+                referral_prosecution,
+                referral_others,
+                gcta,
+                recognizance,
+                remarks,
+                field_office_id,
+                region_id,
+                personResponsible,
+            } = response.data.data;
+
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setVenue(jail_venue === 1 ? {
+                'label': 'Jail',
+                'value': 'JAIL',
+            } : {
+                'label': 'Office',
+                'value': 'OFFICE',
+            });
+            setNameAddress(name_address);
+            setDate(date);
+            setProbation(probation);
+            setClemency(clemency);
+            setReferralPao(referral_pao);
+            setReferralProsecution(referral_prosecution);
+            setReferralOthers(referral_others);
+            setGcta(gcta);
+            setRecognizance(recognizance);
+            setRemarks(remarks);
+            setPersonsInvolved(personResponsible)
+        },
+        onError: () => router.push('jail-decongestion'),
+    });
+
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
 
@@ -63,11 +136,30 @@ export default function JailDecongestion({ id = null }) {
         }
     };
 
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/jail-decogenstion/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Activity has been updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
+                }
+            }
+        },
+    });
+
     const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/jail-decogenstion/create`, data), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Record has been Created.');
+                setMessage('Activity has been Created.');
 
                 setRegion(null);
                 setFieldOffice(null);
@@ -81,8 +173,8 @@ export default function JailDecongestion({ id = null }) {
                 resetReferralOthers();
                 resetGcta();
                 resetRecognizance();
-                resetPersonResponsible();
                 resetRemarks();
+                setPersonsInvolved([personInvolved])
 
             } else {
                 setStatus('Error');
@@ -117,8 +209,8 @@ export default function JailDecongestion({ id = null }) {
             gcta,
             recognizance,
 
-            personResponsible,
             remarks,
+            personResponsible: personsInvolved,
         };
 
         const validationConfig = [
@@ -135,14 +227,29 @@ export default function JailDecongestion({ id = null }) {
             ['referralOthers', referralOthers, 'required'],
             ['gcta', gcta, 'required'],
             ['recognizance', recognizance, 'required'],
-            ['personResponsible', personResponsible, 'required'],
             ['remarks', remarks, 'required'],
         ];
+
+        if (personsInvolved) {
+            personsInvolved.forEach((x, i) => {
+                validationConfig.push([`personType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
+
+                // Manual input for External Resource Person
+                const type = x.type && (typeof x.type === 'object' ? x.type.value : x.type)
+                const personId = (type && type !== 'others')
+                    ? (x.id && (typeof x.id === 'object' ? x.id.value : x.id))
+                    : x.othersName;
+
+                validationConfig.push([`personId${i}`, personId, 'required']);
+            });
+        }
 
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -186,10 +293,10 @@ export default function JailDecongestion({ id = null }) {
                                 region={region}
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
-                                hasError={errors.fieldOffice}
+                                hasError={errors.fieldOfficeId}
                                 isDisabled={!region}
                             />
-                            <p className="form-error-message">{errors.fieldOffice}</p>
+                            <p className="form-error-message">{errors.fieldOfficeId}</p>
                         </div>
                     }
                 </div>
@@ -202,6 +309,7 @@ export default function JailDecongestion({ id = null }) {
                             id="nameAddress"
                             {...bindNameAddress}
                             hasError={errors.nameAddress}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.nameAddress}</p>
                     </div>
@@ -215,6 +323,7 @@ export default function JailDecongestion({ id = null }) {
                             id="date"
                             {...bindDate}
                             hasError={errors.date}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
@@ -227,6 +336,7 @@ export default function JailDecongestion({ id = null }) {
                                 setVenue(e);
                             }}
                             hasError={errors.venue}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.venue}</p>
                     </div>
@@ -240,6 +350,7 @@ export default function JailDecongestion({ id = null }) {
                             id="probation"
                             {...bindProbation}
                             hasError={errors.probation}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.probation}</p>
                     </div>
@@ -250,6 +361,7 @@ export default function JailDecongestion({ id = null }) {
                             id="clemency"
                             {...bindClemency}
                             hasError={errors.clemency}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.clemency}</p>
                     </div>
@@ -263,6 +375,7 @@ export default function JailDecongestion({ id = null }) {
                             id="referralPao"
                             {...bindReferralPao}
                             hasError={errors.referralPao}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.referralPao}</p>
                     </div>
@@ -273,6 +386,7 @@ export default function JailDecongestion({ id = null }) {
                             id="referralProsecution"
                             {...bindReferralProsecution}
                             hasError={errors.referralProsecution}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.referralProsecution}</p>
                     </div>
@@ -283,6 +397,7 @@ export default function JailDecongestion({ id = null }) {
                             id="referralOthers"
                             {...bindReferralOthers}
                             hasError={errors.referralOthers}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.referralOthers}</p>
                     </div>
@@ -296,6 +411,7 @@ export default function JailDecongestion({ id = null }) {
                             id="gcta"
                             {...bindGcta}
                             hasError={errors.gcta}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.gcta}</p>
                     </div>
@@ -306,31 +422,114 @@ export default function JailDecongestion({ id = null }) {
                             id="recognizance"
                             {...bindRecognizance}
                             hasError={errors.recognizance}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.recognizance}</p>
                     </div>
                 </div>
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="personResponsible" className="font-semibold text-gray-500">Person Responsible</label>
-                        <Input
-                            type="text"
-                            id="personResponsible"
-                            {...bindPersonResponsible}
-                            hasError={errors.personResponsible}
-                        />
-                        <p className="form-error-message">{errors.personResponsible}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
                         <Input
                             type="text"
                             id="remarks"
                             {...bindRemarks}
                             hasError={errors.remarks}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.remarks}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 mt-8">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Person/s Responsible ({personsInvolved.length})</div>
+                            {
+                                personsInvolved.length < MAX_PERSONS
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                personsInvolved
+                                && personsInvolved.map((personInvolved, i) => {
+                                    const type = personInvolved.type && (typeof personInvolved.type === 'object' ? personInvolved.type.value : personInvolved.type)
+
+                                    return (
+                                        <div key={i}>
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personType${i}`} className="font-semibold text-gray-500">Type</label>
+                                                    <PersonsInvolvedTypeDropdown
+                                                        isMulti={false}
+                                                        id={`personType${i}`}
+                                                        name="type"
+                                                        value={personInvolved.type}
+                                                        onChange={updatePersonInvolvedField(i, 'type')}
+                                                        hasError={errors[`personType${i}`]}
+                                                        isClearable={false}
+                                                        withOthers={false}
+                                                        isLoading={isLoading}
+                                                    />
+                                                    <p className="form-error-message">{errors[`personType${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personId${i}`} className="font-semibold text-gray-500">Name</label>
+                                                    {
+                                                        type === 'PPO'
+                                                        && <PersonnelDropdown
+                                                            isMulti={false}
+                                                            id={`personId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`personId${i}`]}
+                                                            isLoading={isLoading}
+                                                        />
+                                                    }
+                                                    {
+                                                        type === 'VPA'
+                                                        && <VolunteerDropdown
+                                                            isMulti={false}
+                                                            id={`personId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`personId${i}`]}
+                                                            isLoading={isLoading}
+                                                        />
+                                                    }
+                                                    <p className="form-error-message">{errors[`personId${i}`]}</p>
+                                                </div>
+
+                                                {
+                                                    personsInvolved.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                            onClick={() => {
+                                                                setPersonsInvolved(personsInvolved.filter((x, index) => index !== i && x))
+                                                            }}
+                                                            title="Remove Facilitator"
+                                                        >
+                                                            <RemoveIcon />
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    )
+                                })
+                            }
+                        </div>
                     </div>
                 </div>
 

@@ -7,7 +7,6 @@ import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
 import ReportTypeDropdown from '../../components/partials/dropdowns/ReportTypeDropdown';
-import PersonTypeDropdown from '../../components/partials/dropdowns/PersonTypeDropdown';
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
 import Alert from '../../components/partials/Alert';
@@ -96,7 +95,7 @@ export default function ProgramMaterials({ id = null }) {
             setParticulars(particulars);
             setPersonsInvolved(personsResponsible)
         },
-        onError: () => router.push('/session-activities'),
+        onError: () => router.push('/program-materials'),
     });
 
     const validateForm = (config, callback) => {
@@ -108,6 +107,25 @@ export default function ProgramMaterials({ id = null }) {
             callback();
         }
     };
+
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/program-materials-development/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Material has been updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
+                }
+            }
+        },
+    });
 
     const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/program-materials-development/create`, data), {
         onSuccess: res => {

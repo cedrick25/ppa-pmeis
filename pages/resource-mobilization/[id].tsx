@@ -1,0 +1,26 @@
+import ProtectedRoute from '../../components/layouts/ProtectedRoute';
+import Form from '../../components/forms/ResourceMobilization';
+import ChevronRight from '../../components/partials/icons/ChevronRight';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
+
+export default function UpdateResourceMobilization() {
+    const router = useRouter();
+    const { id } = router.query
+
+    return (
+        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+            <div>
+                <h1 className="page-title flex items-center">
+                    <Link href="/resource-mobilization">
+                        <span className="link font-bold p-0 text-emerald-600">Resource Mobilization</span>
+                    </Link>
+                    <ChevronRight className="h-6 w-6 mx-3" />
+                    Update
+                </h1>
+
+                <Form id={id} />
+            </div>
+        </ProtectedRoute>
+    );
+}

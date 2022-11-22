@@ -9,13 +9,13 @@ export default function CreateInformationDissemination() {
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/jail-decongestion">
-                    <span className="link font-bold p-0 text-emerald-600">Jail Decongestion</span>
+                        <span className="link font-bold p-0 text-emerald-600">Jail Decongestion Services / Activities</span>
                     </Link>
                     <ChevronRight className="h-6 w-6 mx-3" />
                     Create
                 </h1>
 
-                <Form/>
+                <Form />
             </div>
         </ProtectedRoute>
     );

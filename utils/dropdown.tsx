@@ -617,6 +617,25 @@ export const specialAssignmentSubTypes = [
     },
 ];
 
+export const technicalAssistanceRoles = [
+    {
+        'label': 'TECHNICAL ASSISTANCE',
+        'value': 'TECHNICAL ASSISTANCE',
+    },
+    {
+        'label': 'OUTREACH ACTIVITIES TO OTHER AGENCIES',
+        'value': 'OUTREACH ACTIVITIES TO OTHER AGENCIES',
+    },
+    {
+        'label': 'OTHER RELATED COMMUNITY PARTICIPATION',
+        'value': 'OTHER RELATED COMMUNITY PARTICIPATION',
+    },
+    {
+        'label': 'PUBLIC ASSISTANCE',
+        'value': 'PUBLIC ASSISTANCE',
+    },
+];
+
 export const supportTypes = [
     {
         'label': 'TC',

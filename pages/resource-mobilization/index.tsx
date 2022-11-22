@@ -10,11 +10,12 @@ import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
+import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
 
-export default function ProcessesConducted(props) {
+export default function ResourceMobilization(props) {
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
@@ -24,15 +25,15 @@ export default function ProcessesConducted(props) {
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/resource-mobilization/list`);
+    const getRows = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/resource-mobilization/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
         data: response,
         refetch,
     } = useQuery(
-        ['sessions', pageNo, searchQuery],
-        () => getSessions(pageNo, searchQuery),
+        ['resource-mobilization-rows', pageNo, searchQuery],
+        () => getRows(pageNo, searchQuery),
         {
             // initialData: props.quarters,
             // retry: false,
@@ -90,10 +91,11 @@ export default function ProcessesConducted(props) {
             {
                 isLoading
                     ? <TableLoader headers={[
-                        'Date',
+                        'Region',
+                        'Field Office',
                         'Activity Name',
+                        'Date',
                         'Venue',
-                        'Secured By',
                         '',
                     ]} rowCount={pageLength} />
                     : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
@@ -104,31 +106,43 @@ export default function ProcessesConducted(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
-                                                <th className="table-header w-72 whitespace-nowrap">Date</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Region</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Field Office</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Activity Name</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Date</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Venue</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Secured By</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {
-                                                response.data.data.map(row => {
+                                                response.data.data.items.map(row => {
                                                     const {
-                                                        id,
+                                                        resource_mobilization_id: id,
+                                                        region,
+                                                        field_office,
                                                         date,
-                                                        activityName,
+                                                        activity_name,
                                                         venue,
-                                                        resourcesSecuredBy,
                                                     } = row;
 
                                                     return (
                                                         <tr key={id} className="">
+                                                            <td className="table-data">{region}</td>
+                                                            <td className="table-data">{field_office}</td>
+                                                            <td className="table-data">{activity_name}</td>
                                                             <td className="table-data whitespace-normal">{dayjs(date).format('MMM DD, YYYY')}</td>
-                                                            <td className="table-data">{activityName}</td>
                                                             <td className="table-data">{venue}</td>
-                                                            <td className="table-data">{resourcesSecuredBy}</td>
                                                             <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/resource-mobilization/[id]',
+                                                                        query: { id },
+                                                                    }}
+                                                                    passHref
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
                                                                 <DeleteLink
                                                                     onClick={() => showConfirmation(id)}
                                                                     className="text-xs uppercase"
@@ -142,14 +156,14 @@ export default function ProcessesConducted(props) {
                                     </table>
                                 </div>
 
-                                {/* <Pagination
+                                <Pagination
                                     itemCount={response?.data?.data?.itemCount}
                                     itemLength={response?.data?.data?.items?.length}
                                     pageNo={pageNo}
                                     pageLength={pageLength}
                                     pageCount={response?.data?.data?.pageCount}
                                     onPageChange={changePage}
-                                /> */}
+                                />
                             </>
                         )
             }

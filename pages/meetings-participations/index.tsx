@@ -10,11 +10,12 @@ import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
+import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
 
-export default function InformationDissemination(props) {
+export default function MeetingsParticipations(props) {
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
@@ -24,15 +25,15 @@ export default function InformationDissemination(props) {
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/social-marketing/list`);
+    const getRows = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/social-marketing/${pageNo}/${pageLength}?type=MEETING_PARTICIPATIONS`);
     const {
         isLoading,
         isError,
         data: response,
         refetch,
     } = useQuery(
-        ['sessions', pageNo, searchQuery],
-        () => getSessions(pageNo, searchQuery),
+        ['meetings-participantions-rows', pageNo, searchQuery],
+        () => getRows(pageNo, searchQuery),
         {
             // initialData: props.quarters,
             // retry: false,
@@ -90,11 +91,13 @@ export default function InformationDissemination(props) {
             {
                 isLoading
                     ? <TableLoader headers={[
-                        'Date',
-                        'Program',
+                        'Region',
+                        'Field Office',
                         'Activity',
+                        'Date',
                         'Venue',
-                        'Assistance Rendered',
+                        'Participants',
+                        'Remarks',
                         '',
                     ]} rowCount={pageLength} />
                     : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
@@ -105,6 +108,8 @@ export default function InformationDissemination(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
+                                                <th className="table-header w-72 whitespace-nowrap">Region</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Field Office</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Activity</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Date</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Venue</th>
@@ -117,8 +122,10 @@ export default function InformationDissemination(props) {
                                             {
                                                 response.data.data.map(row => {
                                                     const {
-                                                        socialMarketingId,
-                                                        activityName,
+                                                        social_marketing_id: id,
+                                                        region,
+                                                        field_office,
+                                                        activity_name,
                                                         date,
                                                         venue,
                                                         participants,
@@ -126,15 +133,26 @@ export default function InformationDissemination(props) {
                                                     } = row;
 
                                                     return (
-                                                        <tr key={socialMarketingId} className="">
-                                                            <td className="table-data">{activityName}</td>
+                                                        <tr key={id} className="">
+                                                            <td className="table-data">{region}</td>
+                                                            <td className="table-data">{field_office}</td>
+                                                            <td className="table-data">{activity_name}</td>
                                                             <td className="table-data whitespace-normal">{dayjs(date).format('MMM DD, YYYY')}</td>
                                                             <td className="table-data">{venue}</td>
                                                             <td className="table-data">{participants}</td>
                                                             <td className="table-data">{remarks}</td>
                                                             <td className="table-data table-controls">
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/meetings-participations/[id]',
+                                                                        query: { id },
+                                                                    }}
+                                                                    passHref
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
                                                                 <DeleteLink
-                                                                    onClick={() => showConfirmation(socialMarketingId)}
+                                                                    onClick={() => showConfirmation(id)}
                                                                     className="text-xs uppercase"
                                                                 />
                                                             </td>
@@ -146,14 +164,14 @@ export default function InformationDissemination(props) {
                                     </table>
                                 </div>
 
-                                {/* <Pagination
+                                <Pagination
                                     itemCount={response?.data?.data?.itemCount}
                                     itemLength={response?.data?.data?.items?.length}
                                     pageNo={pageNo}
                                     pageLength={pageLength}
                                     pageCount={response?.data?.data?.pageCount}
                                     onPageChange={changePage}
-                                /> */}
+                                />
                             </>
                         )
             }

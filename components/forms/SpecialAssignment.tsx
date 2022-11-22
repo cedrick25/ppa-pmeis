@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useState, useEffect } from 'react';
-import { useMutation } from 'react-query';
+import { useMutation, useQuery } from 'react-query';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
@@ -10,8 +10,17 @@ import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
 import SpecialAssignmentTypeDropdown from '../../components/partials/dropdowns/SpecialAssignmentTypeDropdown';
 import SpecialAssignmentSubTypeDropdown from '../../components/partials/dropdowns/SpecialAssignmentSubTypeDropdown';
+import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDropdown';
+import PersonsInvolvedTypeDropdown from '../../components/partials/dropdowns/PersonsInvolvedTypeDropdown';
+import RemoveIcon from '../../components/partials/icons/X';
+import VolunteerDropdown from '../partials/dropdowns/VolunteerDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
+import DatePicker from 'react-datepicker';
+import cn from 'classnames'
+import dayjs from 'dayjs'
+
+import "react-datepicker/dist/react-datepicker.css";
 
 export default function SpecialAssignment({ id = null }) {
     const router = useRouter();
@@ -24,17 +33,39 @@ export default function SpecialAssignment({ id = null }) {
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
-    const { value: date, bind: bindDate, reset: resetDate } = useInput('');
-    const { value: venue, bind: bindVenue, reset: resetVenue } = useInput('');
+    const [dateRange, setDateRange] = useState([null, null]);
+    const [startDate, endDate] = dateRange;
+    const { value: venue, bind: bindVenue, setValue: setVenue, reset: resetVenue } = useInput('');
 
     const { value: categoryType, setValue: setCategoryType } = useInput('');
     const { value: subType, setValue: setSubType } = useInput('');
 
-    const { value: decsription, bind: bindDecsription, reset: resetDecsription } = useInput('');
-    const { value: activity, bind: bindActivity, reset: resetActivity } = useInput('');
+    const { value: decsription, bind: bindDecsription, setValue: setDecsription, reset: resetDecsription } = useInput('');
+    const { value: activity, bind: bindActivity, setValue: setActivity, reset: resetActivity } = useInput('');
 
-    const { value: personInvolved, bind: bindPersonInvolved, reset: resetPersonInvolved } = useInput('');
-    const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
+    const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
+
+    const MAX_PERSONS = 50;
+    const personInvolved = {
+        type: {
+            label: 'PPO (Parole Probation Officer)',
+            value: 'PPO'
+        },
+        id: null,
+        role: null,
+    };
+    const [personsInvolved, setPersonsInvolved] = useState([personInvolved]);
+
+    const updatePersonInvolvedField = (index, fieldName = null) => e => {
+        const updatedPersonsInvolved = [...personsInvolved];
+        const field = e?.target?.name || fieldName;
+
+        if (field) {
+            updatedPersonsInvolved[index][field] = e?.target?.name ? e?.target.value : e;
+
+            setPersonsInvolved(updatedPersonsInvolved);
+        }
+    }
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -48,6 +79,40 @@ export default function SpecialAssignment({ id = null }) {
         }
     }, [session]);
 
+    const {
+        isLoading,
+    } = useQuery(`special-assignment`, () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/special-assignment/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                start_date,
+                end_date,
+                category_type,
+                sub_type,
+                decsription,
+                activity,
+                venue,
+                remarks,
+                field_office_id,
+                region_id,
+                personnelInvolved,
+            } = response.data.data;
+
+            setRegion(region_id);
+            setFieldOffice(field_office_id);
+            setCategoryType(category_type);
+            setSubType(sub_type);
+            setDateRange([new Date(start_date), new Date(end_date)]);
+            setVenue(venue);
+            setDecsription(decsription);
+            setActivity(activity);
+            setRemarks(remarks);
+            setPersonsInvolved(personnelInvolved)
+        },
+        onError: () => router.push('special-assignment'),
+    });
+
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
 
@@ -57,6 +122,25 @@ export default function SpecialAssignment({ id = null }) {
             callback();
         }
     };
+
+    const updateRow = useMutation(({ id, ...payload } = data) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/special-assignment/update/${id}`, payload), {
+        onSuccess: res => {
+            document?.getElementById('mainContainer')?.scrollTo(0, 0);
+
+            if (!res.data.errors) {
+                setStatus('Success');
+                setMessage('Activity has been updated.');
+            } else {
+                setStatus('Error');
+
+                if (res.data.errors.app) {
+                    setMessage(res.data.errors.app)
+                } else {
+                    setErrors(res.data.errors)
+                }
+            }
+        },
+    });
 
     const createRow = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/special-assignment/create`, data), {
         onSuccess: res => {
@@ -68,14 +152,12 @@ export default function SpecialAssignment({ id = null }) {
                 setFieldOffice(null);
                 setCategoryType(null);
                 setSubType(null);
-                resetDate();
+                setDateRange([null, null]);
                 resetVenue();
                 resetDecsription();
                 resetActivity();
-                resetPersonInvolved();
                 resetRemarks();
-                resetPersonInvolved();
-                resetRemarks();
+                setPersonsInvolved([personInvolved])
 
             } else {
                 setStatus('Error');
@@ -95,7 +177,8 @@ export default function SpecialAssignment({ id = null }) {
         const fields = {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
 
-            date,
+            startDate: dayjs(startDate).format('YYYY-MM-DD'),
+            endDate: dayjs(endDate).format('YYYY-MM-DD'),
             venue,
 
             categoryType: categoryType && (typeof categoryType === 'object' ? categoryType.value : categoryType),
@@ -104,31 +187,52 @@ export default function SpecialAssignment({ id = null }) {
             decsription,
             activity,
 
-            personInvolved,
             remarks,
+            personnelInvolved: personsInvolved,
         };
 
         const validationConfig = [
             ['region', region, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
 
-            ['date', date, 'required'],
+            ['startDate', startDate, 'required'],
+            ['endDate', endDate, 'required'],
             ['venue', venue, 'required'],
 
+
             ['categoryType', fields.categoryType, 'required'],
-            ['subType', fields.subType, 'required'],
 
             ['decsription', decsription, 'required'],
             ['activity', activity, 'required'],
 
-            ['personInvolved', personInvolved, 'required'],
             ['remarks', remarks, 'required'],
         ];
+
+        if (fields.categoryType === 'SPECIAL_ASSIGNMENT') {
+            validationConfig.push(['subType', fields.subType, 'required']);
+        }
+
+        if (personsInvolved) {
+            personsInvolved.forEach((x, i) => {
+                validationConfig.push([`personType${i}`, x.type && (typeof x.type === 'object' ? x.type.value : x.type), 'required']);
+
+                // Manual input for External Resource Person
+                const type = x.type && (typeof x.type === 'object' ? x.type.value : x.type)
+                const personId = (type && type !== 'others')
+                    ? (x.id && (typeof x.id === 'object' ? x.id.value : x.id))
+                    : x.othersName;
+
+                validationConfig.push([`personId${i}`, personId, 'required']);
+            });
+        }
 
         // Send request to API
         validateForm(
             validationConfig,
-            () => createRow.mutate({ ...fields })
+            // () => console.log(fields)
+            () => id
+                ? updateRow.mutate({ id, ...fields })
+                : createRow.mutate({ ...fields })
         );
     };
 
@@ -183,13 +287,21 @@ export default function SpecialAssignment({ id = null }) {
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="date" className="font-semibold text-gray-500">Date</label>
-                        <Input
-                            type="date"
-                            id="date"
-                            {...bindDate}
-                            hasError={errors.date}
+                        <DatePicker
+                            selectsRange={true}
+                            startDate={startDate}
+                            className={cn('form-input', {
+                                'border-red-400 outline-none shadow-none': errors.startDate || errors.endDate,
+                                'border-gray-50 bg-gray-50 cursor-not-allowed': isLoading,
+                            })}
+                            endDate={endDate}
+                            onChange={(update) => {
+                                setDateRange(update);
+                            }}
+                            withPortal
                         />
-                        <p className="form-error-message">{errors.date}</p>
+                        <p className="form-error-message">{errors.startDate}</p>
+                        <p className="form-error-message">{errors.endDate}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="venue" className="font-semibold text-gray-500">Venue</label>
@@ -198,6 +310,7 @@ export default function SpecialAssignment({ id = null }) {
                             id="venue"
                             {...bindVenue}
                             hasError={errors.venue}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.venue}</p>
                     </div>
@@ -213,21 +326,27 @@ export default function SpecialAssignment({ id = null }) {
                                 setCategoryType(e);
                             }}
                             hasError={errors.categoryType}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.categoryType}</p>
                     </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="subType" className="font-semibold text-gray-500">Sub Type</label>
-                        <SpecialAssignmentSubTypeDropdown
-                            id="subType"
-                            value={subType}
-                            onChange={e => {
-                                setSubType(e);
-                            }}
-                            hasError={errors.subType}
-                        />
-                        <p className="form-error-message">{errors.subType}</p>
-                    </div>
+                    {
+                        (categoryType && (typeof categoryType === 'object' ? categoryType.value === 'SPECIAL_ASSIGNMENT' : categoryType === 'SPECIAL_ASSIGNMENT'))
+                        && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="subType" className="font-semibold text-gray-500">Sub Type</label>
+                            <SpecialAssignmentSubTypeDropdown
+                                id="subType"
+                                value={subType}
+                                onChange={e => {
+                                    setSubType(e);
+                                }}
+                                hasError={errors.subType}
+                                isLoading={isLoading}
+                            />
+                            <p className="form-error-message">{errors.subType}</p>
+                        </div>
+                    }
+
                 </div>
 
                 <div className="md:flex md:space-x-5">
@@ -238,6 +357,7 @@ export default function SpecialAssignment({ id = null }) {
                             id="decsription"
                             {...bindDecsription}
                             hasError={errors.decsription}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.decsription}</p>
                     </div>
@@ -248,31 +368,114 @@ export default function SpecialAssignment({ id = null }) {
                             id="activity"
                             {...bindActivity}
                             hasError={errors.activity}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.activity}</p>
                     </div>
                 </div>
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="personInvolved" className="font-semibold text-gray-500">Person Involved</label>
-                        <Input
-                            type="text"
-                            id="personInvolved"
-                            {...bindPersonInvolved}
-                            hasError={errors.personInvolved}
-                        />
-                        <p className="form-error-message">{errors.personInvolved}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
                         <Input
                             type="text"
                             id="remarks"
                             {...bindRemarks}
                             hasError={errors.remarks}
+                            isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.remarks}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 mt-8">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Person/s Involved ({personsInvolved.length})</div>
+                            {
+                                personsInvolved.length < MAX_PERSONS
+                                && <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                personsInvolved
+                                && personsInvolved.map((personInvolved, i) => {
+                                    const type = personInvolved.type && (typeof personInvolved.type === 'object' ? personInvolved.type.value : personInvolved.type)
+
+                                    return (
+                                        <div key={i}>
+                                            <div className="md:flex md:space-x-5 items-center">
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personType${i}`} className="font-semibold text-gray-500">Type</label>
+                                                    <PersonsInvolvedTypeDropdown
+                                                        isMulti={false}
+                                                        id={`personType${i}`}
+                                                        name="type"
+                                                        value={personInvolved.type}
+                                                        onChange={updatePersonInvolvedField(i, 'type')}
+                                                        hasError={errors[`personType${i}`]}
+                                                        isClearable={false}
+                                                        withOthers={false}
+                                                        isLoading={isLoading}
+                                                    />
+                                                    <p className="form-error-message">{errors[`personType${i}`]}</p>
+                                                </div>
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personId${i}`} className="font-semibold text-gray-500">Name</label>
+                                                    {
+                                                        type === 'PPO'
+                                                        && <PersonnelDropdown
+                                                            isMulti={false}
+                                                            id={`personId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`personId${i}`]}
+                                                            isLoading={isLoading}
+                                                        />
+                                                    }
+                                                    {
+                                                        type === 'VPA'
+                                                        && <VolunteerDropdown
+                                                            isMulti={false}
+                                                            id={`personId${i}`}
+                                                            name="id"
+                                                            value={personInvolved.id}
+                                                            onChange={updatePersonInvolvedField(i, 'id')}
+                                                            hasError={errors[`personId${i}`]}
+                                                            isLoading={isLoading}
+                                                        />
+                                                    }
+                                                    <p className="form-error-message">{errors[`personId${i}`]}</p>
+                                                </div>
+
+                                                {
+                                                    personsInvolved.length > 1
+                                                    && <div className="flex justify-end">
+                                                        <Button
+                                                            className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                            onClick={() => {
+                                                                setPersonsInvolved(personsInvolved.filter((x, index) => index !== i && x))
+                                                            }}
+                                                            title="Remove Facilitator"
+                                                        >
+                                                            <RemoveIcon />
+                                                        </Button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+                                    )
+                                })
+                            }
+                        </div>
                     </div>
                 </div>
 
