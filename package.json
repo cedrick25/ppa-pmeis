@@ -1,55 +1,54 @@
 {
-    "name": "pmeis-frontend",
-    "title": "PMEIS",
-    "description": "Performance Monitoring and Evaluation Information System",
-    "version": "0.1.0",
-    "private": true,
-    "repository": "https://github.com/nextauthjs/next-auth-typescript-example.git",
-    "bugs": {
-        "url": "https://github.com/nextauthjs/next-auth/issues"
-    },
-    "homepage": "http://next-auth-typescript-example.now.sh",
-    "main": "",
-    "scripts": {
-        "dev": "next",
-        "build": "next build",
-        "start": "next start",
-        "types": "tsc --noEmit"
-    },
-    "author": "Lluis Agusti <lluis@hey.com>",
-    "contributors": [
-        "Balázs Orbán <info@balazsorban.com>",
-        "Iain Collins <me@iaincollins.com>"
-    ],
-    "license": "ISC",
-    "prettier": {
-        "semi": false
-    },
-    "dependencies": {
-        "axios": "^0.23.0",
-        "next": "^12.1.0",
-        "next-auth": "latest",
-        "react": "^17.0.2",
-        "react-datepicker": "^4.8.0",
-        "react-dom": "^17.0.2",
-        "react-paginate": "^7.1.5",
-        "react-query": "^3.27.0",
-        "react-select": "^5.1.0",
-        "sqlite3": "^4.2.0"
-    },
-    "devDependencies": {
-        "@types/node": "^15.12.4",
-        "@types/react": "^17.0.11",
-        "@types/react-dom": "^17.0.8",
-        "autoprefixer": "^10.4.12",
-        "classnames": "^2.3.1",
-        "dayjs": "^1.10.7",
-        "jwt-decode": "^3.1.2",
-        "postcss": "^8.4.16",
-        "tailwindcss": "^3.1.8",
-        "typescript": "^4.3.4"
-    },
-    "engines": {
-        "node": ">= 12"
-    }
+  "name": "pmeis-frontend",
+  "title": "PMEIS",
+  "description": "Performance Monitoring and Evaluation Information System",
+  "version": "0.1.0",
+  "private": true,
+  "repository": "https://github.com/nextauthjs/next-auth-typescript-example.git",
+  "bugs": {
+    "url": "https://github.com/nextauthjs/next-auth/issues"
+  },
+  "homepage": "http://next-auth-typescript-example.now.sh",
+  "main": "",
+  "scripts": {
+    "dev": "next",
+    "build": "next build",
+    "start": "next start",
+    "types": "tsc --noEmit"
+  },
+  "author": "Lluis Agusti <lluis@hey.com>",
+  "contributors": [
+    "Balázs Orbán <info@balazsorban.com>",
+    "Iain Collins <me@iaincollins.com>"
+  ],
+  "license": "ISC",
+  "prettier": {
+    "semi": false
+  },
+  "dependencies": {
+    "axios": "^0.23.0",
+    "next": "^12.1.0",
+    "next-auth": "latest",
+    "react": "^17.0.2",
+    "react-datepicker": "^4.8.0",
+    "react-dom": "^17.0.2",
+    "react-paginate": "^7.1.5",
+    "react-query": "^3.27.0",
+    "react-select": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^15.12.4",
+    "@types/react": "^17.0.11",
+    "@types/react-dom": "^17.0.8",
+    "autoprefixer": "^10.4.12",
+    "classnames": "^2.3.1",
+    "dayjs": "^1.10.7",
+    "jwt-decode": "^3.1.2",
+    "postcss": "^8.4.16",
+    "tailwindcss": "^3.1.8",
+    "typescript": "^4.3.4"
+  },
+  "engines": {
+    "node": ">= 12"
+  }
 }
