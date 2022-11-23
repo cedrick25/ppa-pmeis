@@ -25,7 +25,7 @@ export default function MeetingsParticipations(props) {
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getRows = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/social-marketing/${pageNo}/${pageLength}?type=MEETING_PARTICIPATIONS`);
+    const getRows = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/social-marketing/${pageNo}/${pageLength}?type=MEETINGS_PARTICIPATIONS`);
     const {
         isLoading,
         isError,
@@ -118,7 +118,7 @@ export default function MeetingsParticipations(props) {
                                         </thead>
                                         <tbody>
                                             {
-                                                response.data.data.map(row => {
+                                                response.data.data.items.map(row => {
                                                     const {
                                                         social_marketing_id: id,
                                                         region,

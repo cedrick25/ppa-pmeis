@@ -158,6 +158,7 @@ export default function SocialMarketing({ id = null, type }) {
 
                 setRegion(null);
                 setFieldOffice(null);
+                setSocialMarketingActivityId(null)
                 resetActivityName();
                 resetDate();
                 resetVenue();
