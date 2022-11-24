@@ -408,6 +408,10 @@ export const regionalReports = [
         label: 'Table IV - Gender and Development (GAD)',
         value: 'TableIVRegional-GAD',
     },
+    // {
+    //     label: 'Table IV - Persons With Disability (PWD) / Senior Citizens (SC)',
+    //     value: 'TableIVRegional-PWDSC',
+    // },
     {
         label: 'Table IV - Others',
         value: 'TableIVRegional-OTHERS',
@@ -524,6 +528,10 @@ export const nationalReports = [
         label: 'Table IV - Gender and Development (GAD)',
         value: 'TableIVNational-GAD',
     },
+    // {
+    //     label: 'Table IV - Persons With Disability (PWD) / Senior Citizens (SC)',
+    //     value: 'TableIVNational-PWDSC',
+    // },
     {
         label: 'Table IV - Others',
         value: 'TableIVNational-OTHERS',

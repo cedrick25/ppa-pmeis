@@ -6,7 +6,7 @@ import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
-import ReportTypeDropdown from '../../components/partials/dropdowns/ReportTypeDropdown';
+import SupportTypeDropdown from '../../components/partials/dropdowns/SupportTypeDropdown';
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
 // import MaterialDropdown from '../../components/partials/dropdowns/MaterialDropdown';
@@ -379,7 +379,7 @@ export default function ResourceMobilization({ id = null }) {
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="category" className="font-semibold text-gray-500">Category</label>
-                        <ReportTypeDropdown
+                        <SupportTypeDropdown
                             id="category"
                             value={category}
                             onChange={e => {
