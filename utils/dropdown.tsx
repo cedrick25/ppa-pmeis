@@ -700,34 +700,42 @@ export const programs = [
 
 export const trainings = [
     {
+        'type': null,
         'label': 'Training on Therapeutic Community',
         'value': 'Training on Therapeutic Community',
     },
     {
+        'type': null,
         'label': 'Training on Restorative Justice',
         'value': 'Training on Restorative Justice',
     },
     {
+        'type': null,
         'label': 'Training on Volunteerism',
         'value': 'Training on Volunteerism',
     },
     {
+        'type': null,
         'label': 'Training on GAD',
         'value': 'Training on GAD',
     },
     {
+        'type': null,
         'label': 'Other Training Courses or Seminars or Fora or Symposia',
         'value': 'Other Training Courses or Seminars or Fora or Symposia',
     },
     {
+        'type': null,
         'label': 'Conferences or Conventions',
         'value': 'Conferences or Conventions',
     },
     {
-        'label': 'Staff or Committee Meetings with Professional Dev\'t.',
-        'value': 'Staff or Committee Meetings with Professional Dev\'t.',
+        'type': 'Personnel',
+        'label': 'Staff or Committee Meetings with Professional Dev\'t',
+        'value': "Staff or Committee Meetings with Professional Dev't",
     },
     {
+        'type': 'VPA',
         'label': 'VPA Meetings or Assemblies',
         'value': 'VPA Meetings or Assemblies',
     },

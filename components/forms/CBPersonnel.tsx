@@ -25,7 +25,7 @@ export default function CBPersonnel({ id = null }) {
     const MAX_PARTICIPANTS = 50;
     const participant = {
         id: null,
-        remarks: null,
+        remarks: '',
     };
     const [participants, setParticipants] = useState([participant]);
 
@@ -253,6 +253,7 @@ export default function CBPersonnel({ id = null }) {
                         <label htmlFor="subtype" className="font-semibold text-gray-500">Category</label>
                         <TrainingDropdown
                             id="subtype"
+                            type="Personnel"
                             value={subtype}
                             onChange={e => {
                                 setSubtype(e);

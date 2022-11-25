@@ -34,6 +34,7 @@ export default function ProcessesConducted({ id = null }) {
     const { value: venue, bind: bindVenue, setValue: setVenue, reset: resetVenue } = useInput('');
 
     const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
+    const { value: assistanceType, setValue: setAssistanceType } = useInput('');
 
     const MAX_PERSONS = 50;
     const personInvolved = {
@@ -42,10 +43,7 @@ export default function ProcessesConducted({ id = null }) {
             value: 'PPO'
         },
         id: null,
-        role: {
-            label: 'TECHNICAL ASSISTANCE',
-            value: 'TECHNICAL ASSISTANCE'
-        },
+        role: '',
     };
     const [personsInvolved, setPersonsInvolved] = useState([personInvolved]);
 
@@ -105,6 +103,7 @@ export default function ProcessesConducted({ id = null }) {
                 remarks,
                 region_id,
                 participants,
+                assistance_type,
                 personsInvolved,
             } = response.data.data;
 
@@ -112,6 +111,7 @@ export default function ProcessesConducted({ id = null }) {
             setFieldOffice(field_office_id);
             setAgencyName(agency_name);
             setActivityName(activity_name);
+            setAssistanceType(assistance_type);
             setDate(date);
             setVenue(venue);
             setRemarks(remarks);
@@ -163,6 +163,7 @@ export default function ProcessesConducted({ id = null }) {
                 resetDate();
                 resetVenue();
                 resetRemarks();
+                setAssistanceType(null);
                 setParticipants([participant]);
                 setPersonsInvolved([personInvolved]);
 
@@ -189,6 +190,7 @@ export default function ProcessesConducted({ id = null }) {
             date: date || '',
             venue: venue || '',
             remarks: remarks || '',
+            assistanceType,
             participants,
             personsInvolved,
         };
@@ -201,6 +203,7 @@ export default function ProcessesConducted({ id = null }) {
             ['date', date, 'required'],
             ['venue', venue, 'required'],
             ['remarks', remarks, 'required'],
+            ['assistanceType', assistanceType, 'required'],
         ];
 
         if (participants) {
@@ -220,7 +223,8 @@ export default function ProcessesConducted({ id = null }) {
                     ? (x.id && (typeof x.id === 'object' ? x.id.value : x.id))
                     : x.othersName;
 
-                validationConfig.push([`personRole${i}`, x.role && (typeof x.role === 'object' ? x.role.value : x.role), 'required']);
+                // validationConfig.push([`personRole${i}`, x.role && (typeof x.role === 'object' ? x.role.value : x.role), 'required']);
+                validationConfig.push([`personRole${i}`, x.role, 'required']);
                 validationConfig.push([`personId${i}`, personId, 'required']);
             });
         }
@@ -338,7 +342,7 @@ export default function ProcessesConducted({ id = null }) {
                 </div>
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
                         <Input
                             type="text"
@@ -348,6 +352,18 @@ export default function ProcessesConducted({ id = null }) {
                             isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.remarks}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor={`assistanceType`} className="font-semibold text-gray-500">Assistance Type</label>
+                        <TechnicalAssistanceRoleDropdown
+                            id="assistanceType"
+                            name="assistanceType"
+                            value={assistanceType}
+                            onChange={setAssistanceType}
+                            hasError={errors.assistanceType}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.assistanceType}</p>
                     </div>
                 </div>
 
@@ -490,7 +506,7 @@ export default function ProcessesConducted({ id = null }) {
                                                     }
                                                     <p className="form-error-message">{errors[`personId${i}`]}</p>
                                                 </div>
-                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                                     <label htmlFor={`personRole${i}`} className="font-semibold text-gray-500">Role</label>
                                                     <TechnicalAssistanceRoleDropdown
                                                         isMulti={false}
@@ -501,6 +517,19 @@ export default function ProcessesConducted({ id = null }) {
                                                         hasError={errors[`personRole${i}`]}
                                                         isClearable={false}
                                                         withOthers={false}
+                                                        isLoading={isLoading}
+                                                    />
+                                                    <p className="form-error-message">{errors[`personRole${i}`]}</p>
+                                                </div> */}
+                                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                    <label htmlFor={`personRole${i}`} className="font-semibold text-gray-500">Role</label>
+                                                    <Input
+                                                        type="text"
+                                                        id={`personRole${i}`}
+                                                        name="role"
+                                                        value={personInvolved.role}
+                                                        onChange={updatePersonInvolvedField(i)}
+                                                        hasError={errors[`personRole${i}`]}
                                                         isLoading={isLoading}
                                                     />
                                                     <p className="form-error-message">{errors[`personRole${i}`]}</p>

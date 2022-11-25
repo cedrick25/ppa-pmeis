@@ -26,7 +26,7 @@ export default function CBVpa({ id = null }) {
     const MAX_PARTICIPANTS = 50;
     const participant = {
         id: null,
-        remarks: null,
+        remarks: '',
     };
     const [participants, setParticipants] = useState([participant]);
 
@@ -261,6 +261,7 @@ export default function CBVpa({ id = null }) {
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="subtype" className="font-semibold text-gray-500">Category</label>
                         <TrainingDropdown
+                            type="VPA"
                             id="subtype"
                             value={subtype}
                             onChange={e => {
