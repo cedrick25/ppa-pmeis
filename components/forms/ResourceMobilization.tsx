@@ -649,7 +649,7 @@ export default function ResourceMobilization({ id = null }) {
                                                 <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                                     <label htmlFor={`assistanceParticularQuantity${i}`} className="font-semibold text-gray-500">Particulars Qty</label>
                                                     <Input
-                                                        type="text"
+                                                        type="number"
                                                         id={`assistanceParticularQuantity${i}`}
                                                         name="particularQuantity"
                                                         value={assistanceReceived.particularQuantity}
