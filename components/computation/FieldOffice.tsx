@@ -40,32 +40,32 @@ export default function Computation({ enabled = false, quarter, fieldOffice }) {
 
     const clientRemarks = [
         {
-            'id': 13,
+            'id': 12,
             'letter': 'a',
             'name': 'On CS to other FOs',
         },
         {
-            'id': 7,
+            'id': 6,
             'letter': 'b',
             'name': 'Died with no report submitted to Court/ BPP',
         },
         {
-            'id': 6,
+            'id': 5,
             'letter': 'c',
             'name': 'Absconded with no report submitted to Court/ BPP',
         },
         {
-            'id': 8,
+            'id': 4,
             'letter': 'd',
             'name': 'In jail with no report submitted to court/ BPP',
         },
         {
-            'id': 9,
+            'id': 8,
             'letter': 'e',
             'name': 'With serious ailment',
         },
         {
-            'id': 10,
+            'id': 9,
             'letter': 'f',
             'name': 'On travel abroad (with permit)',
         },
@@ -75,12 +75,12 @@ export default function Computation({ enabled = false, quarter, fieldOffice }) {
             'name': 'Supervision cases dropped (Terminated, Revoked, Transferred)',
         },
         {
-            'id': 11,
+            'id': 10,
             'letter': 'h',
             'name': 'Cases Pending in Court/ BPP',
         },
         {
-            'id': 12,
+            'id': 11,
             'letter': 'i',
             'name': 'Others',
         },
