@@ -176,21 +176,21 @@ export default function Volunteers(props) {
         }))
     }
 
-    const onDownloadCert = e => {
-        e.preventDefault()
+    // const onDownloadCert = e => {
+    //     e.preventDefault()
 
-        const validationConfig = [
-            ['code', code, 'required', 'Code'],
-            ['administrator', administrator, 'required', 'Administrator Name'],
-        ]
+    //     const validationConfig = [
+    //         ['code', code, 'required', 'Code'],
+    //         ['administrator', administrator, 'required', 'Administrator Name'],
+    //     ]
 
-        // Send request to API
-        validateForm(validationConfig, () => downloadCertificate.mutate({
-            'volunteer_id': id,
-            code,
-            administrator,
-        }))
-    }
+    //     // Send request to API
+    //     validateForm(validationConfig, () => downloadCertificate.mutate({
+    //         'volunteer_id': id,
+    //         code,
+    //         administrator,
+    //     }))
+    // }
 
     const changeStatus = (id, status, dateIndorsed = null) => {
         const currentDate = dayjs().format('YYYY-MM-DD')
@@ -396,10 +396,20 @@ export default function Volunteers(props) {
                                                                             }}>
                                                                                 Download ID
                                                                             </Button>
-                                                                            <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => {
+                                                                            {/* <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => {
                                                                                 setIsCertificateVisible(true);
                                                                                 setId(volunteer_id);
                                                                             }}>
+                                                                                Download Certificate
+                                                                            </Button> */}
+                                                                            <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
+                                                                                // onClick={() => {
+                                                                                //     setIsCertificateVisible(true);
+                                                                                //     setId(volunteer_id);
+                                                                                // }}
+                                                                                onClick={() => downloadCertificate.mutate({ volunteer_id })}
+
+                                                                            >
                                                                                 Download Certificate
                                                                             </Button>
                                                                             {/* <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
@@ -567,7 +577,7 @@ export default function Volunteers(props) {
                     </div>
                 </div>
             </Modal>
-
+            {/* 
             <Modal
                 title="Download VPA Certificate"
                 visible={isCertificateVisible}
@@ -613,7 +623,7 @@ export default function Volunteers(props) {
                         </form>
                     </div>
                 </div>
-            </Modal>
+            </Modal> */}
         </ProtectedRoute >
     );
 }

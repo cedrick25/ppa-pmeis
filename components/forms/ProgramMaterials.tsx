@@ -7,6 +7,7 @@ import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
 import ReportTypeDropdown from '../../components/partials/dropdowns/ReportTypeDropdown';
+import UtilizedForDropdown from '../../components/partials/dropdowns/UtilizedForDropdown';
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
 import Alert from '../../components/partials/Alert';
@@ -30,6 +31,7 @@ export default function ProgramMaterials({ id = null }) {
     const { value: date, bind: bindDate, setValue: setDate, reset: resetDate } = useInput('');
     const { value: particulars, bind: bindParticulars, setValue: setParticulars, reset: resetParticulars } = useInput('');
 
+    const { value: program, setValue: setProgram } = useInput('');
     const { value: utilizedFor, setValue: setUtilizedFor } = useInput('');
     const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
 
@@ -81,6 +83,7 @@ export default function ProgramMaterials({ id = null }) {
                 region_id,
                 field_office_id,
                 program,
+                utilized_for,
                 remarks,
                 date,
                 particulars,
@@ -89,7 +92,8 @@ export default function ProgramMaterials({ id = null }) {
 
             setRegion(region_id);
             setFieldOffice(field_office_id);
-            setUtilizedFor(program);
+            setUtilizedFor(utilized_for);
+            setProgram(program);
             setRemarks(remarks);
             setDate(date);
             setParticulars(particulars);
@@ -135,6 +139,7 @@ export default function ProgramMaterials({ id = null }) {
 
                 setRegion(null);
                 setFieldOffice(null);
+                setProgram(null);
                 setUtilizedFor(null);
                 resetRemarks();
                 resetDate();
@@ -157,7 +162,8 @@ export default function ProgramMaterials({ id = null }) {
 
         const fields = {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
-            program: utilizedFor && (typeof utilizedFor === 'object' ? utilizedFor.value : utilizedFor),
+            program: program && (typeof program === 'object' ? program.value : program),
+            // utilizedFor: utilizedFor && (typeof utilizedFor === 'object' ? utilizedFor.value : utilizedFor),
             remarks: remarks || '',
             date: date || '',
             particulars: particulars || '',
@@ -167,7 +173,8 @@ export default function ProgramMaterials({ id = null }) {
         const validationConfig = [
             ['region', region, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
-            ['utilizedFor', utilizedFor, 'required'],
+            ['program', program, 'required'],
+            // ['utilizedFor', utilizedFor, 'required'],
             ['remarks', remarks, 'required'],
             ['date', date, 'required'],
             ['particulars', particulars, 'required'],
@@ -273,8 +280,21 @@ export default function ProgramMaterials({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="utilizedFor" className="font-semibold text-gray-500">Programs</label>
+                        <label htmlFor="program" className="font-semibold text-gray-500">Programs</label>
                         <ReportTypeDropdown
+                            id="program"
+                            value={program}
+                            onChange={e => {
+                                setProgram(e);
+                            }}
+                            hasError={errors.program}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.program}</p>
+                    </div>
+                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="utilizedFor" className="font-semibold text-gray-500">Utilized For</label>
+                        <UtilizedForDropdown
                             id="utilizedFor"
                             value={utilizedFor}
                             onChange={e => {
@@ -284,8 +304,11 @@ export default function ProgramMaterials({ id = null }) {
                             isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.utilizedFor}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                    </div> */}
+                </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
                         <Input
                             type="text"

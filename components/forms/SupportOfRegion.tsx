@@ -222,11 +222,11 @@ export default function SupportOfRegion({ id = null }) {
                                 region={region}
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
-                                hasError={errors.fieldOffice}
+                                hasError={errors.fieldOfficeId}
                                 isDisabled={!region}
                                 isLoading={isLoading}
                             />
-                            <p className="form-error-message">{errors.fieldOffice}</p>
+                            <p className="form-error-message">{errors.fieldOfficeId}</p>
                         </div>
                     }
                 </div>

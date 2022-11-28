@@ -218,7 +218,7 @@ export default function JailDecongestion({ id = null }) {
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
 
             ['date', date, 'required'],
-            ['nameAddress', nameAddress, 'required'],
+            // ['nameAddress', nameAddress, 'required'],
             ['venue', venue, 'required'],
             ['probation', probation, 'required'],
             ['clemency', clemency, 'required'],

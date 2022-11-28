@@ -698,6 +698,17 @@ export const programs = [
     },
 ];
 
+export const utilizedFor = [
+    {
+        'label': 'Materials/Session Plans Developed',
+        'value': 'Materials/Session Plans Developed',
+    },
+    {
+        'label': 'Materials Reproduced/Distributed',
+        'value': 'Materials Reproduced/Distributed',
+    },
+];
+
 export const trainings = [
     {
         'type': null,
