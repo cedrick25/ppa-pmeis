@@ -164,6 +164,7 @@ export default function ProgramMaterials({ id = null }) {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             program: program && (typeof program === 'object' ? program.value : program),
             // utilizedFor: utilizedFor && (typeof utilizedFor === 'object' ? utilizedFor.value : utilizedFor),
+            utilizedFor,
             remarks: remarks || '',
             date: date || '',
             particulars: particulars || '',
@@ -174,7 +175,7 @@ export default function ProgramMaterials({ id = null }) {
             ['region', region, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
             ['program', program, 'required'],
-            // ['utilizedFor', utilizedFor, 'required'],
+            ['utilizedFor', utilizedFor, 'required'],
             ['remarks', remarks, 'required'],
             ['date', date, 'required'],
             ['particulars', particulars, 'required'],
@@ -292,7 +293,7 @@ export default function ProgramMaterials({ id = null }) {
                         />
                         <p className="form-error-message">{errors.program}</p>
                     </div>
-                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="utilizedFor" className="font-semibold text-gray-500">Utilized For</label>
                         <UtilizedForDropdown
                             id="utilizedFor"
@@ -304,7 +305,7 @@ export default function ProgramMaterials({ id = null }) {
                             isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.utilizedFor}</p>
-                    </div> */}
+                    </div>
                 </div>
 
                 <div className="md:flex md:space-x-5">
