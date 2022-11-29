@@ -149,6 +149,7 @@ export default function SupportOfRegion({ id = null }) {
             particulars,
             amount,
 
+            // attributableCost: attributableCost || 0,
             attributableCost,
             totalAmount,
 
@@ -166,6 +167,7 @@ export default function SupportOfRegion({ id = null }) {
             ['particulars', particulars, 'required'],
             ['amount', amount, 'required'],
 
+            // ['attributableCost', attributableCost, (fields.category === 'GAD' || fields.category === 'PWDSC' ? '' : 'required')],
             ['attributableCost', attributableCost, 'required'],
             ['totalAmount', totalAmount, 'required'],
 
@@ -222,11 +224,11 @@ export default function SupportOfRegion({ id = null }) {
                                 region={region}
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
-                                hasError={errors.fieldOfficeId}
+                                hasError={errors.fieldOffice}
                                 isDisabled={!region}
                                 isLoading={isLoading}
                             />
-                            <p className="form-error-message">{errors.fieldOfficeId}</p>
+                            <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
                     }
                 </div>
@@ -280,7 +282,7 @@ export default function SupportOfRegion({ id = null }) {
                                 const { value } = e.target;
 
                                 setAmount(value);
-                                setTotalAmount(parseInt(value) + parseInt(attributableCost));
+                                setTotalAmount(parseInt(value || 0) + parseInt(attributableCost || 0));
                             }}
                             value={amount}
                             hasError={errors.amount}
@@ -297,7 +299,7 @@ export default function SupportOfRegion({ id = null }) {
                                 const { value } = e.target;
 
                                 setAttributableCost(value);
-                                setTotalAmount(parseInt(amount) + parseInt(value));
+                                setTotalAmount(parseInt(amount || 0) + parseInt(value || 0));
                             }}
                             value={attributableCost}
                             hasError={errors.attributableCost}
