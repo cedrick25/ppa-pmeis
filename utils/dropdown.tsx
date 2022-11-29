@@ -291,7 +291,7 @@ export const summaryFormReports = [
     },
     {
         label: 'Table I.B.1',
-        value: 'TableIB1SummaryForm',
+        value: '`TableIAB1SummaryForm`',
     },
     {
         label: 'Table I.B.2 & 3',
