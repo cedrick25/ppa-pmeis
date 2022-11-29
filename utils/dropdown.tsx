@@ -346,7 +346,7 @@ export const regionalReports = [
     },
     {
         label: 'Table I.A.2-6 & 8',
-        value: 'TableIA268SummaryFormRegional',
+        value: 'TableIA26SummaryFormRegional',
     },
     {
         label: 'Table I.A.7',
@@ -354,19 +354,19 @@ export const regionalReports = [
     },
     {
         label: 'Table I.B.1 Active Supervision',
-        value: 'TableIB1SummaryFormRegionalAS',
+        value: 'TableIAB1ASummaryFormNationalAS',
     },
     {
         label: 'Table I.B.1 Petitioners',
-        value: 'TableIB1SummaryFormRegionalPT',
+        value: 'TableIAB1SummaryFormRegionalPT',
     },
     {
         label: 'Table I.B.1 & 2',
-        value: 'TableIB12SummaryFormRegional',
+        value: 'TableIAB12SummaryFormRegional',
     },
     {
         label: 'Table I.B.2 & 3',
-        value: 'TableIB23SummaryFormRegional',
+        value: 'TableIAB23SummaryFormRegional',
     },
     {
         label: 'Table I.C',
@@ -466,7 +466,7 @@ export const nationalReports = [
     },
     {
         label: 'Table I.A.2-6 & 8',
-        value: 'TableIA268SummaryFormNational',
+        value: 'TableIA26SummaryFormNational',
     },
     {
         label: 'Table I.A.7',
@@ -474,19 +474,19 @@ export const nationalReports = [
     },
     {
         label: 'Table I.B.1 Active Supervision',
-        value: 'TableIB1SummaryFormReNational',
+        value: 'TableIAB1SummaryFormReNational',
     },
     {
         label: 'Table I.B.1 Petitioners',
-        value: 'TableIB1SummaryFormReNational',
+        value: 'TableIAB1SummaryFormReNational',
     },
     {
         label: 'Table I.B.1 & 2',
-        value: 'TableIB12SummaryFormNational',
+        value: 'TableIAB12SummaryFormNational',
     },
     {
         label: 'Table I.B.2 & 3',
-        value: 'TableIB23SummaryFormNational',
+        value: 'TableIAB23SummaryFormNational',
     },
     {
         label: 'Table I.C',
