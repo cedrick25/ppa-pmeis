@@ -73,7 +73,7 @@ export default function SupportOfRegionalToFieldOffice(props) {
     });
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute allowedRoles={['REGIONAL_DIRECTOR']}>
             <h1 className="page-title">FINANCIAL/ MATERIAL SUPPORT OF REGIONAL OFFICE TO FIELD OFFICES</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox

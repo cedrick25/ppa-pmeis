@@ -220,6 +220,7 @@ const Navigation = () => {
             </svg>,
             link: '/support-of-ro-to-fo',
             title: 'Financial/Material Support of Regional Office to Field Office',
+            roles: ['FIELD_OFFICER', 'REGIONAL_DIRECTOR'],
         },
         {
             icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -277,6 +278,7 @@ const Navigation = () => {
                     </svg>,
                     link: '/regional-office-iqpr-consolidation-form',
                     title: 'Regional Office IQPR Consolidation Form',
+                    roles: ['FIELD_OFFICER', 'REGIONAL_DIRECTOR'],
                 },
                 {
                     icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -284,6 +286,7 @@ const Navigation = () => {
                     </svg>,
                     link: '/agency-iqpr-consolidation-form',
                     title: 'Agency IQPR Consolidation Form',
+                    roles: ['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'],
                 },
             ],
         },
