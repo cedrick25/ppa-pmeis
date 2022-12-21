@@ -118,25 +118,25 @@ export default function Volunteers(props) {
         },
     });
 
-    const downloadId = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-id/${data.id}`, data), {
-        onSuccess: res => {
-            const file = res.data;
-            const fileData = file.split('"mark.pdf"')[2].replace("\\r\\n\\r\\n", '');
-            const fileStr = 'data:application/pdf;base64,' + fileData;
-            const tempLink = document.createElement('a');
+    // const downloadId = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-id/${data.id}`, data), {
+    //     onSuccess: res => {
+    //         const file = res.data;
+    //         const fileData = file.split('"mark.pdf"')[2].replace("\\r\\n\\r\\n", '');
+    //         const fileStr = 'data:application/pdf;base64,' + fileData;
+    //         const tempLink = document.createElement('a');
 
-            tempLink.href = fileStr;
-            tempLink.setAttribute('download', 'VPA ID.pdf');
-            tempLink.setAttribute('target', '_blank');
-            document.body.appendChild(tempLink);
-            tempLink.click();
-            tempLink.remove();
+    //         tempLink.href = fileStr;
+    //         tempLink.setAttribute('download', 'VPA ID.pdf');
+    //         tempLink.setAttribute('target', '_blank');
+    //         document.body.appendChild(tempLink);
+    //         tempLink.click();
+    //         tempLink.remove();
 
-            setCode('')
-            setAdministrator('')
-            setIsIdVisible(false)
-        },
-    });
+    //         setCode('')
+    //         setAdministrator('')
+    //         setIsIdVisible(false)
+    //     },
+    // });
 
 
     const validateForm = (config: ValidationItems, callback: () => void) => {
@@ -160,21 +160,21 @@ export default function Volunteers(props) {
         validateForm(validationConfig, () => changeStatus(id, 'DROPPED', dateIndorsed))
     }
 
-    const onDownloadId = e => {
-        e.preventDefault()
+    // const onDownloadId = e => {
+    //     e.preventDefault()
 
-        const validationConfig = [
-            ['code', code, 'required', 'Code'],
-            ['administrator', administrator, 'required', 'Administrator Name'],
-        ]
+    //     const validationConfig = [
+    //         ['code', code, 'required', 'Code'],
+    //         ['administrator', administrator, 'required', 'Administrator Name'],
+    //     ]
 
-        // Send request to API
-        validateForm(validationConfig, () => downloadId.mutate({
-            'volunteer_id': id,
-            code,
-            administrator,
-        }))
-    }
+    //     // Send request to API
+    //     validateForm(validationConfig, () => downloadId.mutate({
+    //         'volunteer_id': id,
+    //         code,
+    //         administrator,
+    //     }))
+    // }
 
     // const onDownloadCert = e => {
     //     e.preventDefault()
@@ -390,13 +390,15 @@ export default function Volunteers(props) {
                                                                     &&
                                                                     (
                                                                         <>
-                                                                            <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => {
-                                                                                setIsIdVisible(true);
-                                                                                setId(volunteer_id);
-                                                                            }}>
-                                                                                Download ID
-                                                                            </Button>
-                                                                            {/* <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => {
+                                                                            {/* <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" 
+                                                                                // onClick={() => {
+                                                                                //     setIsIdVisible(true);
+                                                                                //     setId(volunteer_id);
+                                                                                // }}
+                                                                                // >
+                                                                                //     Download ID
+                                                                                // </Button>
+                                                                                <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => {
                                                                                 setIsCertificateVisible(true);
                                                                                 setId(volunteer_id);
                                                                             }}>
@@ -531,7 +533,7 @@ export default function Volunteers(props) {
                 </div>
             </Modal>
 
-            <Modal
+            {/* <Modal
                 title="Download VPA ID"
                 visible={isIdVisible}
                 onClose={() => {
@@ -576,7 +578,7 @@ export default function Volunteers(props) {
                         </form>
                     </div>
                 </div>
-            </Modal>
+            </Modal> */}
             {/* 
             <Modal
                 title="Download VPA Certificate"
