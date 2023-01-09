@@ -67,7 +67,7 @@ export default function VpaDatabase(props) {
 
         const payload = {
             table_name: fields.tableName,
-            // region_id: parseInt(fields.regionId),
+            region_id: parseInt(fields.regionId),
             field_office_id: parseInt(fields.fieldOfficeId),
         };
 
