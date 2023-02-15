@@ -25,6 +25,9 @@ export default function SupportOfRegion({ id = null }) {
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
+    const [defaultRegion, setDefaultRegion] = useState(null)
+    const [defaultFieldOffice, setDefaultFieldOffice] = useState(null)
+
     const { value: category, setValue: setCategory } = useInput('');
 
     const { value: particulars, bind: bindParticulars, setValue: setParticulars, reset: resetParticulars } = useInput('');
@@ -40,10 +43,12 @@ export default function SupportOfRegion({ id = null }) {
         if (session?.user?.roles) {
             if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
                 setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+                setDefaultRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
             }
 
             if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
                 setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                setDefaultFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
             }
         }
     }, [session]);
@@ -114,8 +119,8 @@ export default function SupportOfRegion({ id = null }) {
                 setStatus('Success');
                 setMessage('Record has been Created.');
 
-                setRegion(null);
-                setFieldOffice(null);
+                setRegion(defaultRegion);
+                setFieldOffice(defaultFieldOffice);
                 setCategory(null);
                 resetDate();
                 resetRemarks();
