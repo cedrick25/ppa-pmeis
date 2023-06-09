@@ -63,7 +63,7 @@ export default function SocialMarketing({ id = null, type }) {
         no: '',
         type: '',
     };
-    const [participants, setParticipants] = useState([participant]);
+    const [participants, setParticipants] = useState([]);
 
     const updateParticipant = (index, fieldName = null) => e => {
         const updatedParticipants = [...participants];
@@ -413,12 +413,12 @@ export default function SocialMarketing({ id = null, type }) {
                                                     <p className="form-error-message">{errors[`participantType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    participants.length > 1
+                                                    participants.length > 0
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
                                                             onClick={() => {
-                                                                setPersonsInvolved(participants.filter((x, index) => index !== i && x))
+                                                                setParticipants(participants.filter((x, index) => index !== i && x))
                                                             }}
                                                             title="Remove Facilitator"
                                                         >

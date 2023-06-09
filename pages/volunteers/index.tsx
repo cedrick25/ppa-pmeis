@@ -315,6 +315,8 @@ export default function Volunteers(props) {
                                                 {/* <th className="table-header"><abbr title="Senior Citizen">SC</abbr></th> */}
                                                 {/* <th className="table-header w-72"><abbr title="Date of Birth">DOB</abbr></th> */}
                                                 {/* <th className="table-header w-72">Date Created</th> */}
+                                                {vpaStatus === 'EXPIRING' && <th className="table-header">Expires in</th>}
+
                                                 <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
@@ -331,10 +333,11 @@ export default function Volunteers(props) {
                                                         gender,
                                                         region_name,
                                                         field_office_name,
-                                                        is_pwd,
-                                                        is_senior_citizen,
-                                                        date_of_birth,
+                                                        // is_pwd,
+                                                        // is_senior_citizen,
+                                                        // date_of_birth,
                                                         vpa_status,
+                                                        days_before_expiration
                                                         // updatedAt,
                                                         // createdAt,
                                                     } = row;
@@ -345,6 +348,7 @@ export default function Volunteers(props) {
                                                             <td className="table-data">{region_name}</td>
                                                             <td className="table-data">{field_office_name}</td>
                                                             <td className="table-data">{gender}</td>
+                                                            {vpaStatus === 'EXPIRING' && <td className="table-data">{`${days_before_expiration} days`}</td>}
                                                             {/* <td className="table-data">{parseInt(is_pwd) ? 'Yes' : 'No'}</td> */}
                                                             {/* <td className="table-data">{parseInt(is_senior_citizen) ? 'Yes' : 'No'}</td> */}
                                                             {/* <td className="table-data">{dayjs(date_of_birth).format('MMM DD, YYYY')}</td> */}

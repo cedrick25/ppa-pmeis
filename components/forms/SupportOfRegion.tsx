@@ -154,8 +154,7 @@ export default function SupportOfRegion({ id = null }) {
             particulars,
             amount,
 
-            // attributableCost: attributableCost || 0,
-            attributableCost,
+            attributableCost: attributableCost || 0,
             totalAmount,
 
             date,
@@ -172,8 +171,7 @@ export default function SupportOfRegion({ id = null }) {
             ['particulars', particulars, 'required'],
             ['amount', amount, 'required'],
 
-            // ['attributableCost', attributableCost, (fields.category === 'GAD' || fields.category === 'PWDSC' ? '' : 'required')],
-            ['attributableCost', attributableCost, 'required'],
+            ['attributableCost', attributableCost, (fields.category === 'GAD' || fields.category === 'PWDSC' ? '' : 'required')],
             ['totalAmount', totalAmount, 'required'],
 
             ['date', date, 'required'],
