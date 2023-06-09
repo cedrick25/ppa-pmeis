@@ -306,7 +306,7 @@ export default function Session({ id = null }) {
             ['period', fields.period, 'required', 'Period'],
             ['sessionType', fields.liLo, 'required', 'Session'],
             // ['remarks', fields.remarksId, 'required', 'Remarks'],
-            ['fsgNumber', fsgNumber, 'required', 'FSG'],
+            ['fsgNumber', fsgNumber, 'required', 'Family Support Group (FSG)'],
         ];
 
         if (sessionActivity?.isTreePlanting) {
@@ -521,7 +521,7 @@ export default function Session({ id = null }) {
                         <p className="form-error-message">{errors.sessionType}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="remarks" className="font-semibold text-gray-500">FSG</label>
+                        <label htmlFor="remarks" className="font-semibold text-gray-500">Family Support Group (FSG)</label>
                         <Input
                             type="number"
                             id="fsgNumber"
