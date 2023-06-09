@@ -630,7 +630,9 @@ export default function Session({ id = null }) {
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
                                                             title="Remove Client"
                                                             onClick={() => {
-                                                                setAbsentees(attendees.filter((x, index) => index !== i && x))
+                                                                const updatedAttendees = attendees.filter((x, index) => index !== i && x)
+                                                                setAttendees(updatedAttendees)
+                                                                setClients([...updatedAttendees, ...absentees.map(x => x.id)])
                                                             }}
                                                         >
                                                             <RemoveIcon />
@@ -734,7 +736,9 @@ export default function Session({ id = null }) {
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
                                                             title="Remove Client"
                                                             onClick={() => {
-                                                                setAbsentees(absentees.filter((x, index) => index !== i && x))
+                                                                const updatedAbsentees = absentees.filter((x, index) => index !== i && x)
+                                                                setAbsentees(updatedAbsentees)
+                                                                setClients([...attendees.map(x => x.id), ...updatedAbsentees])
                                                             }}
                                                         >
                                                             <RemoveIcon />

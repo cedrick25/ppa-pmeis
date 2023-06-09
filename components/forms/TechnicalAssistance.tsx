@@ -422,7 +422,7 @@ export default function ProcessesConducted({ id = null }) {
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
                                                             onClick={() => {
-                                                                setPersonsInvolved(participants.filter((x, index) => index !== i && x))
+                                                                setParticipants(participants.filter((x, index) => index !== i && x))
                                                             }}
                                                             title="Remove Facilitator"
                                                         >

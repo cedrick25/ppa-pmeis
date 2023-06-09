@@ -85,7 +85,7 @@ export default function Personnel({ id = null }) {
             setRegion(region_id);
             setFieldOffice(field_office_id);
             setSeniorCitizen(!!parseInt(is_senior_citizen));
-            setPwd(!!parseInt(is_pwd));
+            setPwd(is_pwd);
         },
         onError: () => router.push('/personnel'),
     });
@@ -192,7 +192,7 @@ export default function Personnel({ id = null }) {
             ['seniorCitizen', seniorCitizen, 'required', 'Senior Citizen'],
             ['pwd', pwd, 'required', 'PWD'],
             ['emailAddress', fields.emailAddress, 'required', 'Email Address'],
-            ['contactNumber', fields.contactNumber, 'required', 'Contact Number'],
+            // ['contactNumber', fields.contactNumber, 'required', 'Contact Number'],
             ['password', fields.password, isEditing, 'Password'],
             ['passwordConfirmation', passwordConfirmation, `${isEditing}|matches[password]`, 'Password Confirmation'],
         ];
@@ -421,7 +421,6 @@ export default function Personnel({ id = null }) {
                             pattern="[0][9][0-9]{9}"
                             title="Please enter a valid mobile number e.g. 09123456789"
                             isLoading={isLoading}
-                            required
                         />
                         <p className="form-error-message">{errors.contactNumber}</p>
                     </div>
