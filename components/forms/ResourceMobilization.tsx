@@ -44,7 +44,7 @@ export default function ResourceMobilization({ id = null }) {
             value: 'GO'
         },
     };
-    const [cash, setCash] = useState([cashResource]);
+    const [cash, setCash] = useState([]);
 
     const updateCash = (index, fieldName = null) => e => {
         const updatedCash = [...cash];
@@ -68,7 +68,7 @@ export default function ResourceMobilization({ id = null }) {
             value: 'GO'
         },
     };
-    const [materials, setMaterials] = useState([material]);
+    const [materials, setMaterials] = useState([]);
 
     const updateMaterials = (index, fieldName = null) => e => {
         const updatedMaterials = [...materials];
@@ -92,7 +92,7 @@ export default function ResourceMobilization({ id = null }) {
             value: 'GO'
         },
     };
-    const [assistance, setAssistance] = useState([assitanceReceived]);
+    const [assistance, setAssistance] = useState([]);
 
     const updateAssistance = (index, fieldName = null) => e => {
         const updatedAssistance = [...assistance];
@@ -212,9 +212,9 @@ export default function ResourceMobilization({ id = null }) {
                 resetActivityName();
                 resetDate();
                 resetVenue();
-                setCash([cashResource]);
-                setMaterials([material]);
-                setAssistance([assitanceReceived]);
+                setCash([]);
+                setMaterials([]);
+                setAssistance([]);
                 setPersonsInvolved([personInvolved]);
 
             } else {
@@ -464,7 +464,7 @@ export default function ResourceMobilization({ id = null }) {
                                                     <p className="form-error-message">{errors[`cashSourceType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    cash.length > 1
+                                                    cash.length > 0
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -546,7 +546,7 @@ export default function ResourceMobilization({ id = null }) {
                                                     <p className="form-error-message">{errors[`materialParticularType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    materials.length > 1
+                                                    materials.length > 0
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -589,7 +589,7 @@ export default function ResourceMobilization({ id = null }) {
                                                     <p className="form-error-message">{errors[`materialSourceType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    materials.length > 1
+                                                    materials.length > 0
                                                     && <div className="flex justify-end opacity-0">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -671,7 +671,7 @@ export default function ResourceMobilization({ id = null }) {
                                                     <p className="form-error-message">{errors[`assistanceParticularType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    assistance.length > 1
+                                                    assistance.length > 0
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -714,7 +714,7 @@ export default function ResourceMobilization({ id = null }) {
                                                     <p className="form-error-message">{errors[`assistanceSourceType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    assistance.length > 1
+                                                    assistance.length > 0
                                                     && <div className="flex justify-end opacity-0">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
