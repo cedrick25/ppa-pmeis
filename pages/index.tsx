@@ -26,7 +26,8 @@ export default function SignIn() {
         Callback: 'Try signing with a different account.',
         OAuthAccountNotLinked: 'To confirm your identity, sign in with the same account you used originally.',
         EmailSignin: 'Check your email address.',
-        CredentialsSignin: 'Sign in failed. Check the details you provided are correct.',
+        // CredentialsSignin: 'Sign in failed. Check the details you provided are correct.',
+        CredentialsSignin: 'Invalid OTP',
         default: 'Unable to sign in.',
     };
 
@@ -84,6 +85,7 @@ export default function SignIn() {
         onSuccess: res => {
             console.log(res)
             if (res.data.verifyUrl) {
+                setError('')
                 setOnOtp(true);
                 resetTimer()
             } else {
@@ -183,8 +185,7 @@ export default function SignIn() {
                             <h1 className="font-semibold text-gray-100">Performance Monitoring and<br /> Evaluation Information System</h1>
                         </div>
 
-                        {/* {error && <Alert type="error" title="Error" className="mt-5" showIcon={false}>{errors[error] ?? errors.default}</Alert>} */}
-                        {error && <Alert type="error" title="Error" className="mt-5" showIcon={false}>{error}</Alert>}
+                        {error && <Alert type="error" title="Error" className="mt-5" showIcon={false}>{errors[error] ?? error}</Alert>}
 
                         <div className="flex flex-row justify-center items-center bg-white rounded-md mt-5">
                             <div className="py-5 px-8 md:px-12 w-full">
