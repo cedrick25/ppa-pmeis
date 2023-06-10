@@ -51,7 +51,7 @@ export default function SignIn() {
     const [otp, setOtp] = useState('');
     const [onOtp, setOnOtp] = useState(false);
 
-    const validateOtp = e => {
+    const validateOtp = async e => {
         e.preventDefault();
 
         console.log(otp)
@@ -59,16 +59,36 @@ export default function SignIn() {
         if (!otp) {
             setError('OTP is required');
         } else {
-            verifyOtp.mutate({ emailAddress: email, otp })
+            const res = await signIn('credentials',
+                {
+                    email,
+                    otp,
+                    // The page where you want to redirect to after a 
+                    // successful login
+                    // callbackUrl: `${window.location.origin}/dashboard`,
+                    redirect: false,
+                }
+            )
+            // .then((error) => console.log(error))
+            // .catch((error) => console.log(error));
+
+            if (res?.error) setError(res.error)
+
+            console.log(res)
+
+            if (res?.url) router.push('/dashboard');
         }
     };
 
-    const verifyOtp = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/users/otp/verify`, data), {
+    const verifyCredentials = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/login`, data), {
         onSuccess: () => {
-            router.push('/dashboard')
+            setOnOtp(true);
+            resetTimer()
         },
-        onError: err => console.log(err)
+        onError: err => setError(err?.message)
     });
+
+    const resendOtp = useMutation(emailAddress => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/otp/resend`, { emailAddress }));
 
     const router = useRouter();
 
@@ -76,18 +96,17 @@ export default function SignIn() {
         const { key } = router.query
 
         if (key) {
-            console.log(key)
-            // const credentials = key.split('.');
+            const credentials = key.split('.');
 
-            // if (credentials.length === 2) {
-            //     setEmail(atob(credentials[0]));
+            if (credentials.length === 2) {
+                setEmail(atob(credentials[0]));
 
-            //     signIn.mutate({
-            //         email_address: credentials[0],
-            //         password: credentials[1],
-            //         encrypted: true,
-            //     });
-            // }
+                verifyCredentials.mutate({
+                    emailAddress: credentials[0],
+                    password: credentials[1],
+                    encrypted: true,
+                });
+            }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -119,35 +138,17 @@ export default function SignIn() {
     //     }
     // };
 
+    const resetTimer = () => {
+        const time = new Date();
+        time.setSeconds(time.getSeconds() + otpExpiration);
+        restartTimer(time);
+        setResendEnabled(false);
+    }
+
     const handleLogin = async (e: SyntheticEvent<EventTarget>) => {
         e.preventDefault()
-        const res = await signIn('credentials',
-            {
-                email,
-                password,
-                // The page where you want to redirect to after a 
-                // successful login
-                // callbackUrl: `${window.location.origin}/dashboard`,
-                redirect: false,
-            }
-        )
-        // .then((error) => console.log(error))
-        // .catch((error) => console.log(error));
 
-        if (res?.error) setError(res.error)
-
-        console.log(res)
-
-        // if (res?.url) router.push('/dashboard');
-        if (res?.url) {
-            const time = new Date();
-
-            setOnOtp(true);
-
-            time.setSeconds(time.getSeconds() + otpExpiration);
-            restartTimer(time);
-            setResendEnabled(false);
-        }
+        verifyCredentials.mutate({ emailAddress: email, password })
     };
 
     return (
@@ -223,7 +224,10 @@ export default function SignIn() {
                                                     'text-gray-500 cursor-not-allowed': !resendEnabled,
                                                     'text-black hover:text-blue-500': resendEnabled,
                                                 }, 'text-sm')}
-                                            // onClick={resendOtp}
+                                                onClick={() => {
+                                                    resendOtp.mutate(email)
+                                                    resetTimer()
+                                                }}
                                             >Resend {!resendEnabled ? `in ${('0' + minutes).slice(-2)}:${('0' + seconds).slice(-2)}` : 'OTP'}</button>
                                         </div>
                                         <input type="number"
