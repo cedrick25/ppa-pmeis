@@ -1,4 +1,4 @@
-import { SyntheticEvent, Dispatch, SetStateAction } from 'react'
+import { useEffect, SyntheticEvent, Dispatch, SetStateAction } from 'react'
 import PageContainer from '../components/layouts/PageContainer'
 import { GetServerSideProps } from 'next'
 import Image from 'next/image'
@@ -8,6 +8,10 @@ import { useState } from 'react';
 import { useRouter } from "next/router";
 
 import Alert from '../components/partials/Alert';
+import { useTimer } from 'react-timer-hook';
+import classnames from 'classnames'
+import { useMutation } from 'react-query'
+import axios from 'axios'
 
 export default function SignIn() {
     const [email, setEmail] = useState();
@@ -26,7 +30,67 @@ export default function SignIn() {
         default: 'Unable to sign in.',
     };
 
+
+    const otpLength = 4;
+    const otpExpiration = 300;
+    const time = new Date();
+    const expiryTimestamp = time.setSeconds(time.getSeconds() + otpExpiration);
+
+    const [resendEnabled, setResendEnabled] = useState(false);
+
+    const {
+        minutes,
+        seconds,
+        restart: restartTimer,
+    } = useTimer({
+        expiryTimestamp,
+        autoStart: true,
+        onExpire: () => setResendEnabled(true)
+    });
+
+    const [otp, setOtp] = useState('');
+    const [onOtp, setOnOtp] = useState(false);
+
+    const validateOtp = e => {
+        e.preventDefault();
+
+        console.log(otp)
+
+        if (!otp) {
+            setError('OTP is required');
+        } else {
+            verifyOtp.mutate({ emailAddress: email, otp })
+        }
+    };
+
+    const verifyOtp = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/users/otp/verify`, data), {
+        onSuccess: () => {
+            router.push('/dashboard')
+        },
+        onError: err => console.log(err)
+    });
+
     const router = useRouter();
+
+    useEffect(() => {
+        const { key } = router.query
+
+        if (key) {
+            console.log(key)
+            // const credentials = key.split('.');
+
+            // if (credentials.length === 2) {
+            //     setEmail(atob(credentials[0]));
+
+            //     signIn.mutate({
+            //         email_address: credentials[0],
+            //         password: credentials[1],
+            //         encrypted: true,
+            //     });
+            // }
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // const onFormSubmit = e => {
     //     e.preventDefault();
@@ -72,7 +136,18 @@ export default function SignIn() {
 
         if (res?.error) setError(res.error)
 
-        if (res?.url) router.push('/dashboard');
+        console.log(res)
+
+        // if (res?.url) router.push('/dashboard');
+        if (res?.url) {
+            const time = new Date();
+
+            setOnOtp(true);
+
+            time.setSeconds(time.getSeconds() + otpExpiration);
+            restartTimer(time);
+            setResendEnabled(false);
+        }
     };
 
     return (
@@ -108,7 +183,7 @@ export default function SignIn() {
                             <div className="py-5 px-8 md:px-12 w-full">
                                 {
                                     // <form className="mt-5 text-left"  onSubmit={e => validateForm(e, handleLogin)}>
-                                    <form className="mt-5 text-left" onSubmit={handleLogin}>
+                                    !onOtp ? <form className="mt-5 text-left" onSubmit={handleLogin}>
                                         <label htmlFor="email" className="text-sm">Email</label>
                                         <input type="email"
                                             className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
@@ -139,6 +214,31 @@ export default function SignIn() {
                                             {/* {!signIn.isLoading ? 'Log in' : 'Loading...'} */}
                                             Log in
                                         </button>
+                                    </form> : <form className="mt-5 text-left" onSubmit={validateOtp}>
+                                        <div className="flex justify-between">
+                                            <label htmlFor="otp_validation" className="text-sm">Enter OTP</label>
+                                            <button
+                                                type="button"
+                                                className={classnames({
+                                                    'text-gray-500 cursor-not-allowed': !resendEnabled,
+                                                    'text-black hover:text-blue-500': resendEnabled,
+                                                }, 'text-sm')}
+                                            // onClick={resendOtp}
+                                            >Resend {!resendEnabled ? `in ${('0' + minutes).slice(-2)}:${('0' + seconds).slice(-2)}` : 'OTP'}</button>
+                                        </div>
+                                        <input type="number"
+                                            className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
+                                            id="otp_validation"
+                                            name="otp_validation"
+                                            value={otp}
+                                            maxLength={otpLength}
+                                            autoComplete="off"
+                                            autoCapitalize="off"
+                                            onChange={e => onChange(e, setOtp)}
+                                            required
+                                        />
+
+                                        <button type="submit" className="w-full py-2 mt-6 font-medium text-white bg-emerald-500 focus:outline-none focus:ring rounded hover:bg-emerald-600">Submit</button>
                                     </form>
                                 }
                             </div>
