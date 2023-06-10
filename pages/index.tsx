@@ -82,6 +82,7 @@ export default function SignIn() {
 
     const verifyCredentials = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/login`, data), {
         onSuccess: res => {
+            console.log(res)
             if (res.verifyUrl) {
                 setOnOtp(true);
                 resetTimer()
