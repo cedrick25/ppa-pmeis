@@ -41,11 +41,11 @@ export default NextAuth({
             headers: { "Content-Type": "application/json" },
           }
         )
-        console.log(res)
+
         const user = await res.json()
 
         // If no error and we have user data, return it
-        if (res.ok && user) {
+        if (res.ok && user.token) {
           // Any object returned will be saved in `user` property of the JWT
           // return user.payload
           return user

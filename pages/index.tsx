@@ -31,7 +31,7 @@ export default function SignIn() {
     };
 
 
-    const otpLength = 4;
+    const otpLength = 5;
     const otpExpiration = 300;
     const time = new Date();
     const expiryTimestamp = time.setSeconds(time.getSeconds() + otpExpiration);
@@ -81,9 +81,13 @@ export default function SignIn() {
     };
 
     const verifyCredentials = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/login`, data), {
-        onSuccess: () => {
-            setOnOtp(true);
-            resetTimer()
+        onSuccess: res => {
+            if (res.verifyUrl) {
+                setOnOtp(true);
+                resetTimer()
+            } else {
+                setError(res.message)
+            }
         },
         onError: err => setError(err?.message)
     });
@@ -230,7 +234,7 @@ export default function SignIn() {
                                                 }}
                                             >Resend {!resendEnabled ? `in ${('0' + minutes).slice(-2)}:${('0' + seconds).slice(-2)}` : 'OTP'}</button>
                                         </div>
-                                        <input type="number"
+                                        <input type="text"
                                             className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
                                             id="otp_validation"
                                             name="otp_validation"
