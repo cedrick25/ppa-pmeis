@@ -15,7 +15,7 @@ import EditLink from '../../components/partials/EditLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
 
-export default function ProcessesConducted(props) {
+export default function Restitutions(props) {
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
@@ -74,7 +74,7 @@ export default function ProcessesConducted(props) {
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
-            <h1 className="page-title">Restitutions</h1>
+            <h1 className="page-title">Restitutions (RJ I.B.3)</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
                     className="w-full md:w-4/12 xl:w-3/12 text-sm opacity-0"

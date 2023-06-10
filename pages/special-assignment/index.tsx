@@ -74,7 +74,7 @@ export default function SpecialAssignment(props) {
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
-            <h1 className="page-title">Special Assignments / Miscellaneous Activities</h1>
+            <h1 className="page-title">Special Assignments / Miscellaneous Activities (VI.A.2)</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
                     className="w-full md:w-4/12 xl:w-3/12 text-sm opacity-0"

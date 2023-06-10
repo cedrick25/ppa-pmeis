@@ -74,7 +74,7 @@ export default function ResourceMobilization(props) {
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
-            <h1 className="page-title">Resource Mobilization</h1>
+            <h1 className="page-title">Resource Mobilization (ResMob IV)</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
                     className="w-full md:w-4/12 xl:w-3/12 text-sm opacity-0"

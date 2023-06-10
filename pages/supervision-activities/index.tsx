@@ -65,7 +65,7 @@ export default function SupervisionActivities() {
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
-            <h1 className="page-title">Supervision Activities</h1>
+            <h1 className="page-title">Supervision Activities (I.C.3)</h1>
             <div className="flex justify-end pb-5">
                 <Link href="/supervision-activities/create" passHref>
                     <CreateButton>New Activity</CreateButton>

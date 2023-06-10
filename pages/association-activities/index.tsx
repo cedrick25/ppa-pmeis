@@ -65,7 +65,7 @@ export default function AssociationActivities() {
 
     return (
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
-            <h1 className="page-title">Association Activities</h1>
+            <h1 className="page-title">Association Activities (I.C.4)</h1>
             <div className="flex justify-end pb-5">
                 <Link href="/association-activities/create" passHref>
                     <CreateButton>New Activity</CreateButton>
