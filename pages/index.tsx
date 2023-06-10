@@ -182,7 +182,8 @@ export default function SignIn() {
                             <h1 className="font-semibold text-gray-100">Performance Monitoring and<br /> Evaluation Information System</h1>
                         </div>
 
-                        {error && <Alert type="error" title="Error" className="mt-5" showIcon={false}>{errors[error] ?? errors.default}</Alert>}
+                        {/* {error && <Alert type="error" title="Error" className="mt-5" showIcon={false}>{errors[error] ?? errors.default}</Alert>} */}
+                        {error && <Alert type="error" title="Error" className="mt-5" showIcon={false}>{error}</Alert>}
 
                         <div className="flex flex-row justify-center items-center bg-white rounded-md mt-5">
                             <div className="py-5 px-8 md:px-12 w-full">
