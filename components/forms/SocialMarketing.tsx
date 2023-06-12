@@ -164,7 +164,7 @@ export default function SocialMarketing({ id = null, type }) {
                 resetVenue();
                 resetRemarks();
                 resetPrimers();
-                setParticipants([participant]);
+                setParticipants([]);
                 setPersonsInvolved([personInvolved]);
 
             } else {

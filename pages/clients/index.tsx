@@ -135,7 +135,8 @@ export default function Clients(props) {
                                                             <td className="table-data">
                                                                 <span className='text-blue-500 hover:text-blue-300'><Link
                                                                     href={{
-                                                                        pathname: `http://ppis.probation.gov.ph/pis/factSheet?firstName=${first_name}&lastName=${last_name}&fieldOfficeId=${field_office_id}`,
+                                                                        pathname: `http://ppis.probation.gov.ph/pis/factSheet`,
+                                                                        query: { firstName: first_name, lastName: last_name, fieldOfficeId: field_office_id }
                                                                     }}
                                                                 >{`${last_name}, ${first_name} ${middle_name || ''}`}</Link></span></td>
                                                             <td className="table-data">{region_name}</td>
