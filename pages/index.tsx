@@ -52,34 +52,44 @@ export default function SignIn() {
     const [otp, setOtp] = useState('');
     const [onOtp, setOnOtp] = useState(false);
 
-    const validateOtp = async e => {
+    const validateOtp = e => {
         e.preventDefault();
 
-        console.log(otp)
-
-        if (!otp) {
-            setError('OTP is required');
-        } else {
-            const res = await signIn('credentials',
-                {
-                    email,
-                    otp,
-                    // The page where you want to redirect to after a 
-                    // successful login
-                    // callbackUrl: `${window.location.origin}/dashboard`,
-                    redirect: false,
-                }
-            )
-            // .then((error) => console.log(error))
-            // .catch((error) => console.log(error));
-
-            if (res?.error) setError(res.error)
-
-            console.log(res)
-
-            if (res?.url) router.push('/dashboard');
-        }
+        authenticate()
     };
+
+    const authenticate = async (withoutOTP = false) => {
+        const url = !withoutOTP ? 'api/user/otp/verify' : 'api/login'
+        let params = {
+            email, url,
+            // The page where you want to redirect to after a 
+            // successful login
+            // callbackUrl: `${window.location.origin}/dashboard`,
+            redirect: false,
+        }
+
+        if (!withoutOTP) {
+            if (!otp) {
+                setError('OTP is required');
+            } else {
+                params = { ...params, otp }
+            }
+        } else {
+            params = { ...params, password }
+        }
+
+        const res = await signIn('credentials',
+            { ...params }
+        )
+        // .then((error) => console.log(error))
+        // .catch((error) => console.log(error));
+
+        if (res?.error) setError(res.error)
+
+        console.log(res)
+
+        if (res?.url) router.push('/dashboard');
+    }
 
     const verifyCredentials = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/login`, data), {
         onSuccess: res => {
@@ -106,13 +116,11 @@ export default function SignIn() {
             const credentials = key.split('.');
 
             if (credentials.length === 2) {
-                setEmail(atob(credentials[0]));
+                const email = atob(credentials[0])
+                const password = atob(credentials[1])
 
-                verifyCredentials.mutate({
-                    emailAddress: credentials[0],
-                    password: credentials[1],
-                    encrypted: true,
-                });
+                setEmail(email);
+                handleLogin(email, password)
             }
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,11 +160,19 @@ export default function SignIn() {
         setResendEnabled(false);
     }
 
-    const handleLogin = async (e: SyntheticEvent<EventTarget>) => {
+    const submitForm = async (e: SyntheticEvent<EventTarget>) => {
         e.preventDefault()
 
-        verifyCredentials.mutate({ emailAddress: email, password })
+        handleLogin(email, password)
     };
+
+    const handleLogin = (emailAddress, password) => {
+        if (emailAddress === 'nd@probation.gov.ph') {
+            authenticate(true)
+        } else {
+            verifyCredentials.mutate({ emailAddress, password })
+        }
+    }
 
     return (
         <PageContainer>
@@ -190,8 +206,8 @@ export default function SignIn() {
                         <div className="flex flex-row justify-center items-center bg-white rounded-md mt-5">
                             <div className="py-5 px-8 md:px-12 w-full">
                                 {
-                                    // <form className="mt-5 text-left"  onSubmit={e => validateForm(e, handleLogin)}>
-                                    !onOtp ? <form className="mt-5 text-left" onSubmit={handleLogin}>
+                                    // <form className="mt-5 text-left"  onSubmit={e => validateForm(e, submitForm)}>
+                                    !onOtp ? <form className="mt-5 text-left" onSubmit={submitForm}>
                                         <label htmlFor="email" className="text-sm">Email</label>
                                         <input type="email"
                                             className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"

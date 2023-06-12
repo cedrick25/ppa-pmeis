@@ -29,18 +29,28 @@ export default NextAuth({
         // const user = { id: 1, name: 'J Smith', email: 'jsmith@example.com' }
 
         // const res = await fetch('http://localhost/transcription_api/User_accounts/login', {
+        let params = {
+          emailAddress: credentials.email,
+        }
+
+        if (typeof credentials.otp !== "undefined") {
+          params = { ...params, otp: credentials.otp }
+        } else {
+          params = { ...params, password: credentials.password }
+        }
+
         const res = await fetch(
-          `${process.env.SERVICE_URL}/api/user/otp/verify`,
+          `${process.env.SERVICE_URL}/${credentials.url}`,
           {
             method: "POST",
             body: JSON.stringify({
-              // email_address: credentials.email,
-              emailAddress: credentials.email,
-              otp: credentials.otp,
+              ...params,
             }),
             headers: { "Content-Type": "application/json" },
           }
         )
+
+        console.log(res)
 
         const user = await res.json()
 
