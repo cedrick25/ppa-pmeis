@@ -138,6 +138,7 @@ export default function Clients(props) {
                                                                         pathname: `http://ppis.probation.gov.ph/pis/factSheet`,
                                                                         query: { firstName: first_name, lastName: last_name, fieldOfficeId: field_office_id }
                                                                     }}
+                                                                    target="_blank"
                                                                 >{`${last_name}, ${first_name} ${middle_name || ''}`}</Link></span></td>
                                                             <td className="table-data">{region_name}</td>
                                                             <td className="table-data">{field_office_name}</td>
