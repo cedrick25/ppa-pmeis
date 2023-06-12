@@ -121,6 +121,7 @@ export default function Clients(props) {
                                                         last_name,
                                                         gender,
                                                         region_name,
+                                                        field_office_id,
                                                         field_office_name,
                                                         is_pwd,
                                                         is_senior_citizen,
@@ -131,7 +132,12 @@ export default function Clients(props) {
 
                                                     return (
                                                         <tr key={client_id} className="">
-                                                            <td className="table-data">{`${last_name}, ${first_name} ${middle_name || ''}`}</td>
+                                                            <td className="table-data">
+                                                                <span className='text-blue-500 hover:text-blue-300'><Link
+                                                                    href={{
+                                                                        pathname: `http://ppis.probation.gov.ph/pis/factSheet?firstName=${first_name}&lastName=${last_name}&fieldOfficeId=${field_office_id}`,
+                                                                    }}
+                                                                >{`${last_name}, ${first_name} ${middle_name || ''}`}</Link></span></td>
                                                             <td className="table-data">{region_name}</td>
                                                             <td className="table-data">{field_office_name}</td>
                                                             <td className="table-data">{`${dayjs(supervision_start).format('MMM DD, YYYY')} - ${dayjs(supervision_end).format('MMM DD, YYYY')}`}</td>
