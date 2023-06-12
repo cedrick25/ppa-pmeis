@@ -131,7 +131,7 @@ export default function Personnel(props) {
                                                         region_name,
                                                         field_office_name,
                                                         is_pwd,
-                                                        is_sc,
+                                                        is_senior_citizen,
                                                         date_of_birth,
                                                         // updatedAt,
                                                         // createdAt,
@@ -143,8 +143,8 @@ export default function Personnel(props) {
                                                             <td className="table-data">{region_name}</td>
                                                             <td className="table-data">{field_office_name}</td>
                                                             <td className="table-data">{gender}</td>
-                                                            <td className="table-data">{is_pwd ? 'Yes' : 'No'}</td>
-                                                            <td className="table-data">{is_sc ? 'Yes' : 'No'}</td>
+                                                            <td className="table-data">{is_pwd !== '0' ? 'Yes' : 'No'}</td>
+                                                            <td className="table-data">{is_senior_citizen !== '0' ? 'Yes' : 'No'}</td>
                                                             <td className="table-data">{dayjs(date_of_birth).format('MMM DD, YYYY')}</td>
                                                             {/* <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td> */}
                                                             {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
