@@ -54,7 +54,7 @@ export default function Positions(props) {
         setIsModalVisible(true);
     };
 
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/position/delete/${id}`), {
+    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/position/delete/${id}`), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setModalState('SUCCESS');
