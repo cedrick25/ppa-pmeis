@@ -167,11 +167,11 @@ export default function SignIn() {
     };
 
     const handleLogin = (emailAddress, password) => {
-        if (emailAddress === 'nd@probation.gov.ph') {
-            authenticate(true)
-        } else {
-            verifyCredentials.mutate({ emailAddress, password })
-        }
+        // if (emailAddress === 'nd@probation.gov.ph') {
+        authenticate(true)
+        // } else {
+        // verifyCredentials.mutate({ emailAddress, password })
+        // }
     }
 
     return (
