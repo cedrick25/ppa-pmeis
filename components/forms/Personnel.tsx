@@ -197,6 +197,8 @@ export default function Personnel({ id = null }) {
             ['passwordConfirmation', passwordConfirmation, `${isEditing}|matches[password]`, 'Password Confirmation'],
         ];
 
+        console.log(fields)
+
         if (password === '') {
             delete fields.password
         }
