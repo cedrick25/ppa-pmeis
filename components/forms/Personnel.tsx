@@ -323,7 +323,7 @@ export default function Personnel({ id = null }) {
                                 value={region}
                                 onChange={e => {
                                     setRegion(e);
-                                    // setFieldOffice(null);
+                                    setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
                                 isLoading={isLoading}
