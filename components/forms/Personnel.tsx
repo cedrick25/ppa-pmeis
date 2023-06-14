@@ -197,12 +197,6 @@ export default function Personnel({ id = null }) {
             ['passwordConfirmation', passwordConfirmation, `${isEditing}|matches[password]`, 'Password Confirmation'],
         ];
 
-        console.log('test', fields)
-
-        // if (password === '') {
-        //     delete fields.password
-        // }
-
         // Send request to API
         validateForm(
             validationConfig,
