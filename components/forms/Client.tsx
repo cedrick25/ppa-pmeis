@@ -42,8 +42,14 @@ export default function Client({ id = null }) {
     // const { value: clientRemarks, setValue: setClientRemarks } = useInput('');
 
     useEffect(() => {
-        if (session?.user?.roles && !Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
-            setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+        if (session?.user?.roles) {
+            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+            }
+
+            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
+                setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+            }
         }
     }, [session]);
 
@@ -359,19 +365,22 @@ export default function Client({ id = null }) {
                             <p className="form-error-message">{errors.region}</p>
                         </div>
                     }
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
-                        <FieldOfficeDropdown
-                            id="field_office"
-                            region={region}
-                            value={fieldOffice}
-                            onChange={setFieldOffice}
-                            hasError={errors.fieldOffice}
-                            isDisabled={!region}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.fieldOffice}</p>
-                    </div>
+                    {
+                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
+                        && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
+                            <FieldOfficeDropdown
+                                id="field_office"
+                                region={region}
+                                value={fieldOffice}
+                                onChange={setFieldOffice}
+                                hasError={errors.fieldOffice}
+                                isDisabled={!region}
+                                isLoading={isLoading}
+                            />
+                            <p className="form-error-message">{errors.fieldOffice}</p>
+                        </div>
+                    }
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">

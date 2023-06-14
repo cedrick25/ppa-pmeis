@@ -154,6 +154,10 @@ export default function Personnel({ id = null }) {
     const onFormSubmit = e => {
         e.preventDefault();
 
+        const isEditing = !id ? 'required' : '';
+        const selectedUserType = userType && (typeof userType === 'object' ? userType.value : userType)
+        const isFieldOfficer = selectedUserType === 'FO'
+
         const fields = {
             firstName,
             lastName,
@@ -162,8 +166,8 @@ export default function Personnel({ id = null }) {
             dateOfBirth,
             gender: gender && (typeof gender === 'object' ? gender.value : gender),
             region: region && (typeof region === 'object' ? region.value : region),
-            fieldOffice: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
-            userType: userType && (typeof userType === 'object' ? userType.value : userType),
+            fieldOffice: !isFieldOfficer ? null : (fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)),
+            userType: selectedUserType,
             positionId: position && (typeof position === 'object' ? position.value : position),
             isSeniorCitizen: seniorCitizen && (typeof seniorCitizen === 'object' ? !!(seniorCitizen.value) : seniorCitizen),
             isPwd: pwd && (typeof pwd === 'object' ? !!(pwd.value) : pwd),
@@ -174,10 +178,6 @@ export default function Personnel({ id = null }) {
             status: 1,
         };
 
-        console.log(fields);
-
-        const isEditing = !id ? 'required' : '';
-
         const validationConfig = [
             ['firstName', fields.firstName, 'required', 'First Name'],
             ['lastName', fields.lastName, 'required', 'Last Name'],
@@ -186,7 +186,7 @@ export default function Personnel({ id = null }) {
             ['dateOfBirth', fields.dateOfBirth, 'required', 'Date of Birth'],
             ['gender', fields.gender, 'required', 'Gender'],
             ['region', region, 'required', 'Region'],
-            ['fieldOffice', fields.fieldOffice, 'required', 'Field Office'],
+            ['fieldOffice', fields.fieldOffice, !isFieldOfficer ? '' : 'required', 'Field Office'],
             ['userType', fields.userType, 'required', 'User Type'],
             ['position', fields.positionId, 'required', 'Position'],
             ['seniorCitizen', seniorCitizen, 'required', 'Senior Citizen'],
@@ -313,9 +313,44 @@ export default function Personnel({ id = null }) {
                         <p className="form-error-message">{errors.gender}</p>
                     </div>
                 </div>
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="position" className="font-semibold text-gray-500">Position</label>
+                        <PositionDropdown
+                            id="position"
+                            value={position}
+                            onChange={setPosition}
+                            hasError={errors.position}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.position}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="pwd" className="font-semibold text-gray-500">PWD</label>
+                        <BooleanDropdown
+                            id="pwd"
+                            value={pwd}
+                            onChange={setPwd}
+                            hasError={errors.pwd}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.pwd}</p>
+                    </div>
+                </div>
                 {
                     session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
                     && <div className="md:flex md:space-x-5">
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="user_type" className="font-semibold text-gray-500">User Type</label>
+                            <UserTypeDropdown
+                                id="user_type"
+                                value={userType}
+                                onChange={setUserType}
+                                hasError={errors.userType}
+                                isLoading={isLoading}
+                            />
+                            <p className="form-error-message">{errors.userType}</p>
+                        </div>
                         <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -330,47 +365,12 @@ export default function Personnel({ id = null }) {
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                            <label htmlFor="user_type" className="font-semibold text-gray-500">User Type</label>
-                            <UserTypeDropdown
-                                id="user_type"
-                                value={userType}
-                                onChange={setUserType}
-                                hasError={errors.userType}
-                                isLoading={isLoading}
-                            />
-                            <p className="form-error-message">{errors.userType}</p>
-                        </div>
                     </div>
                 }
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
-                        <FieldOfficeDropdown
-                            id="field_office"
-                            region={region}
-                            value={fieldOffice}
-                            onChange={setFieldOffice}
-                            hasError={errors.fieldOffice}
-                            isDisabled={!region}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.fieldOffice}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="position" className="font-semibold text-gray-500">Position</label>
-                        <PositionDropdown
-                            id="position"
-                            value={position}
-                            onChange={setPosition}
-                            hasError={errors.position}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.position}</p>
-                    </div>
-                </div>
-                <div className="md:flex md:space-x-5">
-                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                {
+                    (userType && (typeof userType === 'object' ? userType.value : userType)) === 'FO'
+                    && <div className="md:flex md:space-x-5">
+                        {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="senior_citizen" className="font-semibold text-gray-500">Senior Citizen</label>
                         <BooleanDropdown
                             id="senior_citizen"
@@ -382,18 +382,23 @@ export default function Personnel({ id = null }) {
                         />
                         <p className="form-error-message">{errors.seniorCitizen}</p>
                     </div> */}
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="pwd" className="font-semibold text-gray-500">PWD</label>
-                        <BooleanDropdown
-                            id="pwd"
-                            value={pwd}
-                            onChange={setPwd}
-                            hasError={errors.pwd}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.pwd}</p>
+
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
+                            <FieldOfficeDropdown
+                                id="field_office"
+                                region={region}
+                                value={fieldOffice}
+                                onChange={setFieldOffice}
+                                hasError={errors.fieldOffice}
+                                isDisabled={!region}
+                                isLoading={isLoading}
+                            />
+                            <p className="form-error-message">{errors.fieldOffice}</p>
+                        </div>
                     </div>
-                </div>
+                }
+
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="email_address" className="font-semibold text-gray-500">Email Address</label>
@@ -466,6 +471,6 @@ export default function Personnel({ id = null }) {
                     </div>
                 </div>
             </div>
-        </form>
+        </form >
     );
 }
