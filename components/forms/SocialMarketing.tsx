@@ -387,7 +387,7 @@ export default function SocialMarketing({ id = null, type }) {
                                         <div key={i}>
                                             <div className="md:flex md:space-x-5 items-center">
                                                 <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                                    <label htmlFor={`participantNo${i}`} className="font-semibold text-gray-500">Participant No.</label>
+                                                    <label htmlFor={`participantNo${i}`} className="font-semibold text-gray-500">No. of Participants</label>
                                                     <Input
                                                         type="number"
                                                         id={`participantNo${i}`}
