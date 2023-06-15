@@ -32,7 +32,7 @@ export default function CBVpa({ id = null }) {
 
     const updateParticipantField = (index, fieldName = null) => e => {
         const updatedParticipants = [...participants];
-        const field = e.target?.name || fieldName;
+        const field = e?.target?.name || fieldName;
 
         if (field) {
             updatedParticipants[index][field] = e.target?.name ? e.target.value : e;
