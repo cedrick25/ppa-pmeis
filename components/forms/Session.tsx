@@ -81,7 +81,7 @@ export default function Session({ id = null }) {
         remarksDate: '',
         otherRemarks: '',
     };
-    const [absentees, setAbsentees] = useState([absentee]);
+    const [absentees, setAbsentees] = useState([]);
 
     const updateAbsenteeField = (e, index, fieldName = null, fieldValue = null) => {
         const updatedAbsentees = [...absentees];
@@ -199,7 +199,7 @@ export default function Session({ id = null }) {
                     ...a,
                     remarksDate: dayjs(a.remarksDate).format('YYYY-MM-DD'),
                 }))
-                : [absentee])
+                : [])
             setFacilitators(facilitators)
         },
         onError: () => router.push('/forms'),
@@ -238,7 +238,7 @@ export default function Session({ id = null }) {
                 resetFsgNumber();
 
                 setAttendees([attendee])
-                setAbsentees([absentee])
+                setAbsentees([])
                 setFacilitators([facilitator])
 
             } else {
@@ -404,7 +404,7 @@ export default function Session({ id = null }) {
                                 onChange={e => {
                                     setFieldOffice(e);
                                     setAttendees([attendee])
-                                    setAbsentees([absentee])
+                                    setAbsentees([])
                                 }}
                                 hasError={errors.fieldOffice}
                                 isDisabled={!region}
@@ -730,7 +730,7 @@ export default function Session({ id = null }) {
                                                     <p className="form-error-message">{errors[`absenteeId${i}`]}</p>
                                                 </div>
                                                 {
-                                                    absentees.length > 1
+                                                    absentees.length > 0
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -772,7 +772,7 @@ export default function Session({ id = null }) {
                                                     <p className="form-error-message">{errors[`absenteeRemarksDate${i}`]}</p>
                                                 </div>
                                                 {
-                                                    absentees.length > 1
+                                                    absentees.length > 0
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
@@ -802,7 +802,7 @@ export default function Session({ id = null }) {
 
                                                 </div>
                                                 {
-                                                    absentees.length > 1
+                                                    absentees.length > 0
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
