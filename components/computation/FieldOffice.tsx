@@ -69,19 +69,21 @@ export default function Computation({ enabled = false, quarter, fieldOffice }) {
             'letter': 'f',
             'name': 'On travel abroad (with permit)',
         },
-        {
-            'id': 4,
-            'letter': 'g',
-            'name': 'Supervision cases dropped (Terminated, Revoked, Transferred)',
-        },
+        // {
+        //     'id': 4,
+        //     'letter': 'g',
+        //     'name': 'Supervision cases dropped (Terminated, Revoked, Transferred)',
+        // },
         {
             'id': 10,
-            'letter': 'h',
+            // 'letter': 'h',
+            'letter': 'g',
             'name': 'Cases Pending in Court/ BPP',
         },
         {
             'id': 11,
-            'letter': 'i',
+            // 'letter': 'i',
+            'letter': 'h',
             'name': 'Others',
         },
     ]
@@ -415,7 +417,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice }) {
                                     {
                                         forms.map((form, i) =>
                                             <td className="table-data" key={i}>
-                                                {
+                                                {/* {
                                                     remarks.letter === 'g'
                                                         ? <Input
                                                             type="number"
@@ -435,7 +437,8 @@ export default function Computation({ enabled = false, quarter, fieldOffice }) {
                                                             })}
                                                         />
                                                         : ((computation?.less[remarks.id] && computation?.less[remarks.id][form]) || 0)
-                                                }
+                                                } */}
+                                                {((computation?.less[remarks.id] && computation?.less[remarks.id][form]) || 0)}
                                             </td>
                                         )
                                     }
