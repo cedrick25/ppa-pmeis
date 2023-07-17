@@ -444,7 +444,7 @@ export default function ProcessesConducted({ id = null }) {
                         <p className="form-error-message">{errors.group}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="rjpId" className="font-semibold text-gray-500">RJ Process Type</label>
+                        <label htmlFor="rjpId" className="font-semibold text-gray-500">Activities/Inteventions</label>
                         <RJProcessDropdown
                             id="rjpId"
                             value={rjpId}

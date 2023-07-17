@@ -376,7 +376,7 @@ export default function ActivitiesIntervention({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="rjpId" className="font-semibold text-gray-500">RJ Process Type</label>
+                        <label htmlFor="rjpId" className="font-semibold text-gray-500">Activities/Inteventions</label>
                         <RJProcessDropdown
                             id="rjpId"
                             value={rjpId}

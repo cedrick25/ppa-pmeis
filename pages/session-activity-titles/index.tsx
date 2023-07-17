@@ -89,7 +89,7 @@ export default function SessionActivities(props) {
 
             {
                 isLoading
-                    ? <TableLoader headers={['Title', 'Phase', 'Related Activities', 'Date Updated', 'Date Created', '']} rowCount={pageLength} />
+                    ? <TableLoader headers={['Title', 'Phase', 'Treatment Category', 'Date Updated', 'Date Created', '']} rowCount={pageLength} />
                     : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
                         ? <Block />
                         : (
@@ -100,7 +100,7 @@ export default function SessionActivities(props) {
                                             <tr>
                                                 <th className="table-header w-72">Title</th>
                                                 <th className="table-header w-auto whitespace-nowrap">Phase</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Related Activities</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Treatment Category</th>
                                                 <th className="table-header w-auto whitespace-nowrap">Date Updated</th>
                                                 <th className="table-header w-auto whitespace-nowrap">Date Created</th>
                                                 <th className="table-header w-auto whitespace-nowrap"></th>
@@ -113,26 +113,27 @@ export default function SessionActivities(props) {
                                                         sessionActivityId,
                                                         name,
                                                         phaseId,
-                                                        communityService,
-                                                        treePlanting,
-                                                        cooperativeSelfHelp,
-                                                        cooperativeSelfHelpActivities,
+                                                        // communityService,
+                                                        // treePlanting,
+                                                        // cooperativeSelfHelp,
+                                                        // cooperativeSelfHelpActivities,
                                                         updatedAt,
                                                         createdAt,
                                                     } = row;
 
                                                     const activities = [];
 
-                                                    if (communityService) activities.push('Community Service')
-                                                    if (treePlanting) activities.push('Tree Planting')
-                                                    if (cooperativeSelfHelp) activities.push('Co-operative Self-help')
-                                                    if (cooperativeSelfHelpActivities) activities.push('Co-operative Self-help Activities')
+                                                    // if (communityService) activities.push('Community Service')
+                                                    // if (treePlanting) activities.push('Tree Planting')
+                                                    // if (cooperativeSelfHelp) activities.push('Co-operative Self-help')
+                                                    // if (cooperativeSelfHelpActivities) activities.push('Co-operative Self-help Activities')
 
                                                     return (
                                                         <tr key={sessionActivityId} className="">
                                                             <td className="table-data">{name}</td>
                                                             <td className="table-data">{phaseId}</td>
-                                                            <td className="table-data flex flex-wrap">{activities.length > 0 && activities.map(a => <span className="uppercase text-xs bg-gray-200 px-2 py-1 mb-1 mr-1 rounded-md">{a}</span>)}</td>
+                                                            {/* <td className="table-data flex flex-wrap">{activities.length > 0 && activities.map(a => <span className="uppercase text-xs bg-gray-200 px-2 py-1 mb-1 mr-1 rounded-md">{a}</span>)}</td> */}
+                                                            <td className="table-data flex flex-wrap"></td>
                                                             <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td>
                                                             <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
                                                             <td className="table-data">

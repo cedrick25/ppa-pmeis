@@ -421,18 +421,24 @@ export default function Volunteers(props) {
                                                                             {/* <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none" onClick={() => setIsWarningVisible(true)}>
                                                                     ID Card
                                                                 </Button> */}
-                                                                            <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
-                                                                                onClick={() => {
-                                                                                    if (vpa_status == 'APPOINTED') {
-                                                                                        setIsOperationVisible(true);
-                                                                                        setId(volunteer_id);
-                                                                                    } else {
-                                                                                        changeStatus(+volunteer_id, 'REAPPOINTED');
-                                                                                    }
-                                                                                }}
-                                                                            >
-                                                                                {vpa_status == 'APPOINTED' ? 'DROP' : 'RENEW'}
-                                                                            </Button></>
+                                                                        </>
+                                                                    )}
+                                                                {
+                                                                    (['APPOINTED', 'EXPIRING'].includes(vpaStatus))
+                                                                    &&
+                                                                    (
+                                                                        <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
+                                                                            onClick={() => {
+                                                                                if (vpa_status == 'APPOINTED') {
+                                                                                    setIsOperationVisible(true);
+                                                                                    setId(volunteer_id);
+                                                                                } else {
+                                                                                    changeStatus(+volunteer_id, 'REAPPOINTED');
+                                                                                }
+                                                                            }}
+                                                                        >
+                                                                            {vpa_status == 'APPOINTED' ? 'DROP' : 'RENEW'}
+                                                                        </Button>
                                                                     )
                                                                 }
 
