@@ -202,7 +202,7 @@ export default function Session({ id = null }) {
                 : [])
             setFacilitators(facilitators)
         },
-        onError: () => router.push('/forms'),
+        onError: () => router.push('/session-activities'),
     });
 
     const validateForm = (config, callback) => {
@@ -221,7 +221,7 @@ export default function Session({ id = null }) {
 
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Session has been created.');
+                setMessage('Session Activity has been created.');
 
                 setRegion(null);
                 setFieldOffice(null);
@@ -259,7 +259,7 @@ export default function Session({ id = null }) {
 
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Session has been updated.');
+                setMessage('Session Activity has been updated.');
             } else {
                 setStatus('Error');
 
@@ -568,9 +568,9 @@ export default function Session({ id = null }) {
                 <div className="md:flex md:space-x-5 mt-8">
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <div className="flex justify-between items-center pb-3">
-                            <div className="font-semibold text-gray-700 uppercase">Attendees ({attendees.length})</div>
+                            <div className="font-semibold text-gray-700 uppercase">Attendees ({attendees?.length})</div>
                             {
-                                attendees.length < MAX_ATTENDEES
+                                attendees?.length < MAX_ATTENDEES
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setAttendees([...attendees, attendee])}

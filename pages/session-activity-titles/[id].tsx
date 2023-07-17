@@ -1,10 +1,10 @@
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
-import Form from '../../components/forms/Session';
+import Form from '../../components/forms/SessionActivity';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 
-export default function UpdateSession() {
+export default function UpdateSessionActivity() {
     const router = useRouter();
     const { id } = router.query
 
@@ -12,8 +12,8 @@ export default function UpdateSession() {
         <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
             <div>
                 <h1 className="page-title flex items-center">
-                    <Link href="/forms">
-                        <span className="link font-bold p-0 text-emerald-600">TCLP Forms</span>
+                    <Link href="/session-activity-titles">
+                        <span className="link font-bold p-0 text-emerald-600">Session Activity Titles</span>
                     </Link>
                     <ChevronRight className="h-6 w-6 mx-3" />
                     Update

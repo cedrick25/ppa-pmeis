@@ -8,7 +8,8 @@ import Alert from '../../components/partials/Alert';
 import PhaseDropdown from '../../components/partials/dropdowns/PhaseDropdown';
 import { validate } from '../../utils/validation';
 import { useRouter } from 'next/router';
-import { relatedActivities as activities } from '../../utils/dropdown';
+// import { relatedActivities as activities } from '../../utils/dropdown';
+import TreatmentCategoryDropdown from '../../components/partials/dropdowns/TreatmentCategoryDropdown';
 
 export default function SessionActivity({ id = null }) {
     const router = useRouter();
@@ -19,13 +20,14 @@ export default function SessionActivity({ id = null }) {
 
     const { value: name, bind: bindName, setValue: setName, reset: resetName } = useInput('');
     const { value: phase, setValue: setPhase } = useInput('');
-    const relatedActivitiesModel = {
-        communityService: false,
-        treePlanting: false,
-        cooperativeSelfHelp: false,
-        cooperativeSelfHelpActivities: false,
-    }
-    const [relatedActivities, setRelatedActivities] = useState(relatedActivitiesModel);
+    const { value: treatmentCategory, setValue: setTreatmentCategory } = useInput('');
+    // const relatedActivitiesModel = {
+    //     communityService: false,
+    //     treePlanting: false,
+    //     cooperativeSelfHelp: false,
+    //     cooperativeSelfHelpActivities: false,
+    // }
+    // const [relatedActivities, setRelatedActivities] = useState(relatedActivitiesModel);
 
     const {
         isLoading,
@@ -36,22 +38,24 @@ export default function SessionActivity({ id = null }) {
             const {
                 name,
                 phaseId,
-                communityService,
-                treePlanting,
-                cooperativeSelfHelp,
-                cooperativeSelfHelpActivities,
+                // treatment_category_id
+                // communityService,
+                // treePlanting,
+                // cooperativeSelfHelp,
+                // cooperativeSelfHelpActivities,
             } = response.data.data;
 
             setName(name);
             setPhase(phaseId);
-            setRelatedActivities({
-                communityService,
-                treePlanting,
-                cooperativeSelfHelp,
-                cooperativeSelfHelpActivities,
-            })
+            // setTreatmentCategory(treatment_category_id);
+            // setRelatedActivities({
+            //     communityService,
+            //     treePlanting,
+            //     cooperativeSelfHelp,
+            //     cooperativeSelfHelpActivities,
+            // })
         },
-        onError: () => router.push('/session-activities'),
+        onError: () => router.push('/session-activity-titles'),
     });
 
     const validateForm = (config, callback) => {
@@ -68,10 +72,11 @@ export default function SessionActivity({ id = null }) {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Session Activity has been Created.');
+                setMessage('Session Activity Title has been Created.');
                 resetName();
                 setPhase(null);
-                setRelatedActivities(relatedActivitiesModel)
+                setTreatmentCategory(null);
+                // setRelatedActivities(relatedActivitiesModel)
             } else {
                 setStatus('Error');
 
@@ -88,7 +93,7 @@ export default function SessionActivity({ id = null }) {
         onSuccess: res => {
             if (!res.data.errors) {
                 setStatus('Success');
-                setMessage('Session Activity has been Updated.');
+                setMessage('Session Activity Title has been Updated.');
             } else {
                 setStatus('Error');
 
@@ -107,15 +112,17 @@ export default function SessionActivity({ id = null }) {
         const fields = {
             name,
             phaseId: parseInt(phase && (typeof phase === 'object' ? phase.value : phase)),
-            isCommunityService: relatedActivities?.communityService ? true : false,
-            isTreePlanting: relatedActivities?.treePlanting ? true : false,
-            isCooperativeSelfHelp: relatedActivities?.cooperativeSelfHelp ? true : false,
-            isCooperativeSelfHelpActivities: relatedActivities?.cooperativeSelfHelpActivities ? true : false,
+            treatmentCategoryId: treatmentCategory && (typeof treatmentCategory === 'object' ? treatmentCategory.value : treatmentCategory),
+            // isCommunityService: relatedActivities?.communityService ? true : false,
+            // isTreePlanting: relatedActivities?.treePlanting ? true : false,
+            // isCooperativeSelfHelp: relatedActivities?.cooperativeSelfHelp ? true : false,
+            // isCooperativeSelfHelpActivities: relatedActivities?.cooperativeSelfHelpActivities ? true : false,
         };
 
         const validationConfig = [
             ['name', fields.name, 'required', 'Session / Activity Title'],
             ['phase', fields.phaseId],
+            ['treatmentCategory', fields.treatmentCategoryId, 'required', 'Treatment Category'],
         ];
 
         // Send request to API
@@ -174,10 +181,23 @@ export default function SessionActivity({ id = null }) {
                         <p className="form-error-message">{errors.phase}</p>
                     </div>
                 </div>
-
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="phase" className="font-semibold text-gray-500">Related Activites</label>
+                        <label htmlFor="treatment_category" className="font-semibold text-gray-500">Treatment Category</label>
+                        <TreatmentCategoryDropdown
+                            id="treatmentCategory"
+                            value={treatmentCategory}
+                            onChange={setTreatmentCategory}
+                            hasError={errors.treatmentCategory}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.treatmentCategory}</p>
+                    </div>
+                </div>
+
+                {/* <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="phase" className="font-semibold text-gray-500">Related Activities</label>
                         <div className="pl-4 pt-2 flex flex-col space-y-2">
                             {
                                 activities?.map(act => <div className="flex justify-start">
@@ -199,7 +219,7 @@ export default function SessionActivity({ id = null }) {
                         </div>
                         <p className="form-error-message">{errors.phase}</p>
                     </div>
-                </div>
+                </div> */}
 
                 <div className="md:flex md:space-x-5 justify-end">
                     <div className="w-full md:w-4/12 lg:w-3/12">

@@ -14,8 +14,9 @@ import DeleteLink from '../../components/partials/DeleteLink';
 import EditLink from '../../components/partials/EditLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
+import DuplicateLink from '../../components/partials/DuplicateLink';
 
-export default function SessionActivities(props) {
+export default function Sessions(props) {
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
@@ -24,15 +25,16 @@ export default function SessionActivities(props) {
     // On page change callback
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
-    const getSessionActivities = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session-activity/${pageNo}/${pageLength}`);
+    // Fetch data
+    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/${pageNo}/${pageLength}`);
     const {
         isLoading,
         isError,
         data: response,
         refetch,
     } = useQuery(
-        ['session-activities', pageNo, searchQuery],
-        () => getSessionActivities(pageNo, searchQuery),
+        ['sessions', pageNo, searchQuery],
+        () => getSessions(pageNo, searchQuery),
         {
             // initialData: props.quarters,
             // retry: false,
@@ -53,7 +55,7 @@ export default function SessionActivities(props) {
         setIsModalVisible(true);
     };
 
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session-activity/delete/${id}`), {
+    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/delete/${id}`), {
         onSuccess: res => {
             if (!res.data.errors) {
                 setModalState('SUCCESS');
@@ -63,12 +65,12 @@ export default function SessionActivities(props) {
                 setErrors(res.data.message);
             }
         },
-        // onError: error => {
-        //     const { message } = error.response.data;
+    });
 
-        //     setModalState('ERROR');
-        //     setErrors(message);
-        // },
+    const duplicateSession = useMutation(({ id }) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/duplicate/with-client-facilitator/${id}`), {
+        onSuccess: () => {
+            refetch();
+        },
     });
 
     return (
@@ -79,17 +81,17 @@ export default function SessionActivities(props) {
                     className="w-full md:w-4/12 xl:w-3/12 text-sm opacity-0"
                     // value={query}
                     // onChange={e => handleSearchInput(e, setQuery)}
-                    placeholder="Search Session Activities"
+                    placeholder="Search Sessions"
                 />
 
-                <Link href="/session-activities/create">
-                    <CreateButton>New Session Title</CreateButton>
+                <Link href="/session-activities/create" passHref>
+                    <CreateButton>New Activity</CreateButton>
                 </Link>
             </div>
 
             {
                 isLoading
-                    ? <TableLoader headers={['Title', 'Phase', 'Related Activities', 'Date Updated', 'Date Created', '']} rowCount={pageLength} />
+                    ? <TableLoader headers={['Activity Title', 'Treatment Category', 'Date and Venue', '']} rowCount={pageLength} />
                     : isError || !response?.data?.data || response?.data?.data?.items?.length <= 0
                         ? <Block />
                         : (
@@ -98,58 +100,47 @@ export default function SessionActivities(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
-                                                <th className="table-header w-72">Title</th>
-                                                <th className="table-header w-auto whitespace-nowrap">Phase</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Related Activities</th>
-                                                <th className="table-header w-auto whitespace-nowrap">Date Updated</th>
-                                                <th className="table-header w-auto whitespace-nowrap">Date Created</th>
-                                                <th className="table-header w-auto whitespace-nowrap"></th>
+                                                <th className="table-header w-72 whitespace-nowrap">Activity Title</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Treatment Category</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Date and Venue</th>
+                                                <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             {
                                                 response.data.data.items.map(row => {
                                                     const {
-                                                        sessionActivityId,
-                                                        name,
-                                                        phaseId,
-                                                        communityService,
-                                                        treePlanting,
-                                                        cooperativeSelfHelp,
-                                                        cooperativeSelfHelpActivities,
-                                                        updatedAt,
-                                                        createdAt,
+                                                        session_id,
+                                                        session_activity_name,
+                                                        treatment_category_name,
+                                                        date,
+                                                        venue_name,
+                                                        period,
                                                     } = row;
 
-                                                    const activities = [];
-
-                                                    if (communityService) activities.push('Community Service')
-                                                    if (treePlanting) activities.push('Tree Planting')
-                                                    if (cooperativeSelfHelp) activities.push('Co-operative Self-help')
-                                                    if (cooperativeSelfHelpActivities) activities.push('Co-operative Self-help Activities')
-
                                                     return (
-                                                        <tr key={sessionActivityId} className="">
-                                                            <td className="table-data">{name}</td>
-                                                            <td className="table-data">{phaseId}</td>
-                                                            <td className="table-data flex flex-wrap">{activities.length > 0 && activities.map(a => <span className="uppercase text-xs bg-gray-200 px-2 py-1 mb-1 mr-1 rounded-md">{a}</span>)}</td>
-                                                            <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td>
-                                                            <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
-                                                            <td className="table-data">
-                                                                <div className="table-controls">
-                                                                    <Link
-                                                                        href={{
-                                                                            pathname: '/session-activities/[id]',
-                                                                            query: { id: sessionActivityId },
-                                                                        }}
-                                                                    >
-                                                                        <EditLink className="text-xs uppercase" />
-                                                                    </Link>
-                                                                    <DeleteLink
-                                                                        onClick={() => showConfirmation(sessionActivityId)}
-                                                                        className="text-xs uppercase"
-                                                                    />
-                                                                </div>
+                                                        <tr key={session_id} className="">
+                                                            <td className="table-data">{session_activity_name}</td>
+                                                            <td className="table-data">{treatment_category_name}</td>
+                                                            <td className="table-data whitespace-normal">{`${venue_name} / ${dayjs(date).format('MMM DD, YYYY')} / ${period} Session`}</td>
+                                                            <td className="table-data table-controls">
+                                                                <DuplicateLink
+                                                                    onClick={() => duplicateSession.mutate({ id: session_id })}
+                                                                    className="text-xs uppercase"
+                                                                />
+                                                                <Link
+                                                                    href={{
+                                                                        pathname: '/session-activities/[id]',
+                                                                        query: { id: session_id },
+                                                                    }}
+                                                                    passHref
+                                                                >
+                                                                    <EditLink className="text-xs uppercase" />
+                                                                </Link>
+                                                                <DeleteLink
+                                                                    onClick={() => showConfirmation(session_id)}
+                                                                    className="text-xs uppercase"
+                                                                />
                                                             </td>
                                                         </tr>
                                                     );
@@ -176,8 +167,8 @@ export default function SessionActivities(props) {
                 visible={isModalVisible}
                 onConfirm={() => deleteRow.mutate()}
                 onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Session Activity?"
-                successContent="Session Activity has been deleted."
+                confirmationContent="Are you sure you want to delete this Session?"
+                successContent="Session has been deleted."
                 errorContent={errors}
             />
         </ProtectedRoute>
@@ -186,7 +177,7 @@ export default function SessionActivities(props) {
 
 // export const getServerSideProps: GetServerSideProps = async (context) => {
 //     const session  = await getSession(context);
-//     const quarters = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/quarter/list`, {
+//     const quarters = await axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/quarter/list`, {
 //         headers: {
 //             Authorization: 'Bearer ' + session.accessToken,
 //         }

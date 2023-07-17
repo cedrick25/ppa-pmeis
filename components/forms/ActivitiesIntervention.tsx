@@ -119,7 +119,7 @@ export default function ActivitiesIntervention({ id = null }) {
                 }))
                 : [personsInvolved[[Object.keys(personsInvolved)[0]]]])
         },
-        onError: () => router.push('/session-activities'),
+        onError: () => router.push('/activities-intervention'),
     });
 
     const validateForm = (config, callback) => {

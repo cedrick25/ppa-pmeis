@@ -1,10 +1,10 @@
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
-import Form from '../../components/forms/SessionActivity';
+import Form from '../../components/forms/Session';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 
-export default function UpdateSessionActivity() {
+export default function UpdateSession() {
     const router = useRouter();
     const { id } = router.query
 

@@ -140,7 +140,7 @@ export default function ProcessesConducted({ id = null }) {
                 }))
                 : [personsInvolved[[Object.keys(personsInvolved)[0]]]])
         },
-        onError: () => router.push('/session-activities'),
+        onError: () => router.push('/processes-conducted'),
     });
 
     const validateForm = (config, callback) => {
