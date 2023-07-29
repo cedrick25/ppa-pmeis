@@ -122,8 +122,6 @@ export default function SessionActivities(props) {
                                                         created_at,
                                                     } = row;
 
-                                                    const activities = [];
-
                                                     // if (communityService) activities.push('Community Service')
                                                     // if (treePlanting) activities.push('Tree Planting')
                                                     // if (cooperativeSelfHelp) activities.push('Co-operative Self-help')

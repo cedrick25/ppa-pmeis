@@ -34,13 +34,25 @@ const SessionActivityDropdown = ({
         },
     );
 
+    // let sessionActivityTitles = [
+    //     {
+    //         name: 'Special Activity',
+    //         sessionActivityId: 0
+    //     },
+    // ]
+
+    // if (response?.data?.data) {
+    //     sessionActivityTitles = [...sessionActivityTitles, ...response?.data?.data]
+    // }
+
     return (
         <SelectBox
             options={
                 response?.data?.data?.filter(x => {
                     const phaseId = typeof phase === 'object' ? phase?.value : phase
 
-                    if (!phaseId || x.phaseId === phaseId || x.phaseId === null) {
+                    // if (!phaseId || x.phaseId === phaseId || x.phaseId === null || x.sessionActivityId === 0) {
+                    if (!phaseId || x.phaseId === phaseId || x.phaseId === null || x.sessionActivityId === 16) {
                         return x
                     }
                 }).map(data => ({

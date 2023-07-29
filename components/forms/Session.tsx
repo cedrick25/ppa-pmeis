@@ -50,6 +50,7 @@ export default function Session({ id = null }) {
         cooperativeSelfHelpActivities: false,
     }
     const [relatedActivities, setRelatedActivities] = useState(relatedActivitiesModel);
+    const { value: activityDetail, setValue: setActivityDetail, bind: bindActivityDetail, reset: resetActivityDetail } = useInput('');
 
     const { value: venue, setValue: setVenue } = useInput('');
     const { value: date, setValue: setDate, bind: bindDate, reset: resetDate } = useInput('');
@@ -63,7 +64,8 @@ export default function Session({ id = null }) {
     const activity = {
         sessionActivity: null,
         treatmentCategory: null,
-        relatedActivities: relatedActivitiesModel
+        relatedActivities: relatedActivitiesModel,
+        detail: ''
     };
     const [activities, setActivities] = useState([activity]);
 
@@ -421,7 +423,8 @@ export default function Session({ id = null }) {
                     isCommunityService: activity.relatedActivities?.communityService ? true : false,
                     isTreePlanting: activity.relatedActivities?.treePlanting ? true : false,
                     isCooperativeSelfHelp: activity.relatedActivities?.cooperativeSelfHelp ? true : false,
-                    isCooperativeSelfHelpActivities: activity.relatedActivities?.cooperativeSelfHelpActivities ? true : false
+                    isCooperativeSelfHelpActivities: activity.relatedActivities?.cooperativeSelfHelpActivities ? true : false,
+                    activityDetail: activity.detail
                 }
 
                 console.log(payload)
@@ -637,6 +640,8 @@ export default function Session({ id = null }) {
                                     {
                                         activities
                                         && activities.map((activity, i) => {
+                                            const isSpecialActivity = activity.sessionActivity?.value === 16
+
                                             return (
                                                 <div key={i} className="border-b border-gray-300 pt-3 pb-4 last:border-b-0 last:pb-0">
                                                     <div className="md:flex md:space-x-5">
@@ -648,7 +653,7 @@ export default function Session({ id = null }) {
                                                                 phase={phase}
                                                                 onChange={e => {
                                                                     updateActivityField(e, i, 'sessionActivity');
-                                                                    updateActivityField(e.treatmentCategoryId, i, 'treatmentCategory');
+                                                                    updateActivityField(e?.treatmentCategoryId, i, 'treatmentCategory');
                                                                     // resetTreesPlanted()
                                                                     // updateActivityField(e, i, 'id', 'null');
                                                                 }}
@@ -667,7 +672,7 @@ export default function Session({ id = null }) {
                                                                 }}
                                                                 hasError={errors[`treatmentCategory${i}`]}
                                                                 isLoading={isLoading}
-                                                                isDisabled={true}
+                                                                isDisabled={!isSpecialActivity}
                                                             />
                                                             <p className="form-error-message">{errors[`treatmentCategory${i}`]}</p>
                                                         </div>
@@ -688,7 +693,7 @@ export default function Session({ id = null }) {
                                                         }
                                                     </div>
                                                     <div className="md:flex md:space-x-5">
-                                                        <div className="w-full flex flex-col space-y-2 mt-3">
+                                                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                                             <label className="font-semibold text-gray-500">Related Activities</label>
                                                             <div className="pl-4 pt-2 flex flex-col space-y-2">
                                                                 {
@@ -715,6 +720,19 @@ export default function Session({ id = null }) {
                                                                 }
                                                             </div>
                                                         </div>
+                                                        {
+                                                            isSpecialActivity && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                                <label htmlFor={`activityDetail${i}`} className="font-semibold text-gray-500">Activity Detail</label>
+                                                                <Input
+                                                                    type="text"
+                                                                    id={`activityDetail${i}`}
+                                                                    name={`activityDetail${i}`}
+                                                                    value={activity.detail}
+                                                                    onChange={updateActivityField(i)}
+                                                                />
+                                                            </div>
+                                                        }
+
 
                                                         {
                                                             activities.length > 1
@@ -745,7 +763,7 @@ export default function Session({ id = null }) {
                                         phase={phase}
                                         onChange={e => {
                                             setSessionActivity(e)
-                                            setTreatmentCategory(e.treatmentCategoryId)
+                                            setTreatmentCategory(e?.treatmentCategoryId)
                                             resetTreesPlanted()
                                         }}
                                         hasError={errors.sessionActivity}
@@ -761,13 +779,13 @@ export default function Session({ id = null }) {
                                         onChange={setTreatmentCategory}
                                         hasError={errors.treatmentCategory}
                                         isLoading={isLoading}
-                                        isDisabled={true}
+                                        isDisabled={sessionActivity?.value !== 16}
                                     />
                                     <p className="form-error-message">{errors.treatmentCategory}</p>
                                 </div>
                             </div>
                             <div className="md:flex md:space-x-5">
-                                <div className="w-full flex flex-col space-y-2 mt-3">
+                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                     <label htmlFor="phase" className="font-semibold text-gray-500">Related Activities</label>
                                     <div className="pl-4 pt-2 flex flex-col space-y-2">
                                         {
@@ -790,6 +808,17 @@ export default function Session({ id = null }) {
                                     </div>
                                     <p className="form-error-message">{errors.phase}</p>
                                 </div>
+                                {
+                                    sessionActivity?.value === 16 && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                        <label htmlFor={`activityDetail`} className="font-semibold text-gray-500">Activity Detail</label>
+                                        <Input
+                                            type="text"
+                                            id={`activityDetail`}
+                                            {...bindActivityDetail}
+                                            isLoading={isLoading}
+                                        />
+                                    </div>
+                                }
                             </div>
                         </>
                 }
