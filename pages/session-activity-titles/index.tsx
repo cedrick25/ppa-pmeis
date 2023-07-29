@@ -110,15 +110,16 @@ export default function SessionActivities(props) {
                                             {
                                                 response.data.data.items.map(row => {
                                                     const {
-                                                        sessionActivityId,
+                                                        session_activity_id,
                                                         name,
-                                                        phaseId,
+                                                        phase_id,
+                                                        treatment_category_name,
                                                         // communityService,
                                                         // treePlanting,
                                                         // cooperativeSelfHelp,
                                                         // cooperativeSelfHelpActivities,
-                                                        updatedAt,
-                                                        createdAt,
+                                                        updated_at,
+                                                        created_at,
                                                     } = row;
 
                                                     const activities = [];
@@ -129,25 +130,25 @@ export default function SessionActivities(props) {
                                                     // if (cooperativeSelfHelpActivities) activities.push('Co-operative Self-help Activities')
 
                                                     return (
-                                                        <tr key={sessionActivityId} className="">
+                                                        <tr key={session_activity_id} className="">
                                                             <td className="table-data">{name}</td>
-                                                            <td className="table-data">{phaseId}</td>
+                                                            <td className="table-data">{phase_id}</td>
                                                             {/* <td className="table-data flex flex-wrap">{activities.length > 0 && activities.map(a => <span className="uppercase text-xs bg-gray-200 px-2 py-1 mb-1 mr-1 rounded-md">{a}</span>)}</td> */}
-                                                            <td className="table-data flex flex-wrap"></td>
-                                                            <td className="table-data">{updatedAt ? `${dayjs(updatedAt).format('MMM DD, YYYY h:mm A')}` : 'None'}</td>
-                                                            <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
+                                                            <td className="table-data flex flex-wrap">{treatment_category_name}</td>
+                                                            <td className="table-data">{updated_at ? `${dayjs(updated_at).format('MMM DD, YYYY h:mm A')}` : 'None'}</td>
+                                                            <td className="table-data">{`${dayjs(created_at).format('MMM DD, YYYY h:mm A')}`}</td>
                                                             <td className="table-data">
                                                                 <div className="table-controls">
                                                                     <Link
                                                                         href={{
                                                                             pathname: '/session-activity-titles/[id]',
-                                                                            query: { id: sessionActivityId },
+                                                                            query: { id: session_activity_id },
                                                                         }}
                                                                     >
                                                                         <EditLink className="text-xs uppercase" />
                                                                     </Link>
                                                                     <DeleteLink
-                                                                        onClick={() => showConfirmation(sessionActivityId)}
+                                                                        onClick={() => showConfirmation(session_activity_id)}
                                                                         className="text-xs uppercase"
                                                                     />
                                                                 </div>

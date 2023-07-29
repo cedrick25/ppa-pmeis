@@ -38,7 +38,7 @@ export default function SessionActivity({ id = null }) {
             const {
                 name,
                 phaseId,
-                // treatment_category_id
+                treatmentCategoryId
                 // communityService,
                 // treePlanting,
                 // cooperativeSelfHelp,
@@ -47,7 +47,7 @@ export default function SessionActivity({ id = null }) {
 
             setName(name);
             setPhase(phaseId);
-            // setTreatmentCategory(treatment_category_id);
+            setTreatmentCategory(treatmentCategoryId);
             // setRelatedActivities({
             //     communityService,
             //     treePlanting,
