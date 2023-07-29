@@ -47,6 +47,7 @@ const SessionActivityDropdown = ({
                     label: data.name,
                     value: data.sessionActivityId,
                     isTreePlanting: data.treePlanting,
+                    treatmentCategoryId: data.treatmentCategoryId,
                 }))
             }
             value={
@@ -56,6 +57,7 @@ const SessionActivityDropdown = ({
                         label: data.name,
                         value: data.sessionActivityId,
                         isTreePlanting: data.treePlanting,
+                        treatmentCategoryId: data.treatmentCategoryId,
                     }))?.find(obj => obj.value == value)
             }
             isDisabled={isDisabled || isError}

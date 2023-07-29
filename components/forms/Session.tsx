@@ -14,6 +14,7 @@ import BooleanDropdown from '../../components/partials/dropdowns/BooleanDropdown
 import PhaseDropdown from '../../components/partials/dropdowns/PhaseDropdown';
 import SessionActivityDropdown from '../../components/partials/dropdowns/SessionActivityDropdown';
 import TreatmentCategoryDropdown from '../../components/partials/dropdowns/TreatmentCategoryDropdown';
+import { relatedActivities as RELATED_ACTIVITIES } from '../../utils/dropdown';
 import VenueDropdown from '../../components/partials/dropdowns/VenueDropdown';
 import PeriodDropdown from '../../components/partials/dropdowns/PeriodDropdown';
 import SessionTypeDropdown from '../../components/partials/dropdowns/SessionTypeDropdown';
@@ -28,6 +29,7 @@ import { validate } from '../../utils/validation';
 import dayjs from 'dayjs';
 
 export default function Session({ id = null }) {
+    const isUpdating = !!id
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -41,6 +43,14 @@ export default function Session({ id = null }) {
     const { value: batch, setValue: setBatch, bind: bindBatch, reset: resetBatch } = useInput('');
     const { value: sessionActivity, setValue: setSessionActivity } = useInput('');
     const { value: treatmentCategory, setValue: setTreatmentCategory } = useInput('');
+    const relatedActivitiesModel = {
+        communityService: false,
+        treePlanting: false,
+        cooperativeSelfHelp: false,
+        cooperativeSelfHelpActivities: false,
+    }
+    const [relatedActivities, setRelatedActivities] = useState(relatedActivitiesModel);
+
     const { value: venue, setValue: setVenue } = useInput('');
     const { value: date, setValue: setDate, bind: bindDate, reset: resetDate } = useInput('');
     const { value: period, setValue: setPeriod } = useInput('');
@@ -48,6 +58,28 @@ export default function Session({ id = null }) {
     // const { value: remarks, setValue: setRemarks } = useInput('');
     const { value: treesPlanted, setValue: setTreesPlanted, bind: bindTreesPlanted, reset: resetTreesPlanted } = useInput('');
     const { value: fsgNumber, setValue: setFsgNumber, bind: bindFsgNumber, reset: resetFsgNumber } = useInput('');
+
+    const MAX_ACTIVITIES = 50;
+    const activity = {
+        sessionActivity: null,
+        treatmentCategory: null,
+        relatedActivities: relatedActivitiesModel
+    };
+    const [activities, setActivities] = useState([activity]);
+
+    const updateActivityField = (e, index, fieldName = null, fieldValue = null) => {
+        const updatedActivities = [...activities];
+        const field = fieldName || e?.target?.name;
+        const value = fieldValue
+            ? (fieldValue !== 'null' ? fieldValue : null)
+            : (e?.target?.name ? e?.target.value : e);
+
+        if (field) {
+            updatedActivities[index][field] = value;
+
+            setActivities(updatedActivities);
+        }
+    }
 
     const [clients, setClients] = useState([]);
 
@@ -145,14 +177,14 @@ export default function Session({ id = null }) {
         'sessionActivities',
         getSessionActivities,
         {
-            enabled: !!id,
+            enabled: isUpdating,
         },
     );
 
     const {
         isLoading,
     } = useQuery('session', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/by/id/${id}`), {
-        enabled: !!id && !isSessionLoading,
+        enabled: isUpdating && !isSessionLoading,
         // retry: false,
         onSuccess: response => {
             const {
@@ -172,6 +204,10 @@ export default function Session({ id = null }) {
                 attendees,
                 absentees,
                 facilitators,
+                is_community_service,
+                is_tree_planting,
+                is_cooperative_self_help,
+                is_cooperative_self_help_activities
             } = response.data.data;
 
             setRegion(region_id);
@@ -183,8 +219,15 @@ export default function Session({ id = null }) {
                 label: data.name,
                 value: data.sessionActivityId,
                 isTreePlanting: data.treePlanting,
+                treatmentCategoryId: data.treatmentCategoryId,
             }))?.find(obj => obj.value == session_activity_id));
             setTreatmentCategory(treatment_category_id);
+            setRelatedActivities({
+                communityService: is_community_service,
+                treePlanting: is_tree_planting,
+                cooperativeSelfHelp: is_cooperative_self_help,
+                cooperativeSelfHelpActivities: is_cooperative_self_help_activities,
+            })
             setVenue(venue_id);
             setDate(date);
             setPeriod(period);
@@ -193,7 +236,8 @@ export default function Session({ id = null }) {
             setTreesPlanted(trees_planted)
             setFsgNumber(fsg_number)
 
-            setAttendees(attendees)
+            setActivities(activities || [])
+            setAttendees(attendees || [])
             setAbsentees(absentees
                 ? absentees.map(a => ({
                     ...a,
@@ -229,6 +273,7 @@ export default function Session({ id = null }) {
                 resetBatch();
                 setSessionActivity(null);
                 setTreatmentCategory(null);
+                setRelatedActivities(relatedActivitiesModel)
                 setVenue(null);
                 resetDate();
                 setPeriod(null);
@@ -279,8 +324,6 @@ export default function Session({ id = null }) {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             phaseId: phase && (typeof phase === 'object' ? phase.value : phase),
             batch,
-            sessionActivityId: sessionActivity && (typeof sessionActivity === 'object' ? sessionActivity.value : sessionActivity),
-            treatmentCategoryId: treatmentCategory && (typeof treatmentCategory === 'object' ? treatmentCategory.value : treatmentCategory),
             date,
             venueId: venue && (typeof venue === 'object' ? venue.value : venue),
             period: period && (typeof period === 'object' ? period.value : period),
@@ -299,8 +342,6 @@ export default function Session({ id = null }) {
             ['fieldOffice', fields.fieldOfficeId, 'required', 'Field Office'],
             ['phase', fields.phaseId, 'required', 'Phase'],
             ['batch', fields.batch, 'required', 'Batch'],
-            ['sessionActivity', fields.sessionActivityId, 'required', 'Session / Activity Title'],
-            ['treatmentCategory', fields.treatmentCategoryId, 'required', 'Treatment Category'],
             ['venue', fields.venueId, 'required', 'Venue'],
             ['date', fields.date, 'required', 'Date'],
             ['period', fields.period, 'required', 'Period'],
@@ -351,13 +392,50 @@ export default function Session({ id = null }) {
             });
         }
 
+        if (!isUpdating) {
+            if (activities) {
+                activities.forEach((x, i) => {
+                    validationConfig.push([`sessionActivity${i}`, x.sessionActivity && (typeof x.sessionActivity === 'object' ? x.sessionActivity.value : x.sessionActivity), 'required']);
+                    validationConfig.push([`treatmentCategory${i}`, x.treatmentCategory && (typeof x.treatmentCategory === 'object' ? x.treatmentCategory.value : x.treatmentCategory), 'required']);
+                });
+            }
+        } else {
+            fields.sessionActivityId = sessionActivity && (typeof sessionActivity === 'object' ? sessionActivity.value : sessionActivity);
+            fields.treatmentCategoryId = treatmentCategory && (typeof treatmentCategory === 'object' ? treatmentCategory.value : treatmentCategory);
+            fields.isCommunityService = relatedActivities?.communityService ? true : false;
+            fields.isTreePlanting = relatedActivities?.treePlanting ? true : false;
+            fields.isCooperativeSelfHelp = relatedActivities?.cooperativeSelfHelp ? true : false;
+            fields.isCooperativeSelfHelpActivities = relatedActivities?.cooperativeSelfHelpActivities ? true : false;
+
+            validationConfig.push(['sessionActivity', fields.sessionActivityId, 'required', 'Session Activity Title'])
+            validationConfig.push(['treatmentCategory', fields.treatmentCategoryId, 'required', 'Treatment Category'])
+        }
+
+
+        const create = () => {
+            activities.forEach(activity => {
+                const payload = {
+                    ...fields,
+                    sessionActivityId: activity.sessionActivity && (typeof activity.sessionActivity === 'object' ? activity.sessionActivity.value : activity.sessionActivity),
+                    treatmentCategoryId: activity.treatmentCategory && (typeof activity.treatmentCategory === 'object' ? activity.treatmentCategory.value : activity.treatmentCategory),
+                    isCommunityService: activity.relatedActivities?.communityService ? true : false,
+                    isTreePlanting: activity.relatedActivities?.treePlanting ? true : false,
+                    isCooperativeSelfHelp: activity.relatedActivities?.cooperativeSelfHelp ? true : false,
+                    isCooperativeSelfHelpActivities: activity.relatedActivities?.cooperativeSelfHelpActivities ? true : false
+                }
+
+                console.log(payload)
+                createRow.mutate(payload)
+            })
+        }
+
         // Send request to API
         validateForm(
             validationConfig,
             // () => console.log(fields)
-            () => id
+            () => isUpdating
                 ? updateRow.mutate({ id, ...fields })
-                : createRow.mutate({ ...fields })
+                : create()
         );
     };
 
@@ -443,34 +521,7 @@ export default function Session({ id = null }) {
                         <p className="form-error-message">{errors.batch}</p>
                     </div>
                 </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="session_activity" className="font-semibold text-gray-500">Session / Activity Title</label>
-                        <SessionActivityDropdown
-                            id="sessionActivity"
-                            value={sessionActivity}
-                            phase={phase}
-                            onChange={e => {
-                                setSessionActivity(e)
-                                resetTreesPlanted()
-                            }}
-                            hasError={errors.sessionActivity}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.sessionActivity}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="treatment_category" className="font-semibold text-gray-500">Treatment Category</label>
-                        <TreatmentCategoryDropdown
-                            id="treatmentCategory"
-                            value={treatmentCategory}
-                            onChange={setTreatmentCategory}
-                            hasError={errors.treatmentCategory}
-                            isLoading={isLoading}
-                        />
-                        <p className="form-error-message">{errors.treatmentCategory}</p>
-                    </div>
-                </div>
+
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="venue" className="font-semibold text-gray-500">Venue</label>
@@ -565,12 +616,190 @@ export default function Session({ id = null }) {
                     }
                 </div>
 
+                {
+                    !isUpdating
+                        ? <div className="md:flex md:space-x-5 mt-8">
+                            <div className="w-full flex flex-col space-y-2 mt-3">
+                                <div className="flex justify-between items-center pb-3">
+                                    <div className="font-semibold text-gray-700 uppercase">Activities ({attendees?.length})</div>
+                                    {
+                                        (activities?.length) < MAX_ACTIVITIES
+                                        && <Button
+                                            className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                            onClick={() => setActivities([...activities, activity])}
+                                        >
+                                            Add More
+                                        </Button>
+                                    }
+
+                                </div>
+                                <div className="border-t border-gray-300">
+                                    {
+                                        activities
+                                        && activities.map((activity, i) => {
+                                            return (
+                                                <div key={i} className="border-b border-gray-300 pt-3 pb-4 last:border-b-0 last:pb-0">
+                                                    <div className="md:flex md:space-x-5">
+                                                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                            <label htmlFor={`sessionActivity${i}`} className="font-semibold text-gray-500">Session Activity Title</label>
+                                                            <SessionActivityDropdown
+                                                                id={`sessionActivity${i}`}
+                                                                value={activity.sessionActivity}
+                                                                phase={phase}
+                                                                onChange={e => {
+                                                                    updateActivityField(e, i, 'sessionActivity');
+                                                                    updateActivityField(e.treatmentCategoryId, i, 'treatmentCategory');
+                                                                    // resetTreesPlanted()
+                                                                    // updateActivityField(e, i, 'id', 'null');
+                                                                }}
+                                                                hasError={errors[`sessionActivity${i}`]}
+                                                                isLoading={isLoading}
+                                                            />
+                                                            <p className="form-error-message">{errors[`sessionActivity${i}`]}</p>
+                                                        </div>
+                                                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                            <label htmlFor={`treatmentCategory${i}`} className="font-semibold text-gray-500">Treatment Category</label>
+                                                            <TreatmentCategoryDropdown
+                                                                id={`treatmentCategory${i}`}
+                                                                value={activity.treatmentCategory}
+                                                                onChange={e => {
+                                                                    updateActivityField(e, i, 'treatmentCategory');
+                                                                }}
+                                                                hasError={errors[`treatmentCategory${i}`]}
+                                                                isLoading={isLoading}
+                                                                isDisabled={true}
+                                                            />
+                                                            <p className="form-error-message">{errors[`treatmentCategory${i}`]}</p>
+                                                        </div>
+                                                        {
+                                                            activities.length > 1
+                                                            && <div className="flex justify-end">
+                                                                <Button
+                                                                    className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                                    title="Remove Activity"
+                                                                    onClick={() => {
+                                                                        const updatedActivities = activities.filter((x, index) => index !== i && x)
+                                                                        setActivities(updatedActivities)
+                                                                    }}
+                                                                >
+                                                                    <RemoveIcon />
+                                                                </Button>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <div className="md:flex md:space-x-5">
+                                                        <div className="w-full flex flex-col space-y-2 mt-3">
+                                                            <label className="font-semibold text-gray-500">Related Activities</label>
+                                                            <div className="pl-4 pt-2 flex flex-col space-y-2">
+                                                                {
+                                                                    RELATED_ACTIVITIES?.map(act => <div className="flex justify-start">
+                                                                        <div className="mr-3 flex justify-center items-center">
+                                                                            <Input
+                                                                                type="checkbox"
+                                                                                id={`${act.value}${i}`}
+                                                                                name={`${act.value}${i}`}
+                                                                                checked={activities[i]['relatedActivities'][act.value]}
+                                                                                onChange={e => {
+                                                                                    console.log(activities[i]['relatedActivities'])
+                                                                                    console.log(!RELATED_ACTIVITIES[act.value])
+                                                                                    updateActivityField({
+                                                                                        ...activities[i]['relatedActivities'],
+                                                                                        [act.value]: !activities[i]['relatedActivities'][act.value]
+                                                                                    }, i, 'relatedActivities')
+                                                                                }
+                                                                                }
+                                                                            />
+                                                                        </div>
+                                                                        <label htmlFor={`${act.value}${i}`} className="font-semibold text-gray-500">{act.label}</label>
+                                                                    </div>)
+                                                                }
+                                                            </div>
+                                                        </div>
+
+                                                        {
+                                                            activities.length > 1
+                                                            && <div className="flex justify-end">
+                                                                <Button
+                                                                    className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
+                                                                >
+                                                                    <RemoveIcon />
+                                                                </Button>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        :
+                        <>
+                            <div className="md:flex md:space-x-5">
+                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                    <label htmlFor="session_activity" className="font-semibold text-gray-500">Session Activity Title</label>
+                                    <SessionActivityDropdown
+                                        id="sessionActivity"
+                                        value={sessionActivity}
+                                        phase={phase}
+                                        onChange={e => {
+                                            setSessionActivity(e)
+                                            setTreatmentCategory(e.treatmentCategoryId)
+                                            resetTreesPlanted()
+                                        }}
+                                        hasError={errors.sessionActivity}
+                                        isLoading={isLoading}
+                                    />
+                                    <p className="form-error-message">{errors.sessionActivity}</p>
+                                </div>
+                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                    <label htmlFor="treatment_category" className="font-semibold text-gray-500">Treatment Category</label>
+                                    <TreatmentCategoryDropdown
+                                        id="treatmentCategory"
+                                        value={treatmentCategory}
+                                        onChange={setTreatmentCategory}
+                                        hasError={errors.treatmentCategory}
+                                        isLoading={isLoading}
+                                        isDisabled={true}
+                                    />
+                                    <p className="form-error-message">{errors.treatmentCategory}</p>
+                                </div>
+                            </div>
+                            <div className="md:flex md:space-x-5">
+                                <div className="w-full flex flex-col space-y-2 mt-3">
+                                    <label htmlFor="phase" className="font-semibold text-gray-500">Related Activities</label>
+                                    <div className="pl-4 pt-2 flex flex-col space-y-2">
+                                        {
+                                            RELATED_ACTIVITIES?.map(act => <div className="flex justify-start">
+                                                <div className="mr-3 flex justify-center items-center">
+                                                    <Input
+                                                        type="checkbox"
+                                                        id={act.value}
+                                                        name={act.value}
+                                                        checked={relatedActivities[act.value]}
+                                                        onChange={e => setRelatedActivities(acts => ({
+                                                            ...acts,
+                                                            [act.value]: !acts[act.value]
+                                                        }))}
+                                                    />
+                                                </div>
+                                                <label htmlFor={act.value} className="font-semibold text-gray-500">{act.label}</label>
+                                            </div>)
+                                        }
+                                    </div>
+                                    <p className="form-error-message">{errors.phase}</p>
+                                </div>
+                            </div>
+                        </>
+                }
+
                 <div className="md:flex md:space-x-5 mt-8">
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Attendees ({attendees?.length})</div>
                             {
-                                attendees?.length < MAX_ATTENDEES
+                                (attendees?.length) < MAX_ATTENDEES
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setAttendees([...attendees, attendee])}
@@ -936,7 +1165,7 @@ export default function Session({ id = null }) {
                             className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
                             onClick={() => setMessage('')}
                         >
-                            {id ? 'Update' : 'Create'}
+                            {isUpdating ? 'Update' : 'Create'}
                         </Button>
                     </div>
                 </div>

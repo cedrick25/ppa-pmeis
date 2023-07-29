@@ -120,7 +120,7 @@ export default function SessionActivity({ id = null }) {
         };
 
         const validationConfig = [
-            ['name', fields.name, 'required', 'Session / Activity Title'],
+            ['name', fields.name, 'required', 'Session Activity Title'],
             ['phase', fields.phaseId],
             ['treatmentCategory', fields.treatmentCategoryId, 'required', 'Treatment Category'],
         ];
@@ -157,7 +157,7 @@ export default function SessionActivity({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="activity_name" className="font-semibold text-gray-500">Session / Activity Title</label>
+                        <label htmlFor="activity_name" className="font-semibold text-gray-500">Session Activity Title</label>
                         <Input
                             type="text"
                             id="activity_name"

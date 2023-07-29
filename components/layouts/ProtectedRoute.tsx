@@ -31,9 +31,9 @@ export default function ProtectedRoute({
                 )
             ) {
                 router.push('/');
-                console.log(session)
-                console.log(status)
-                console.log('logged out')
+                // console.log(session)
+                // console.log(status)
+                // console.log('logged out')
             } else {
                 axios.defaults.headers.common['Authorization'] = 'Bearer ' + session?.accessToken;
 
@@ -42,11 +42,11 @@ export default function ProtectedRoute({
                 const expiration = session.user.exp
                 const isExpired = (expiration - current) <= 0// 20214000000 default milliseconds
 
-                console.log(session)
-                console.log(current)
-                console.log(expiration)
+                // console.log(session)
+                // console.log(current)
+                // console.log(expiration)
                 // console.log(expiration.diff(current))
-                console.log(isExpired)
+                // console.log(isExpired)
                 if (isExpired) signOut()
             }
         }
