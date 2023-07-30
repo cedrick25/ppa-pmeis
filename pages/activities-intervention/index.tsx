@@ -109,6 +109,7 @@ export default function ProcessesConducted(props) {
                                                 <th className="table-header w-72 whitespace-nowrap">Name</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Offense</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Victims</th>
+                                                <th className="table-header w-auto whitespace-nowrap">Created By</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
@@ -123,6 +124,7 @@ export default function ProcessesConducted(props) {
                                                         first_name,
                                                         middle_name,
                                                         offense,
+                                                        createdBy,
                                                     } = row;
 
                                                     return (
@@ -131,6 +133,7 @@ export default function ProcessesConducted(props) {
                                                             <td className="table-data">{`${last_name}, ${first_name} ${middle_name}`}</td>
                                                             <td className="table-data">{offense}</td>
                                                             <td className="table-data">{victims}</td>
+                                                            <td className="table-data">{createdBy}</td>
                                                             <td className="table-data table-controls">
                                                                 <Link
                                                                     href={{

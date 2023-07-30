@@ -103,6 +103,7 @@ export default function Sessions(props) {
                                                 <th className="table-header w-72 whitespace-nowrap">Activity Title</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Treatment Category</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Date and Venue</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Created By</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
@@ -116,6 +117,7 @@ export default function Sessions(props) {
                                                         date,
                                                         venue_name,
                                                         period,
+                                                        createdBy,
                                                     } = row;
 
                                                     return (
@@ -123,6 +125,7 @@ export default function Sessions(props) {
                                                             <td className="table-data">{session_activity_name}</td>
                                                             <td className="table-data">{treatment_category_name}</td>
                                                             <td className="table-data whitespace-normal">{`${venue_name} / ${dayjs(date).format('MMM DD, YYYY')} / ${period} Session`}</td>
+                                                            <td className="table-data">{createdBy}</td>
                                                             <td className="table-data table-controls">
                                                                 <DuplicateLink
                                                                     onClick={() => duplicateSession.mutate({ id: session_id })}

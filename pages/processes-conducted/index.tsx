@@ -102,6 +102,7 @@ export default function ProcessesConducted(props) {
                                                 <th className="table-header w-72 whitespace-nowrap">Activity Title</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Pre-encounter Date</th>
                                                 <th className="table-header w-72 whitespace-nowrap">RJ Process Date</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Created By</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
@@ -113,6 +114,7 @@ export default function ProcessesConducted(props) {
                                                         peActivity,
                                                         peDate,
                                                         rjpDate,
+                                                        createdBy,
                                                     } = row;
 
                                                     return (
@@ -120,6 +122,7 @@ export default function ProcessesConducted(props) {
                                                             <td className="table-data">{peActivity}</td>
                                                             <td className="table-data whitespace-normal">{dayjs(peDate).format('MMM DD, YYYY')}</td>
                                                             <td className="table-data whitespace-normal">{dayjs(rjpDate).format('MMM DD, YYYY')}</td>
+                                                            <td className="table-data whitespace-normal">{createdBy}</td>
                                                             <td className="table-data table-controls">
                                                                 <Link
                                                                     href={{

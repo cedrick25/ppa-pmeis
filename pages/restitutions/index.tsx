@@ -108,13 +108,14 @@ export default function Restitutions(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
-                                                <th className="table-header w-72 whitespace-nowrap">Created At</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Date Created</th>
                                                 <th className="table-header w-72 text-center">Civil Liability Original Amount</th>
                                                 <th className="table-header w-72 text-center">Civil Liability Start of Quarter</th>
                                                 <th className="table-header w-72 text-center">Amount Paid this Quarter</th>
                                                 <th className="table-header w-72 text-center">Balance end of Quarter</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Group</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Remarks</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Created By</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
                                         </thead>
@@ -130,6 +131,7 @@ export default function Restitutions(props) {
                                                         balance,
                                                         rjGroup,
                                                         remarks,
+                                                        createdBy,
                                                     } = row;
 
                                                     return (
@@ -141,6 +143,7 @@ export default function Restitutions(props) {
                                                             <td className="table-data">{balance}</td>
                                                             <td className="table-data">{rjGroup}</td>
                                                             <td className="table-data">{remarks}</td>
+                                                            <td className="table-data">{createdBy}</td>
                                                             <td className="table-data table-controls">
                                                                 <DeleteLink
                                                                     onClick={() => showConfirmation(rjRelatedRestitutionId)}
