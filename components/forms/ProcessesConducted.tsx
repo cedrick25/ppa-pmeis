@@ -38,7 +38,7 @@ export default function ProcessesConducted({ id = null }) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
     const { value: group, setValue: setGroup } = useInput('');
-    const { value: client, setValue: setClient } = useInput('');
+    const { value: clients, setValue: setClients } = useInput('');
     const { value: offense, setValue: setOffense } = useInput('');
     const { value: peDate, bind: bindPeDate, setValue: setPeDate, reset: resetPeDate } = useInput('');
     const { value: peVenue, setValue: setPeVenue } = useInput('');
@@ -100,7 +100,7 @@ export default function ProcessesConducted({ id = null }) {
             const {
                 year,
                 regionId,
-                clientId,
+                clients,
                 quarterId,
                 fieldOfficeId,
                 offenseId,
@@ -117,7 +117,10 @@ export default function ProcessesConducted({ id = null }) {
                 personsInvolved,
             } = response.data.data;
 
-            setClient(clientId);
+            setClients(clients.map(client => ({
+                label: `${client.last_name}, ${client.first_name}`,
+                value: client.client_id,
+            })))
             setGroup(rjGroup);
             setQuarter(quarterId);
             setYear(year);
@@ -159,7 +162,7 @@ export default function ProcessesConducted({ id = null }) {
                 setStatus('Success');
                 setMessage('Process has been Created.');
 
-                setClient(null);
+                setClients(null);
                 setGroup(null);
                 setQuarter(null);
                 setYear(null);
@@ -211,7 +214,8 @@ export default function ProcessesConducted({ id = null }) {
         e.preventDefault();
 
         const fields = {
-            clientId: client && (typeof client === 'object' ? client.value : client),
+            // clientId: client && (typeof client === 'object' ? client.value : client),
+            clientIds: clients ? clients.map(c => c.value) : [],
             quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             offenseId: offense && (typeof offense === 'object' ? offense.value : offense),
@@ -226,13 +230,15 @@ export default function ProcessesConducted({ id = null }) {
             peDate,
             rjpDate,
             personsInvolved,
+            createdBy: session?.user?.roles[0]
         };
 
         const validationConfig = [
             ['year', year, 'required'],
             ['quarterId', fields.quarterId, 'required'],
             ['region', region, 'required'],
-            ['clientId', fields.clientId, 'required'],
+            // ['clientId', fields.clientId, 'required'],
+            ['clients', fields.clientIds, 'required'],
             ['rjGroup', fields.rjGroup, 'required'],
             ['fieldOffice', fields.fieldOfficeId, 'required'],
             ['offenseId', fields.offenseId, 'required'],
@@ -351,15 +357,17 @@ export default function ProcessesConducted({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="client" className="font-semibold text-gray-500">Client</label>
+                        <label htmlFor="client" className="font-semibold text-gray-500">Clients</label>
                         <ClientDropdown
-                            isMulti={false}
-                            id="client"
-                            value={client}
-                            onChange={setClient}
-                            hasError={errors.client}
+                            isMulti={true}
+                            id="clients"
+                            value={clients}
+                            onChange={setClients}
+                            hasError={errors.clients}
+                            isLoading={isLoading}
+                            required
                         />
-                        <p className="form-error-message">{errors.client}</p>
+                        <p className="form-error-message">{errors.clients}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="offense" className="font-semibold text-gray-500">Offense</label>

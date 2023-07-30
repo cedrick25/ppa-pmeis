@@ -198,6 +198,7 @@ export default function ActivitiesIntervention({ id = null }) {
             rjoId: rjoId && (typeof rjoId === 'object' ? rjoId.value : rjoId),
             rjGroup: 'ACTIVE_SUPERVISION',
             personsInvolved,
+            createdBy: session?.user?.roles[0]
         };
 
         const validationConfig = [
