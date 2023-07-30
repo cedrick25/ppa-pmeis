@@ -2,7 +2,6 @@ import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from 'react-query';
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
@@ -19,7 +18,6 @@ import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
 export default function ProcessesConducted({ id = null }) {
-    const router = useRouter();
     const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});
@@ -32,22 +30,29 @@ export default function ProcessesConducted({ id = null }) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
     const { value: client, setValue: setClient } = useInput('');
-    const { value: group, setValue: setGroup } = useInput('');
     const { value: offense, setValue: setOffense } = useInput('');
 
-    const { value: paymentForm, setValue: setPaymentForm } = useInput('');
-    const { value: paymentMode, setValue: setPaymentMode } = useInput('');
-
-    const [isOriginalAmountDisabled, setIsOriginalAmountDisabled] = useState(true)
-    const { value: originalAmount, setValue: setOriginalAmount, bind: bindOriginalAmount, reset: resetOriginalAmount } = useInput('');
+    // const [isOriginalAmountDisabled, setIsOriginalAmountDisabled] = useState(true)
+    const {
+        value: originalAmount,
+        // setValue: setOriginalAmount, 
+        bind: bindOriginalAmount,
+        reset: resetOriginalAmount
+    } = useInput('');
     const { value: startOfQuarter, setValue: setStartOfQuarter, reset: resetStartOfQuarter } = useInput('');
     const { value: amountPaid, setValue: setAmountPaid, reset: resetAmountPaid } = useInput('');
     const { value: balance, setValue: setBalance, reset: resetBalance } = useInput('');
+
+    const [includePayment, setIncludePayment] = useState(false)
+    const { value: paymentForm, setValue: setPaymentForm } = useInput('');
+    const { value: paymentMode, setValue: setPaymentMode } = useInput('');
     const { value: paymentDate, bind: bindPaymentDate, reset: resetPaymentDate } = useInput('');
     const { value: paymentAmount, bind: bindPaymentAmount, reset: resetPaymentAmount } = useInput('');
     const { value: paymentRecipient, bind: bindPaymentRecipient, reset: resetPaymentRecipient } = useInput('');
     const { value: remittedTo, bind: bindRemittedTo, reset: resetRemittedTo } = useInput('');
     const { value: remittedAmount, bind: bindRemittedAmount, reset: resetRemittedAmount } = useInput('');
+
+    const { value: group, setValue: setGroup } = useInput('');
     const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
 
     useEffect(() => {
@@ -62,33 +67,33 @@ export default function ProcessesConducted({ id = null }) {
         }
     }, [session]);
 
-    // Fetch data
-    const loadForm = (fieldOffice: number | object, client: number | object) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/loadform/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/${(typeof client === 'object' ? client.value : client)}`);
-    const {
-        isLoading: isFetching,
-        isError,
-        data: response,
-    } = useQuery(
-        ['loadForm', fieldOffice, client],
-        () => loadForm(fieldOffice, client),
-        {
-            enabled: !!fieldOffice && !!client,
-            keepPreviousData: true,
-            staleTime: 'Infinity',
-            onSuccess: response => {
-                let { isOriginalAmountDisabled, originalAmount, startOfQuarter } = response.data
+    // // Fetch data
+    // const loadForm = (fieldOffice: number | object, client: number | object) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/loadform/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/${(typeof client === 'object' ? client.value : client)}`);
+    // const {
+    //     isLoading: isFetching,
+    //     isError,
+    //     data: response,
+    // } = useQuery(
+    //     ['loadForm', fieldOffice, client],
+    //     () => loadForm(fieldOffice, client),
+    //     {
+    //         enabled: !!fieldOffice && !!client,
+    //         keepPreviousData: true,
+    //         staleTime: 'Infinity',
+    //         onSuccess: response => {
+    //             let { isOriginalAmountDisabled, originalAmount, startOfQuarter } = response.data
 
-                originalAmount = originalAmount > 0 ? originalAmount : ''
-                startOfQuarter = startOfQuarter > 0 ? startOfQuarter : ''
+    //             originalAmount = originalAmount > 0 ? originalAmount : ''
+    //             startOfQuarter = startOfQuarter > 0 ? startOfQuarter : ''
 
-                setIsOriginalAmountDisabled(isOriginalAmountDisabled)
-                setOriginalAmount(originalAmount)
-                setStartOfQuarter(startOfQuarter)
+    //             setIsOriginalAmountDisabled(isOriginalAmountDisabled)
+    //             setOriginalAmount(originalAmount)
+    //             setStartOfQuarter(startOfQuarter)
 
-                setBalance(+startOfQuarter - +amountPaid);
-            }
-        },
-    );
+    //             setBalance(+startOfQuarter - +amountPaid);
+    //         }
+    //     },
+    // );
 
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
@@ -114,18 +119,19 @@ export default function ProcessesConducted({ id = null }) {
                 setFieldOffice(null);
                 setOffense(null);
 
-                setPaymentForm(null);
-                setPaymentMode(null);
-
                 resetOriginalAmount();
                 resetStartOfQuarter();
                 resetAmountPaid();
                 resetBalance();
+
+                setPaymentForm(null);
+                setPaymentMode(null);
                 resetPaymentDate();
                 resetPaymentAmount();
                 resetPaymentRecipient();
                 resetRemittedTo();
                 resetRemittedAmount();
+
                 resetRemarks();
             } else {
                 setStatus('Error');
@@ -141,6 +147,8 @@ export default function ProcessesConducted({ id = null }) {
 
     const onFormSubmit = e => {
         e.preventDefault();
+
+        console.log(session)
 
         const fields = {
             clientId: client && (typeof client === 'object' ? client.value : client),
@@ -160,6 +168,7 @@ export default function ProcessesConducted({ id = null }) {
             remittedTo: remittedTo || 0,
             remittedAmount: remittedAmount || 0,
             remarks: remarks || '',
+            createdBy: session?.user?.roles[0]
         };
 
         const validationConfig = [
@@ -175,6 +184,7 @@ export default function ProcessesConducted({ id = null }) {
             ['startOfQuarter', fields.startOfQuarter, 'required'],
             ['amountPaid', fields.amountPaid, 'required'],
             ['balance', fields.balance, 'required'],
+
             ['paymentFormId', fields.paymentFormId],
             ['paymentModeId', fields.paymentModeId],
             ['paymentDate', fields.paymentDate],
@@ -182,6 +192,7 @@ export default function ProcessesConducted({ id = null }) {
             ['paymentRecipient', fields.paymentRecipient],
             ['remittedTo', fields.remittedTo],
             ['remittedAmount', fields.remittedAmount],
+
             ['remarks', fields.remarks],
         ];
 
@@ -301,7 +312,8 @@ export default function ProcessesConducted({ id = null }) {
                             {...bindOriginalAmount}
                             hasError={errors.originalAmount}
                             required
-                            disabled={!fieldOffice || !client || isOriginalAmountDisabled}
+                            // disabled={!fieldOffice || !client || isOriginalAmountDisabled}
+                            disabled={!fieldOffice || !client}
                         />
                         <p className="form-error-message">{errors.originalAmount}</p>
                     </div>
@@ -358,99 +370,15 @@ export default function ProcessesConducted({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="paymentForm" className="font-semibold text-gray-500">Payment Form</label>
-                        <PaymentFormDropdown
-                            id="paymentForm"
-                            value={paymentForm}
-                            onChange={setPaymentForm}
-                            hasError={errors.paymentForm}
-                        />
-                        <p className="form-error-message">{errors.paymentForm}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="paymentMode" className="font-semibold text-gray-500">Payment Mode</label>
-                        <PaymentModeDropdown
-                            id="paymentMode"
-                            value={paymentMode}
-                            onChange={setPaymentMode}
-                            hasError={errors.paymentMode}
-                        />
-                        <p className="form-error-message">{errors.paymentMode}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="paymentDate" className="font-semibold text-gray-500">Payment Date</label>
-                        <Input
-                            type="date"
-                            id="paymentDate"
-                            {...bindPaymentDate}
-                            hasError={errors.paymentDate}
-                        />
-                        <p className="form-error-message">{errors.paymentDate}</p>
-                    </div>
-
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="paymentAmount" className="font-semibold text-gray-500">Payment Amount</label>
-                        <Input
-                            type="number"
-                            id="paymentAmount"
-                            {...bindPaymentAmount}
-                            hasError={errors.paymentAmount}
-                        />
-                        <p className="form-error-message">{errors.paymentAmount}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
-                        <label htmlFor="paymentRecipient" className="font-semibold text-gray-500">Payment Recipient</label>
-                        <Input
-                            type="text"
-                            id="paymentRecipient"
-                            {...bindPaymentRecipient}
-                            hasError={errors.paymentRecipient}
-                        />
-                        <p className="form-error-message">{errors.paymentRecipient}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="remittedTo" className="font-semibold text-gray-500">Remitted To</label>
-                        <Input
-                            type="text"
-                            id="remittedTo"
-                            {...bindRemittedTo}
-                            hasError={errors.remittedTo}
-                        />
-                        <p className="form-error-message">{errors.remittedTo}</p>
-                    </div>
-
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="remittedAmount" className="font-semibold text-gray-500">Remitted Amount</label>
-                        <Input
-                            type="number"
-                            id="remittedAmount"
-                            {...bindRemittedAmount}
-                            hasError={errors.remittedAmount}
-                        />
-                        <p className="form-error-message">{errors.remittedAmount}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="group" className="font-semibold text-gray-500">Group</label>
                         <GroupDropdown
                             id="group"
                             value={group}
                             onChange={setGroup}
-                            hasError={errors.group}
+                            hasError={errors.rjGroup}
                             required
                         />
-                        <p className="form-error-message">{errors.group}</p>
+                        <p className="form-error-message">{errors.rjGroup}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
@@ -463,6 +391,123 @@ export default function ProcessesConducted({ id = null }) {
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>
                 </div>
+
+                <div className="md:flex md:space-x-5">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-start">
+                            <div className="mr-3 flex justify-center items-center">
+                                <Input
+                                    type="checkbox"
+                                    id={'includePayment'}
+                                    name={'includePayment'}
+                                    checked={includePayment}
+                                    onChange={() => {
+                                        setIncludePayment(!includePayment)
+                                        setPaymentForm(null);
+                                        setPaymentMode(null);
+                                        resetPaymentDate();
+                                        resetPaymentAmount();
+                                        resetPaymentRecipient();
+                                        resetRemittedTo();
+                                        resetRemittedAmount();
+                                    }}
+                                />
+                            </div>
+                            <label htmlFor={'includePayment'} className="font-semibold text-gray-500">Include Payment?</label>
+                        </div>
+                    </div>
+                </div>
+
+                {
+                    includePayment &&
+                    <>
+                        <hr className='mt-5 mb-3' />
+                        <div className="md:flex md:space-x-5">
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="paymentForm" className="font-semibold text-gray-500">Payment Form</label>
+                                <PaymentFormDropdown
+                                    id="paymentForm"
+                                    value={paymentForm}
+                                    onChange={setPaymentForm}
+                                    hasError={errors.paymentForm}
+                                />
+                                <p className="form-error-message">{errors.paymentForm}</p>
+                            </div>
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="paymentMode" className="font-semibold text-gray-500">Payment Mode</label>
+                                <PaymentModeDropdown
+                                    id="paymentMode"
+                                    value={paymentMode}
+                                    onChange={setPaymentMode}
+                                    hasError={errors.paymentMode}
+                                />
+                                <p className="form-error-message">{errors.paymentMode}</p>
+                            </div>
+                        </div>
+
+                        <div className="md:flex md:space-x-5">
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="paymentDate" className="font-semibold text-gray-500">Payment Date</label>
+                                <Input
+                                    type="date"
+                                    id="paymentDate"
+                                    {...bindPaymentDate}
+                                    hasError={errors.paymentDate}
+                                />
+                                <p className="form-error-message">{errors.paymentDate}</p>
+                            </div>
+
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="paymentAmount" className="font-semibold text-gray-500">Payment Amount</label>
+                                <Input
+                                    type="number"
+                                    id="paymentAmount"
+                                    {...bindPaymentAmount}
+                                    hasError={errors.paymentAmount}
+                                />
+                                <p className="form-error-message">{errors.paymentAmount}</p>
+                            </div>
+                        </div>
+
+                        <div className="md:flex md:space-x-5">
+                            <div className="w-full flex flex-col space-y-2 mt-3">
+                                <label htmlFor="paymentRecipient" className="font-semibold text-gray-500">Payment Recipient</label>
+                                <Input
+                                    type="text"
+                                    id="paymentRecipient"
+                                    {...bindPaymentRecipient}
+                                    hasError={errors.paymentRecipient}
+                                />
+                                <p className="form-error-message">{errors.paymentRecipient}</p>
+                            </div>
+                        </div>
+
+                        <div className="md:flex md:space-x-5">
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="remittedTo" className="font-semibold text-gray-500">Remitted To</label>
+                                <Input
+                                    type="text"
+                                    id="remittedTo"
+                                    {...bindRemittedTo}
+                                    hasError={errors.remittedTo}
+                                />
+                                <p className="form-error-message">{errors.remittedTo}</p>
+                            </div>
+
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="remittedAmount" className="font-semibold text-gray-500">Remitted Amount</label>
+                                <Input
+                                    type="number"
+                                    id="remittedAmount"
+                                    {...bindRemittedAmount}
+                                    hasError={errors.remittedAmount}
+                                />
+                                <p className="form-error-message">{errors.remittedAmount}</p>
+                            </div>
+                        </div>
+                    </>
+                }
+
 
 
                 <div className="md:flex md:space-x-5 justify-end">

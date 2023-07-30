@@ -2,6 +2,7 @@ import cn from 'classnames';
 
 interface Props {
     id?: string,
+    name?: string,
     type?: string,
     className?: string,
     hasError?: boolean,
@@ -15,6 +16,7 @@ interface Props {
 
 const Input = ({
     id = 'text',
+    name = 'text',
     type = 'text',
     className = '',
     hasError = false,

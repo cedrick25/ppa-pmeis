@@ -91,11 +91,12 @@ export default function Restitutions(props) {
             {
                 isLoading
                     ? <TableLoader headers={[
-                        'Payment Date',
-                        'Payment Amount',
-                        'Payment Recipient',
-                        'Remitted Amount',
-                        'Remitted To',
+                        'Created At',
+                        'Civil Liability Original Amount',
+                        'Civil Liability Start of Quarter',
+                        'Amount Paid this Quarter',
+                        'Balance end of Quarter',
+                        'Group',
                         'Remarks',
                         '',
                     ]} rowCount={pageLength} />
@@ -107,11 +108,12 @@ export default function Restitutions(props) {
                                     <table className="table">
                                         <thead className="table-head">
                                             <tr>
-                                                <th className="table-header w-72 whitespace-nowrap">Payment Date</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Payment Amount</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Payment Recipient</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Remitted Amount</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Remitted To</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Created At</th>
+                                                <th className="table-header w-72 text-center">Civil Liability Original Amount</th>
+                                                <th className="table-header w-72 text-center">Civil Liability Start of Quarter</th>
+                                                <th className="table-header w-72 text-center">Amount Paid this Quarter</th>
+                                                <th className="table-header w-72 text-center">Balance end of Quarter</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Group</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Remarks</th>
                                                 <th className="table-header w-auto"></th>
                                             </tr>
@@ -121,21 +123,23 @@ export default function Restitutions(props) {
                                                 response.data.data.map(row => {
                                                     const {
                                                         rjRelatedRestitutionId,
-                                                        paymentDate,
-                                                        paymentAmount,
-                                                        paymentRecipient,
-                                                        remittedTo,
-                                                        remittedAmount,
+                                                        createdAt,
+                                                        originalAmount,
+                                                        startOfQuarter,
+                                                        amountPaid,
+                                                        balance,
+                                                        rjGroup,
                                                         remarks,
                                                     } = row;
 
                                                     return (
                                                         <tr key={rjRelatedRestitutionId} className="">
-                                                            <td className="table-data whitespace-normal">{dayjs(paymentDate).format('MMM DD, YYYY')}</td>
-                                                            <td className="table-data">{paymentAmount}</td>
-                                                            <td className="table-data">{paymentRecipient}</td>
-                                                            <td className="table-data">{remittedAmount}</td>
-                                                            <td className="table-data">{remittedTo}</td>
+                                                            <td className="table-data whitespace-normal">{dayjs(createdAt).format('MMM DD, YYYY')}</td>
+                                                            <td className="table-data">{originalAmount}</td>
+                                                            <td className="table-data">{startOfQuarter}</td>
+                                                            <td className="table-data">{amountPaid}</td>
+                                                            <td className="table-data">{balance}</td>
+                                                            <td className="table-data">{rjGroup}</td>
                                                             <td className="table-data">{remarks}</td>
                                                             <td className="table-data table-controls">
                                                                 <DeleteLink

@@ -1,8 +1,18 @@
-import { ReactNode } from 'react';
+import { ChangeEventHandler } from 'react';
 import cn from 'classnames';
 import SearchIcon from './icons/Search';
 
-const SearchBox = ({ id, name, value, onChange, placeholder, className = '', disabled = false, ...rest }) =>
+interface SearchBoxProps {
+    id?: string,
+    name?: string,
+    value: string,
+    onChange: ChangeEventHandler<HTMLInputElement>,
+    placeholder?: string,
+    className?: string,
+    disabled?: boolean
+}
+
+const SearchBox = ({ id, name, value, onChange, placeholder, className = '', disabled = false, ...rest }: SearchBoxProps) =>
     <div className={cn('flex group text-gray-800 relative w-full border-2  placeholder-gray-400 rounded-md px-3 py-2 ease-linear transition-all duration-20 shadow focus-within:border-emerald-400 focus-within:text-emerald-400 focus-within:shadow-none', {
         'border-white bg-white': !disabled,
         'border-gray-50 bg-gray-50 cursor-not-allowed': disabled,

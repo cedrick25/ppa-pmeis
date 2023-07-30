@@ -336,7 +336,7 @@ export default function Session({ id = null }) {
             attendees,
             absentees,
             facilitators,
-            createdBy: 1,
+            createdBy: session?.user?.roles[0],
         };
 
         const validationConfig = [
@@ -806,7 +806,6 @@ export default function Session({ id = null }) {
                                             </div>)
                                         }
                                     </div>
-                                    <p className="form-error-message">{errors.phase}</p>
                                 </div>
                                 {
                                     sessionActivity?.value === 16 && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">

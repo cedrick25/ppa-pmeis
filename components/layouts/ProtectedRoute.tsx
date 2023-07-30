@@ -50,6 +50,7 @@ export default function ProtectedRoute({
                 if (isExpired) signOut()
             }
         }
+        // console.log(session)
     }, [session, status])
 
     // console.log(axios.defaults.headers.common)
