@@ -166,10 +166,10 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
 
             ['volunteerId', fields.volunteerId, 'required'],
-            ['servicesRenderedId', fields.servicesRenderedId, 'required'],
+            ['servicesRendered', fields.servicesRenderedId, 'required'],
             ['clients', fields.clientIds, 'required'],
-            ['communityResourcesTapped', fields.communityResourcesTapped, 'required'],
-            ['assistanceReceived', fields.assistanceReceived, 'required'],
+            ['communityResourcesTapped', fields.communityResourcesTapped],
+            ['assistanceReceived', fields.assistanceReceived],
             ['remarks', fields.remarks, 'required'],
         ];
 
@@ -270,10 +270,10 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             id="volunteer"
                             value={volunteer}
                             onChange={setVolunteer}
-                            hasError={errors.volunteer}
+                            hasError={errors.volunteerId}
                             isLoading={isLoading}
                         />
-                        <p className="form-error-message">{errors.volunteer}</p>
+                        <p className="form-error-message">{errors.volunteerId}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="servicesRendered" className="font-semibold text-gray-500">Services Rendered</label>
@@ -313,7 +313,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             {...bindResourcesTapped}
                             hasError={errors.resourcesTapped}
                             isLoading={isLoading}
-                            required
+                        // required
                         />
                         <p className="form-error-message">{errors.resourcesTapped}</p>
                     </div>
@@ -325,7 +325,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             {...bindAssistanceReceived}
                             hasError={errors.assistanceReceived}
                             isLoading={isLoading}
-                            required
+                        // required
                         />
                         <p className="form-error-message">{errors.assistanceReceived}</p>
                     </div>
