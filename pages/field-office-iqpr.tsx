@@ -16,6 +16,7 @@ import { ValidationItems, validate } from '../utils/validation'
 import Computation from '../components/computation/FieldOffice'
 import X from '../components/partials/icons/X'
 import { ALL_ROLES } from '../utils/dropdown'
+import { quarterNumbers } from '../utils/date'
 
 export default function FieldOfficeIQPR() {
     const { data: session } = useSession()
@@ -130,7 +131,7 @@ export default function FieldOfficeIQPR() {
                 const tempLink = document.createElement('a')
 
                 tempLink.href = file
-                tempLink.setAttribute('download', `Field Office Integrated Quarterly Performance Report - ${fieldOffice.label} - ${quarter.label} of ${year.value} - ${fileName}.xlsx`)
+                tempLink.setAttribute('download', `FO - IQPR - ${fieldOffice.label} - ${year.value} - ${(quarter.label).charAt(0)}Q - ${fileName}.xlsx`)
                 document.body.appendChild(tempLink)
                 tempLink.click()
             },

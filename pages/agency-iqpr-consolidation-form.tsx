@@ -110,7 +110,7 @@ export default function AgencyIQPRConsolidationForm(props) {
                 const tempLink = document.createElement('a')
 
                 tempLink.href = file
-                tempLink.setAttribute('download', `Agency IQPR Consolildation Form - ${quarter.label} of ${year.value} - ${fileName}.xlsx`)
+                tempLink.setAttribute('download', `Agency - IQPR - ${year.value} - ${(quarter.label).charAt(0)}Q - ${fileName}.xlsx`)
                 document.body.appendChild(tempLink)
                 tempLink.click()
             },

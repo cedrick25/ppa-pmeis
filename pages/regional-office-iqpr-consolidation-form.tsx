@@ -131,7 +131,7 @@ export default function RegionalOfficeIQPRConsolidationForm() {
                 const tempLink = document.createElement('a')
 
                 tempLink.href = file
-                tempLink.setAttribute('download', `Regional Office IQPR Consolildation Form - ${region.label} - ${quarter.label} of ${year.value} - ${fileName}.xlsx`)
+                tempLink.setAttribute('download', `RO - IQPR - ${region.label} - ${year.value} - ${(quarter.label).charAt(0)}Q - ${fileName}.xlsx`)
                 document.body.appendChild(tempLink)
                 tempLink.click()
             },
@@ -213,34 +213,34 @@ export default function RegionalOfficeIQPRConsolidationForm() {
                                 </div>
                                 <div className="md:flex md:space-x-5">
                                     {
-                                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
-                                        < div className="w-full flex flex-col space-y-2 mt-3">
-                                    <label htmlFor="region" className="font-semibold text-gray-500">
-                                        Region
-                                    </label>
-                                    <RegionDropdown
-                                        id="region"
-                                        value={region}
-                                        onChange={(e) => {
-                                            setRegion(e)
-                                        }}
-                                        hasError={errors.region}
-                                    />
-                                    <p className="form-error-message">{errors.region}</p>
+                                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR' &&
+                                        <div className="w-full flex flex-col space-y-2 mt-3">
+                                            <label htmlFor="region" className="font-semibold text-gray-500">
+                                                Region
+                                            </label>
+                                            <RegionDropdown
+                                                id="region"
+                                                value={region}
+                                                onChange={(e) => {
+                                                    setRegion(e)
+                                                }}
+                                                hasError={errors.region}
+                                            />
+                                            <p className="form-error-message">{errors.region}</p>
+                                        </div>
+                                    }
                                 </div>
-                                        )}
+                                <Button
+                                    type="submit"
+                                    className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                                >
+                                    {report?.value !== 'TableIA7SummaryFormRegional' ? 'Download' : 'Generate Report'}
+                                </Button>
                             </div>
-                            <Button
-                                type="submit"
-                                className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                            >
-                                {report?.value !== 'TableIA7SummaryFormRegional' ? 'Download' : 'Generate Report'}
-                            </Button>
-                        </div>
-                    </form>
-        </>
-    )
-}
+                        </form>
+                    </>
+                )
+            }
         </ProtectedRoute >
     )
 }
