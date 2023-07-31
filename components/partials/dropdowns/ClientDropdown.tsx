@@ -3,11 +3,12 @@ import { useQuery } from 'react-query';
 import axios from 'axios';
 
 interface Props {
+    isMulti?: boolean,
     isDisabled?: boolean,
     isLoading?: boolean,
     value?: number | object | null,
-    fieldOffice?: number,
-    clientType?: number,
+    fieldOffice?: number | null,
+    clientType?: number | null,
     exclude?: array,
     rest?: any,
 }

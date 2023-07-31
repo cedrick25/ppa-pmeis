@@ -3,9 +3,11 @@ import { useQuery } from 'react-query';
 import axios from 'axios';
 
 interface Props {
+    isMulti?: boolean,
     isDisabled?: boolean,
     isLoading?: boolean,
     value?: number | object | null,
+    fieldOffice?: number | null,
     rest?: any,
 }
 
@@ -14,17 +16,26 @@ const VolunteerDropdown = ({
     isDisabled = false,
     isLoading = false,
     value = null,
+    fieldOffice = null,
     ...rest
 }: Props) => {
-    // Fetch data
-    const getVolunteers = () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/list`);
+    const endpoint = typeof fieldOffice === 'object'
+        ? `api/tc/volunteer/list/by/field-office`
+        : 'api/tc/volunteer/list';
+    console.log('fieldOffice', typeof fieldOffice)
+    const url = `${process.env.NEXT_PUBLIC_SERVICE_URL}/${endpoint}`
+    const getVolunteers = (fieldOffice) => typeof fieldOffice === 'object'
+        ? axios.post(url, {
+            fieldOfficeId: fieldOffice.value
+        })
+        : axios.get(url);
     const {
         isLoading: isFetching,
         isError,
         data: response,
     } = useQuery(
-        'volunteers',
-        getVolunteers,
+        ['volunteers', fieldOffice],
+        () => getVolunteers(fieldOffice),
         {
             // initialData: props.quarters,
             // retry: false,

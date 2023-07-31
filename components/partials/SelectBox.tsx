@@ -13,6 +13,7 @@ interface Props {
     isClearable?: boolean,
     isLoading?: boolean,
     isDisabled?: boolean,
+    isMulti?: boolean,
     rest?: any,
 }
 
@@ -27,6 +28,7 @@ const SelectBox = ({
     isClearable = true,
     isLoading = false,
     isDisabled = false,
+    isMulti = false,
     ...rest
 }: Props) => {
     const animatedComponents = makeAnimated();
@@ -44,6 +46,7 @@ const SelectBox = ({
             )}
             value={value}
             onChange={onChange}
+            isMulti={isMulti}
             isDisabled={isDisabled || isLoading}
             placeholder={isLoading ? 'Loading...' : placeholder}
             styles={{
