@@ -73,7 +73,7 @@ export default function SupportPrograms(props) {
     });
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Support Programs (I.D)</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox

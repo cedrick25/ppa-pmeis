@@ -26,13 +26,13 @@ export default function TableIIA1(props) {
     const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
 
     useEffect(() => {
-        if (session?.user?.roles) {
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+        if (session?.user?.roles?.role) {
+            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
                 setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
-            }
 
-            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
-                setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
+                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                }
             }
         }
     }, [session]);
@@ -104,7 +104,7 @@ export default function TableIIA1(props) {
 
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Table III.A.3</h1>
             <h2 className="text-sm my-5 font-semibold">TECHNICAL ASSISTANCE/OUTREACH ACTIVITIES
                 TO OTHER AGENCIES/OTHER RELATED
@@ -139,7 +139,7 @@ export default function TableIIA1(props) {
                     </div>
 
                     {
-                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
                         && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -156,7 +156,7 @@ export default function TableIIA1(props) {
                     }
 
                     {
-                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
+                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
                         && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
@@ -207,34 +207,34 @@ export default function TableIIA1(props) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                {
-                                                rows.map((x, k) => {
-                                                    const {
-                                                        activity_name,
-                                                        agency_name,
-                                                        date,
-                                                        venue,
-                                                        participants_no,
-                                                        participants_type,
-                                                        remarks,
-                                                        role,
-                                                        name,
-                                                    } = x;
+                                    {
+                                        rows.map((x, k) => {
+                                            const {
+                                                activity_name,
+                                                agency_name,
+                                                date,
+                                                venue,
+                                                participants_no,
+                                                participants_type,
+                                                remarks,
+                                                role,
+                                                name,
+                                            } = x;
 
-                                                    return (
-                                                        <tr key={k} className="">
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{activity_name}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{agency_name}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${date} / ${venue}`}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participants_no}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participants_type}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{name}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{role}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
-                                                        </tr>
-                                                    );
-                                                })
-                                            }
+                                            return (
+                                                <tr key={k} className="">
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{activity_name}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{agency_name}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{`${date} / ${venue}`}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{participants_no}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{participants_type}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{name}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{role}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
+                                                </tr>
+                                            );
+                                        })
+                                    }
                                 </tbody>
                             </table>
                         </div>

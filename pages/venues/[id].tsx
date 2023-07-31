@@ -7,9 +7,9 @@ import { useRouter } from 'next/router';
 export default function UpdateVenue() {
     const router = useRouter();
     const { id } = router.query;
-    
+
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/venues">

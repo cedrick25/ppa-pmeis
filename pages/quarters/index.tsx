@@ -73,8 +73,7 @@ export default function Quarters(props) {
     });
 
     return (
-        // <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR']}>
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Quarters</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox

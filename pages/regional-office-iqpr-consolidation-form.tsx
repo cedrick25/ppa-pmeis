@@ -13,6 +13,7 @@ import RegionDropdown from '../components/partials/dropdowns/RegionDropdown'
 import { ValidationItems, validate } from '../utils/validation'
 import Computation from '../components/computation/Regional'
 import X from '../components/partials/icons/X'
+import { ALL_ROLES } from '../utils/dropdown'
 
 export default function RegionalOfficeIQPRConsolidationForm() {
     const { data: session } = useSession()
@@ -138,7 +139,7 @@ export default function RegionalOfficeIQPRConsolidationForm() {
     )
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             {
                 isGeneratingReport ? (
                     <>
@@ -211,35 +212,35 @@ export default function RegionalOfficeIQPRConsolidationForm() {
                                     </div>
                                 </div>
                                 <div className="md:flex md:space-x-5">
-                                    {session?.user?.roles &&
-                                        Object.values(session.user.roles).includes("NATIONAL_DIRECTOR") && (
-                                            <div className="w-full flex flex-col space-y-2 mt-3">
-                                                <label htmlFor="region" className="font-semibold text-gray-500">
-                                                    Region
-                                                </label>
-                                                <RegionDropdown
-                                                    id="region"
-                                                    value={region}
-                                                    onChange={(e) => {
-                                                        setRegion(e)
-                                                    }}
-                                                    hasError={errors.region}
-                                                />
-                                                <p className="form-error-message">{errors.region}</p>
-                                            </div>
-                                        )}
+                                    {
+                                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
+                                        < div className="w-full flex flex-col space-y-2 mt-3">
+                                    <label htmlFor="region" className="font-semibold text-gray-500">
+                                        Region
+                                    </label>
+                                    <RegionDropdown
+                                        id="region"
+                                        value={region}
+                                        onChange={(e) => {
+                                            setRegion(e)
+                                        }}
+                                        hasError={errors.region}
+                                    />
+                                    <p className="form-error-message">{errors.region}</p>
                                 </div>
-                                <Button
-                                    type="submit"
-                                    className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
-                                >
-                                    {report?.value !== 'TableIA7SummaryFormRegional' ? 'Download' : 'Generate Report'}
-                                </Button>
+                                        )}
                             </div>
-                        </form>
-                    </>
-                )
-            }
-        </ProtectedRoute>
+                            <Button
+                                type="submit"
+                                className="w-48 ml-auto py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center"
+                            >
+                                {report?.value !== 'TableIA7SummaryFormRegional' ? 'Download' : 'Generate Report'}
+                            </Button>
+                        </div>
+                    </form>
+        </>
+    )
+}
+        </ProtectedRoute >
     )
 }

@@ -19,19 +19,29 @@ export default function VpaDatabase(props) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('')
 
     useEffect(() => {
-        if (session?.user?.roles) {
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR') && !Object.values(session.user.roles).includes('CSD')) {
-                setRegion({
-                    value: session?.user?.roles?.region_id,
-                    label: session?.user?.roles?.region_id,
-                })
-            }
+        // if (session?.user?.roles) {
+        //     if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR') && !Object.values(session.user.roles).includes('CSD')) {
+        //         setRegion({
+        //             value: session?.user?.roles?.region_id,
+        //             label: session?.user?.roles?.region_id,
+        //         })
+        //     }
 
-            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR') && !Object.values(session.user.roles).includes('CSD')) {
-                setFieldOffice({
-                    value: session?.user?.roles?.field_office_id,
-                    label: session?.user?.roles?.field_office_id,
-                })
+        //     if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR') && !Object.values(session.user.roles).includes('CSD')) {
+        //         setFieldOffice({
+        //             value: session?.user?.roles?.field_office_id,
+        //             label: session?.user?.roles?.field_office_id,
+        //         })
+        //     }
+        // }
+
+        if (session?.user?.roles?.role) {
+            if (!['NATIONAL_DIRECTOR', 'CSD'].includes(session?.user?.roles?.role)) {
+                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+
+                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
+                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                }
             }
         }
     }, [session])
@@ -95,14 +105,14 @@ export default function VpaDatabase(props) {
     )
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">VPA Database</h1>
 
             <form action="" onSubmit={onFormSubmit}>
                 <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
                     <div className="md:flex md:space-x-5">
                         {session?.user?.roles &&
-                            (Object.values(session.user.roles).includes("NATIONAL_DIRECTOR") || Object.values(session.user.roles).includes("CSD")) && (
+                            ['NATIONAL_DIRECTOR', 'CSD'].includes(session?.user?.roles?.role) && (
                                 <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                     <label htmlFor="region" className="font-semibold text-gray-500">
                                         Region
@@ -120,10 +130,10 @@ export default function VpaDatabase(props) {
                                 </div>
                             )}
                         {session?.user?.roles &&
-                            (Object.values(session.user.roles).includes("REGIONAL_DIRECTOR") || Object.values(session.user.roles).includes("CSD")) && (
+                            ['NATIONAL_DIRECTOR', 'CSD', 'REGIONAL_DIRECTOR'].includes(session?.user?.roles?.role) && (
                                 <div
                                     className={cn('w-full  flex flex-col space-y-2 mt-3', {
-                                        'md:w-1/2': session?.user?.roles && (Object.values(session?.user?.roles).includes("NATIONAL_DIRECTOR") || Object.values(session?.user?.roles).includes("CSD"))
+                                        'md:w-1/2': session?.user?.roles && ['NATIONAL_DIRECTOR', 'CSD'].includes(session?.user?.roles?.role)
                                     }
                                     )}
                                 >

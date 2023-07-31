@@ -338,7 +338,7 @@ export default function Personnel({ id = null }) {
                     </div>
                 </div>
                 {
-                    session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                    session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
                     && <div className="md:flex md:space-x-5">
                         <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="user_type" className="font-semibold text-gray-500">User Type</label>

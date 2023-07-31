@@ -4,12 +4,13 @@ import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 
+
 export default function UpdateClient() {
     const router = useRouter();
     const { id } = router.query
-    
+
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/clients">

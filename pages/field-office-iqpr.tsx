@@ -15,6 +15,7 @@ import FieldOfficeDropdown from '../components/partials/dropdowns/FieldOfficeDro
 import { ValidationItems, validate } from '../utils/validation'
 import Computation from '../components/computation/FieldOffice'
 import X from '../components/partials/icons/X'
+import { ALL_ROLES } from '../utils/dropdown'
 
 export default function FieldOfficeIQPR() {
     const { data: session } = useSession()
@@ -30,22 +31,16 @@ export default function FieldOfficeIQPR() {
     const [fileName, setFileName] = useState('Report');
 
     useEffect(() => {
-        if (session?.user?.roles) {
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
-                setRegion({
-                    value: session?.user?.roles?.region_id,
-                    label: session?.user?.roles?.region_id,
-                })
-            }
+        if (session?.user?.roles?.role) {
+            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
+                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
 
-            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
-                setFieldOffice({
-                    value: session?.user?.roles?.field_office_id,
-                    label: session?.user?.roles?.field_office_id,
-                })
+                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
+                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                }
             }
         }
-    }, [session])
+    }, [session]);
 
     const validateForm = (config: ValidationItems, callback: () => void) => {
         const validationErrors = validate(config)
@@ -143,7 +138,7 @@ export default function FieldOfficeIQPR() {
     )
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             {
                 isGeneratingReport ? (
                     <>
@@ -216,8 +211,9 @@ export default function FieldOfficeIQPR() {
                                     </div>
                                 </div>
                                 <div className="md:flex md:space-x-5">
-                                    {session?.user?.roles &&
-                                        Object.values(session.user.roles).includes("NATIONAL_DIRECTOR") && (
+                                    {
+                                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
+                                        && (
                                             <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                                 <label htmlFor="region" className="font-semibold text-gray-500">
                                                     Region
@@ -235,8 +231,8 @@ export default function FieldOfficeIQPR() {
                                             </div>
                                         )}
 
-                                    {session?.user?.roles &&
-                                        Object.values(session.user.roles).includes("REGIONAL_DIRECTOR") && (
+                                    {
+                                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role) && (
                                             <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                                 <label
                                                     htmlFor="field_office"

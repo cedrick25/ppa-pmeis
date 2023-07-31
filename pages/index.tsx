@@ -86,8 +86,6 @@ export default function SignIn() {
 
         if (res?.error) setError(res.error)
 
-        console.log(res)
-
         if (res?.url) router.push('/dashboard');
     }
 

@@ -202,7 +202,7 @@ export default function SupportOfRegion({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     {
-                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -219,7 +219,7 @@ export default function SupportOfRegion({ id = null }) {
                     }
 
                     {
-                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
+                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown

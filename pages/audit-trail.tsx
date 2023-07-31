@@ -60,7 +60,7 @@ export default function AuditTrail() {
     )
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR']}>
+        <ProtectedRoute allowedRoles={['NATIONAL_DIRECTOR', 'REGIONAL_DIRECTOR']}>
             <h1 className="page-title">Audit Trail</h1>
             <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 justify-between pb-5">
                 <div className="w-full flex flex-wrap space-y-3 md:space-x-3 md:space-y-0">

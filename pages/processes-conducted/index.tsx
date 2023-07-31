@@ -73,7 +73,7 @@ export default function ProcessesConducted(props) {
     });
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Processes Conducted (RJ I.B.1)</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox

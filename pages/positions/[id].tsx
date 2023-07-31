@@ -7,8 +7,7 @@ export default function Quarters(props) {
     const onFormSubmit = () => void 0;
 
     return (
-        // <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR']}>
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <div>
                 <h1 className="page-title">Edit Position</h1>
 
@@ -34,9 +33,9 @@ export default function Quarters(props) {
 
                         <div className="md:flex md:space-x-5 justify-end">
                             <div className="w-full md:w-4/12 lg:w-3/12">
-                                <Button 
-                                    type="submit" 
-                                    className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase" 
+                                <Button
+                                    type="submit"
+                                    className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
                                     onClick={() => setMessage('')}
                                 >
                                     Update

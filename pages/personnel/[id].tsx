@@ -9,7 +9,7 @@ export default function UpdatePersonnel() {
     const { id } = router.query
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR']}>
+        <ProtectedRoute allowedRoles={['NATIONAL_DIRECTOR', 'REGIONAL_DIRECTOR']}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/personnel">

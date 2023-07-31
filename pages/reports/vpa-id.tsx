@@ -72,7 +72,7 @@ export default function VpaId(props) {
     )
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">VPA ID</h1>
 
             <form action="" onSubmit={onFormSubmit}>

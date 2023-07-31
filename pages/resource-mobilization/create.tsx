@@ -5,11 +5,11 @@ import Link from 'next/link';
 
 export default function CreateResourceMobilization() {
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/resource-mobilization">
-                    <span className="link font-bold p-0 text-emerald-600">Resource Mobilization</span>
+                        <span className="link font-bold p-0 text-emerald-600">Resource Mobilization</span>
                     </Link>
                     <ChevronRight className="h-6 w-6 mx-3" />
                     Create

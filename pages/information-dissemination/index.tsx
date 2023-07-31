@@ -15,6 +15,7 @@ import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
 
+
 export default function InformationDissemination(props) {
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
@@ -73,7 +74,7 @@ export default function InformationDissemination(props) {
     });
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Information Dissemination (SM III.A.1)</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox

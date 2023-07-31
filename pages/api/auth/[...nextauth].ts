@@ -50,7 +50,7 @@ export default NextAuth({
           }
         )
 
-        console.log(res)
+        console.log("res", res)
 
         const user = await res.json()
 

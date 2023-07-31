@@ -26,13 +26,13 @@ export default function TableIC2(props) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
 
     useEffect(() => {
-        if (session?.user?.roles) {
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+        if (session?.user?.roles?.role) {
+            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
                 setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
-            }
 
-            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
-                setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
+                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                }
             }
         }
     }, [session]);
@@ -105,7 +105,7 @@ export default function TableIC2(props) {
 
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Table I.C.2</h1>
             <h2 className="text-sm my-5 font-semibold">APPOINTED/RENEWED/INACTIVE/DROPPED</h2>
 
@@ -138,7 +138,7 @@ export default function TableIC2(props) {
                     </div>
 
                     {
-                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
                         && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -155,7 +155,7 @@ export default function TableIC2(props) {
                     }
 
                     {
-                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
+                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
                         && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
@@ -184,7 +184,7 @@ export default function TableIC2(props) {
             {
                 preview.isLoading
                     ? <Block>Loading...</Block>
-                    : preview.isError || !preview.data?.data?.data || preview.data?.data?.data?.items?.length <= 0 || Math.max(rows['APPOINTED'].length, rows['REAPPOINTED'].length, rows['INACTIVE'].length, rows['DROPPED'].length) < 1 
+                    : preview.isError || !preview.data?.data?.data || preview.data?.data?.data?.items?.length <= 0 || Math.max(rows['APPOINTED'].length, rows['REAPPOINTED'].length, rows['INACTIVE'].length, rows['DROPPED'].length) < 1
                         ? <Block />
                         : (
                             <>

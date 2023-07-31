@@ -9,7 +9,7 @@ export default function UpdateSupport() {
     const { id } = router.query
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/support-of-ro-to-fo">

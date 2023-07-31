@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 export default function CreatePersonnel() {
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR']}>
+        <ProtectedRoute allowedRoles={['NATIONAL_DIRECTOR', 'REGIONAL_DIRECTOR']}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/personnel">

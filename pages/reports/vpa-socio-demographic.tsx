@@ -16,12 +16,9 @@ export default function VpaSocioDemographic(props) {
     const { value: region, setValue: setRegion } = useInput('')
 
     useEffect(() => {
-        if (session?.user?.roles) {
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
-                setRegion({
-                    value: session?.user?.roles?.region_id,
-                    label: session?.user?.roles?.region_id,
-                })
+        if (session?.user?.roles?.role) {
+            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
+                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
             }
         }
     }, [session])
@@ -102,29 +99,28 @@ export default function VpaSocioDemographic(props) {
     )
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">VPA Socio Demographic</h1>
 
             <form action="" onSubmit={onFormSubmit}>
                 <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
                     <div className="md:flex md:space-x-5">
-                        {session?.user?.roles &&
-                            Object.values(session.user.roles).includes("NATIONAL_DIRECTOR") && (
-                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                    <label htmlFor="region" className="font-semibold text-gray-500">
-                                        Region
-                                    </label>
-                                    <RegionDropdown
-                                        id="region"
-                                        value={region}
-                                        onChange={(e) => {
-                                            setRegion(e)
-                                        }}
-                                        hasError={errors.region}
-                                    />
-                                    <p className="form-error-message">{errors.region}</p>
-                                </div>
-                            )}
+                        {session?.user?.roles?.role === 'NATIONAL_DIRECTOR' && (
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="region" className="font-semibold text-gray-500">
+                                    Region
+                                </label>
+                                <RegionDropdown
+                                    id="region"
+                                    value={region}
+                                    onChange={(e) => {
+                                        setRegion(e)
+                                    }}
+                                    hasError={errors.region}
+                                />
+                                <p className="form-error-message">{errors.region}</p>
+                            </div>
+                        )}
 
                         <div className="flex items-center">
                             <Button

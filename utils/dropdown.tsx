@@ -1,3 +1,63 @@
+interface DropdownOption {
+    label: string,
+    value: string
+}
+
+export const getValues = (options: DropdownOption[]) => options.map(option => option.value)
+
+export const userTypes = [
+    {
+        'label': 'Regional Director',
+        'value': 'REGIONAL_DIRECTOR',
+    },
+    {
+        'label': 'Administrator Account / National Director',
+        'value': 'NATIONAL_DIRECTOR',
+    },
+    {
+        'label': 'CSU',
+        'value': 'CSU',
+    },
+    {
+        'label': 'CSD',
+        'value': 'CSD',
+    },
+    {
+        'label': 'Planning',
+        'value': 'PLANNING',
+    },
+    {
+        'label': 'CPPO',
+        'value': 'CPPO',
+    },
+    {
+        'label': 'CMRD',
+        'value': 'CMRD',
+    },
+    {
+        'label': 'CMRU',
+        'value': 'CMRU',
+    },
+    {
+        'label': 'Field Officer',
+        'value': 'FIELD_OFFICER',
+    },
+    {
+        'label': 'Clerk',
+        'value': 'CLERK',
+    },
+    {
+        'label': 'Assistant Regional Director',
+        'value': 'ASSISTANT_REGIONAL_DIRECTOR',
+    },
+    {
+        'label': 'Special Assistant',
+        'value': 'SPECIAL_ASSISTANT',
+    },
+];
+
+export const ALL_ROLES = getValues(userTypes)
+
 export const groups = [
     {
         'label': 'Active Supervision',
@@ -41,25 +101,6 @@ export const sessionTypes = [
         'label': 'Live-out',
         'value': 'LO',
     },
-];
-
-export const userTypes = [
-    {
-        'label': 'Field Officer',
-        'value': 'FO',
-    },
-    {
-        'label': 'Regional Director',
-        'value': 'RD',
-    },
-    {
-        'label': 'CSD',
-        'value': 'CSD',
-    },
-    // {
-    //     'label': 'National Director',
-    //     'value': 'ND',
-    // },
 ];
 
 export const facilitatorTypes = [

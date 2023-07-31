@@ -3,9 +3,10 @@ import Form from '../../components/forms/Client';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 
+
 export default function CreateClient() {
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/clients">

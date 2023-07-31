@@ -131,7 +131,7 @@ export default function Personnel(props) {
     });
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR']}>
+        <ProtectedRoute allowedRoles={['NATIONAL_DIRECTOR', 'REGIONAL_DIRECTOR']}>
             <h1 className="page-title flex items-center">
                 <Link href="/personnel">
                     <span className="link font-bold p-0 text-emerald-600">Personnel</span>

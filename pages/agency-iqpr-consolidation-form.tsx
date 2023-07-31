@@ -11,6 +11,7 @@ import QuarterDropdown from '../components/partials/dropdowns/QuarterDropdown'
 import { ValidationItems, validate } from '../utils/validation'
 import Computation from '../components/computation/National'
 import X from '../components/partials/icons/X'
+import { ALL_ROLES } from '../utils/dropdown'
 
 export default function AgencyIQPRConsolidationForm(props) {
     const [errors, setErrors] = useState({})
@@ -117,7 +118,7 @@ export default function AgencyIQPRConsolidationForm(props) {
     )
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             {
                 isGeneratingReport ? (
                     <>

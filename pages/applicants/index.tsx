@@ -18,6 +18,7 @@ import Button from '../../components/partials/Button';
 import Pagination from '../../components/partials/Pagination';
 import { alertIcon } from '../../components/partials/Alert';
 
+
 export default function Volunteers(props) {
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
@@ -95,7 +96,7 @@ export default function Volunteers(props) {
     };
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Applicants</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox

@@ -12,6 +12,7 @@ import QuarterDropdown from '../components/partials/dropdowns/QuarterDropdown'
 import RegionDropdown from '../components/partials/dropdowns/RegionDropdown'
 import FieldOfficeDropdown from '../components/partials/dropdowns/FieldOfficeDropdown'
 import { ValidationItems, validate } from '../utils/validation'
+import { ALL_ROLES } from '../utils/dropdown'
 
 export default function FieldOfficeIQPRSummaryForm(props) {
     const { data: session } = useSession()
@@ -26,22 +27,16 @@ export default function FieldOfficeIQPRSummaryForm(props) {
     const [fileName, setFileName] = useState('Report');
 
     useEffect(() => {
-        if (session?.user?.roles) {
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
-                setRegion({
-                    value: session?.user?.roles?.region_id,
-                    label: session?.user?.roles?.region_id,
-                })
-            }
+        if (session?.user?.roles?.role) {
+            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
+                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
 
-            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
-                setFieldOffice({
-                    value: session?.user?.roles?.field_office_id,
-                    label: session?.user?.roles?.field_office_id,
-                })
+                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
+                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                }
             }
         }
-    }, [session])
+    }, [session]);
 
 
     const validateForm = (config: ValidationItems, callback: () => void) => {
@@ -140,7 +135,7 @@ export default function FieldOfficeIQPRSummaryForm(props) {
     )
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Field Office IQPR Summary Form</h1>
 
             <form action="" onSubmit={onFormSubmit}>
@@ -195,27 +190,25 @@ export default function FieldOfficeIQPRSummaryForm(props) {
                         </div>
                     </div>
                     <div className="md:flex md:space-x-5">
-                        {session?.user?.roles &&
-                            Object.values(session.user.roles).includes("NATIONAL_DIRECTOR") && (
-                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                    <label htmlFor="region" className="font-semibold text-gray-500">
-                                        Region
-                                    </label>
-                                    <RegionDropdown
-                                        id="region"
-                                        value={region}
-                                        onChange={(e) => {
-                                            setRegion(e)
-                                            setFieldOffice(null)
-                                        }}
-                                        hasError={errors.region}
-                                    />
-                                    <p className="form-error-message">{errors.region}</p>
-                                </div>
-                            )}
+                        {
+                            session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
+                            && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
+                                <RegionDropdown
+                                    id="region"
+                                    value={region}
+                                    onChange={e => {
+                                        setRegion(e);
+                                        setFieldOffice(null);
+                                    }}
+                                    hasError={errors.region}
+                                />
+                                <p className="form-error-message">{errors.region}</p>
+                            </div>
+                        }
 
-                        {session?.user?.roles &&
-                            Object.values(session.user.roles).includes("REGIONAL_DIRECTOR") && (
+                        {
+                            ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role) && (
                                 <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                     <label
                                         htmlFor="field_office"

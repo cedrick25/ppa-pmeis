@@ -73,7 +73,7 @@ export default function Positions(props) {
     });
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Positions</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox

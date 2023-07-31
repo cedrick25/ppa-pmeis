@@ -27,13 +27,13 @@ export default function TableIB1(props) {
     const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
 
     useEffect(() => {
-        if (session?.user?.roles) {
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+        if (session?.user?.roles?.role) {
+            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
                 setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
-            }
 
-            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
-                setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
+                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                }
             }
         }
     }, [session]);
@@ -106,7 +106,7 @@ export default function TableIB1(props) {
 
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Table I.B.1</h1>
             <h2 className="text-sm my-5 font-semibold">RESTORATIVE JUSTICE (RJ) PROCESSES CONDUCTED/CLIENTS INVOLVED</h2>
 
@@ -139,7 +139,7 @@ export default function TableIB1(props) {
                     </div>
 
                     {
-                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
                         && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -156,7 +156,7 @@ export default function TableIB1(props) {
                     }
 
                     {
-                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
+                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
                         && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
@@ -191,7 +191,7 @@ export default function TableIB1(props) {
                             <>
                                 <div className="table-container">
                                     <table className="table">
-                                    <thead className="table-head">
+                                        <thead className="table-head">
                                             <tr>
                                                 <th className="table-header-pointed" rowSpan={2}>Client's Name</th>
                                                 <th className="table-header-pointed" colSpan={2}>Sex</th>
@@ -222,41 +222,41 @@ export default function TableIB1(props) {
 
 
                                                     const {
-                                                        rj_conduct_process_id,   
-                                                        client_id,   
-                                                        quarter_id,   
-                                                        field_office_id,   
-                                                        offense_id,   
-                                                        pe_date,   
-                                                        pe_venue_id,   
-                                                        pe_activity,   
-                                                        rjp_date,   
-                                                        rjp_id,   
-                                                        rjp_venue_id,   
-                                                        rjps_id,   
-                                                        rjo_id,   
-                                                        rj_group,   
-                                                        planner_id,   
-                                                        created_at,   
-                                                        updated_at,   
-                                                        deleted_at,   
-                                                        first_name,   
-                                                        middle_name,   
-                                                        last_name,   
-                                                        gender,   
-                                                        is_pwd,   
-                                                        is_senior_citizen,   
-                                                        offense,   
-                                                        pe_venue,   
-                                                        rjp_venue,   
-                                                        rjp_type,   
-                                                        planner_fn,   
-                                                        planner_mn,   
-                                                        planner_ln,   
-                                                        rjp_status,   
-                                                        rj_outcome_name,   
-                                                        rj_outcome_code,   
-                                                        stakeholders,   
+                                                        rj_conduct_process_id,
+                                                        client_id,
+                                                        quarter_id,
+                                                        field_office_id,
+                                                        offense_id,
+                                                        pe_date,
+                                                        pe_venue_id,
+                                                        pe_activity,
+                                                        rjp_date,
+                                                        rjp_id,
+                                                        rjp_venue_id,
+                                                        rjps_id,
+                                                        rjo_id,
+                                                        rj_group,
+                                                        planner_id,
+                                                        created_at,
+                                                        updated_at,
+                                                        deleted_at,
+                                                        first_name,
+                                                        middle_name,
+                                                        last_name,
+                                                        gender,
+                                                        is_pwd,
+                                                        is_senior_citizen,
+                                                        offense,
+                                                        pe_venue,
+                                                        rjp_venue,
+                                                        rjp_type,
+                                                        planner_fn,
+                                                        planner_mn,
+                                                        planner_ln,
+                                                        rjp_status,
+                                                        rj_outcome_name,
+                                                        rj_outcome_code,
+                                                        stakeholders,
                                                     } = row;
 
 
@@ -278,7 +278,7 @@ export default function TableIB1(props) {
                                                             <td className="table-data whitespace-nowrap border border-gray-100 text-center">{stakeholders}</td>
                                                             <td className="table-data whitespace-nowrap border border-gray-100 text-center">{rjp_status}</td>
                                                             <td className="table-data whitespace-nowrap border border-gray-100 text-center">{rj_outcome_name}</td>
-                                                            
+
                                                         </tr>
                                                     );
                                                 })
@@ -293,7 +293,7 @@ export default function TableIB1(props) {
                                     onClick={() => download.mutate(
                                         {
                                             'table_name': 'RJIB1',
-                                            'rows': rows.map(row => ({...row, stakeholders: ''})),
+                                            'rows': rows.map(row => ({ ...row, stakeholders: '' })),
                                             'footer': {
                                                 "adjusted_supervision_caseload": 0,
                                                 "clients_undergone_rj_process": rows.filter(row => row.rj_group === 'ACTIVE_SUPERVISION').length,

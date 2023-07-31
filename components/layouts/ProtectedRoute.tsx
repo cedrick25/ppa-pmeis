@@ -11,23 +11,27 @@ import Image from 'next/image';
 import { useRouter } from 'next/router';
 import axios from 'axios';
 import dayjs from 'dayjs';
+import { ALL_ROLES } from '../../utils/dropdown';
 
 export default function ProtectedRoute({
     children,
-    allowedRoles = ['FIELD_OFFICER'],
+    allowedRoles = ALL_ROLES,
     title = packageJson.title
 }) {
     const { data: session, status } = useSession();
     const router = useRouter();
 
     useEffect(() => {
+        console.log(allowedRoles)
+        console.log(session?.user?.roles?.role)
         if (status !== 'loading') {
             if (
                 !session
                 || (
                     allowedRoles
                     // && !Object.values(allowedRoles).every(x => session?.user?.roles.includes(x))
-                    && !Object.values(allowedRoles).every(x => session?.user?.roles && Object.values(session.user.roles).indexOf(x) > -1)
+                    // && !Object.values(allowedRoles).every(x => session?.user?.roles && Object.values(session.user.roles).indexOf(x) > -1)
+                    && !allowedRoles.includes(session?.user?.roles?.role)
                 )
             ) {
                 router.push('/');

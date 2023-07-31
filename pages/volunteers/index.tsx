@@ -59,15 +59,12 @@ export default function Volunteers(props) {
     const [dateIndorsed, setDateIndorsed] = useState();
     const [statusList, setStatusList] = useState([])
 
-    const [code, setCode] = useState();
-    const [administrator, setAdministrator] = useState();
-
     const [errors, setErrors] = useState('');
 
     const [isWarningVisible, setIsWarningVisible] = useState(false);
     const [isOperationVisible, setIsOperationVisible] = useState(false);
     const [isIdVisible, setIsIdVisible] = useState(false);
-    const [isCertificateVisible, setIsCertificateVisible] = useState(false);
+    // const [isCertificateVisible, setIsCertificateVisible] = useState(false);
 
     const showConfirmation = id => {
         setId(id);
@@ -111,10 +108,6 @@ export default function Volunteers(props) {
             document.body.appendChild(tempLink);
             tempLink.click();
             tempLink.remove();
-
-            setCode('')
-            setAdministrator('')
-            setIsCertificateVisible(false)
         },
     });
 
@@ -226,9 +219,9 @@ export default function Volunteers(props) {
                 'EXPIRING',
             ]
 
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
-                if (!Object.values(session.user.roles).includes('CSD')) {
-                    if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
+            if (session.user.roles.role !== 'NATIONAL_DIRECTOR') {
+                if (session.user.roles.role !== 'CSD') {
+                    if (session.user.roles.role !== 'REGIONAL_DIRECTOR') {
                         // FIELD OFFICER
                         setStatusList([
                             'APPLICANT',
@@ -265,7 +258,7 @@ export default function Volunteers(props) {
     }, [session]);
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Volunteers (I.C.1 - I.C.2)</h1>
             <div className="flex justify-between pb-5">
                 {/* <SearchBox

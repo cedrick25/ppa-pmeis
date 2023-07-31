@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 export default function CreateSession() {
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/session-activities">

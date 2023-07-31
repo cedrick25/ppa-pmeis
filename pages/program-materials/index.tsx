@@ -73,7 +73,7 @@ export default function ProgramsMaterials(props) {
     });
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Program and Materials Development (PMD V)</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox

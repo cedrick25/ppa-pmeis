@@ -27,13 +27,13 @@ export default function TableIIIA2(props) {
     const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
 
     useEffect(() => {
-        if (session?.user?.roles) {
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+        if (session?.user?.roles?.role) {
+            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
                 setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
-            }
 
-            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
-                setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
+                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                }
             }
         }
     }, [session]);
@@ -105,7 +105,7 @@ export default function TableIIIA2(props) {
 
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Table III.A.2</h1>
             <h2 className="text-sm my-5 font-semibold">MEETINGS /PARTICIPATIONS IN PEACE & ORDER COUNCIL (POC)/ ANTI-DRUG ABUSE COUNCIL (CADAC)/ MANAGEMENT SCREENING & EVALUATION COMMITTEE (MSEC), DDB AUTHORIZED REPRESENTATIVE, ETC.</h2>
 
@@ -138,7 +138,7 @@ export default function TableIIIA2(props) {
                     </div>
 
                     {
-                        session?.user?.roles && Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')
+                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
                         && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -155,7 +155,7 @@ export default function TableIIIA2(props) {
                     }
 
                     {
-                        session?.user?.roles && Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')
+                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
                         && <div className="w-full md:w-1/2 lg:w-1/4 flex flex-col space-y-2 mb-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
@@ -205,34 +205,34 @@ export default function TableIIIA2(props) {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                {
-                                                rows && Object.values(rows).map(o => o.map((x, k) => {
-                                                    const {
-                                                        activity_name,
-                                                        date,
-                                                        venue,
-                                                        participants,
-                                                        participant_type,
-                                                        remarks,
-                                                        personnel_name,
-                                                        personnel_role,
-                                                        vpa_name,
-                                                        vpa_role,
-                                                    } = x;
+                                    {
+                                        rows && Object.values(rows).map(o => o.map((x, k) => {
+                                            const {
+                                                activity_name,
+                                                date,
+                                                venue,
+                                                participants,
+                                                participant_type,
+                                                remarks,
+                                                personnel_name,
+                                                personnel_role,
+                                                vpa_name,
+                                                vpa_role,
+                                            } = x;
 
-                                                    return (
-                                                        <tr key={k} className="">
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{activity_name}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${date} / ${venue}`}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participants}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{participant_type}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${personnel_name} / ${personnel_role}`}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{`${vpa_name} / ${vpa_role}`}</td>
-                                                            <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
-                                                        </tr>
-                                                    );
-                                                }))
-                                            }
+                                            return (
+                                                <tr key={k} className="">
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{activity_name}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{`${date} / ${venue}`}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{participants}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{participant_type}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{`${personnel_name} / ${personnel_role}`}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{`${vpa_name} / ${vpa_role}`}</td>
+                                                    <td className="table-data whitespace-nowrap border border-gray-100">{remarks}</td>
+                                                </tr>
+                                            );
+                                        }))
+                                    }
                                 </tbody>
                             </table>
                         </div>

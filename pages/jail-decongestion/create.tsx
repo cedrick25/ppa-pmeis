@@ -3,9 +3,10 @@ import Form from '../../components/forms/JailDecongestion';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 
+
 export default function CreateInformationDissemination() {
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/jail-decongestion">

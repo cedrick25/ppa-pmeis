@@ -13,6 +13,7 @@ import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
 import ConfirmationModal from '../../components/partials/ConfirmationModal';
 
+
 export default function AssociationActivities() {
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
@@ -64,7 +65,7 @@ export default function AssociationActivities() {
     });
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Association Activities (I.C.4)</h1>
             <div className="flex justify-end pb-5">
                 <Link href="/association-activities/create" passHref>

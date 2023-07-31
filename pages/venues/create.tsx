@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 export default function CreateVenue() {
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/venues">

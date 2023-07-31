@@ -74,7 +74,7 @@ export default function Sessions(props) {
     });
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <h1 className="page-title">Session Activities</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox

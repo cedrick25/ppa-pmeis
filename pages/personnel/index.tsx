@@ -75,7 +75,7 @@ export default function Personnel(props) {
     });
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER', 'REGIONAL_DIRECTOR']}>
+        <ProtectedRoute allowedRoles={['NATIONAL_DIRECTOR', 'REGIONAL_DIRECTOR']}>
             <h1 className="page-title">Personnel</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox

@@ -9,7 +9,7 @@ export default function UpdateSession() {
     const { id } = router.query
 
     return (
-        <ProtectedRoute allowedRoles={['FIELD_OFFICER']}>
+        <ProtectedRoute>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/session-activities">

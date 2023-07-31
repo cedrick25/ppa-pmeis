@@ -50,7 +50,7 @@ const Navigation = () => {
       ),
       link: "/personnel",
       title: "Personnel",
-      roles: ["FIELD_OFFICER", "REGIONAL_DIRECTOR"],
+      roles: ["REGIONAL_DIRECTOR", "NATIONAL_DIRECTOR"],
     },
     {
       icon: (
@@ -71,7 +71,7 @@ const Navigation = () => {
       ),
       link: "/audit-trail",
       title: "Audit Trail",
-      roles: ["FIELD_OFFICER", "REGIONAL_DIRECTOR", "NATIONAL_DIRECTOR"],
+      roles: ["NATIONAL_DIRECTOR"],
     },
     {
       icon: (
@@ -586,7 +586,7 @@ const Navigation = () => {
       ),
       link: "/support-of-ro-to-fo",
       title: "Financial/Material Support of Regional Office to Field Office",
-      roles: ["FIELD_OFFICER", "REGIONAL_DIRECTOR"],
+      roles: ["REGIONAL_DIRECTOR", "NATIONAL_DIRECTOR"],
     },
     {
       icon: (
@@ -748,7 +748,7 @@ const Navigation = () => {
           ),
           link: "/regional-office-iqpr-consolidation-form",
           title: "Regional Office IQPR Consolidation Form",
-          roles: ["FIELD_OFFICER", "REGIONAL_DIRECTOR"],
+          roles: ["REGIONAL_DIRECTOR", "NATIONAL_DIRECTOR"],
         },
         {
           icon: (
@@ -769,7 +769,7 @@ const Navigation = () => {
           ),
           link: "/agency-iqpr-consolidation-form",
           title: "Agency IQPR Consolidation Form",
-          roles: ["FIELD_OFFICER", "REGIONAL_DIRECTOR", "NATIONAL_DIRECTOR"],
+          roles: ["NATIONAL_DIRECTOR"],
         },
       ],
     },
@@ -941,11 +941,12 @@ const Navigation = () => {
       (item, i) =>
         // (item.roles ? Object.values(item.roles).every(x => session?.user?.roles.includes(x)) : true)
         (item.roles
-          ? Object.values(item.roles).every(
-              (x) =>
-                session?.user?.roles &&
-                Object.values(session.user.roles).indexOf(x) > -1
-            )
+          ? //   Object.values(item.roles).every(
+            //       (x) =>
+            //         session?.user?.roles &&
+            //         Object.values(session.user.roles).indexOf(x) > -1
+            //     )
+            item.roles.includes(session?.user?.roles?.role)
           : true) && (
           <Link
             href={!item.children ? item.link : "javascript:;"}
