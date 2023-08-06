@@ -15,7 +15,7 @@ import PersonnelDropdown from '../../components/partials/dropdowns/PersonnelDrop
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
-export default function CBPersonnel({ id = null }) {
+export default function CBPersonnel({ id = null, viewOnly = false }) {
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -226,6 +226,7 @@ export default function CBPersonnel({ id = null }) {
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -241,7 +242,7 @@ export default function CBPersonnel({ id = null }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
@@ -259,6 +260,7 @@ export default function CBPersonnel({ id = null }) {
                                 setSubtype(e);
                             }}
                             hasError={errors.subtype}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.subtype}</p>
                     </div>
@@ -269,6 +271,7 @@ export default function CBPersonnel({ id = null }) {
                             id="title"
                             {...bindTitle}
                             hasError={errors.title}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.title}</p>
                     </div>
@@ -283,6 +286,7 @@ export default function CBPersonnel({ id = null }) {
                                 setNatureOfTraining(e);
                             }}
                             hasError={errors.natureOfTraining}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.natureOfTraining}</p>
                     </div>
@@ -296,6 +300,7 @@ export default function CBPersonnel({ id = null }) {
                             value={noOfTrainingHours}
                             onChange={e => setNoOfTrainingHours(e.target.value.replace(/[^\d]+/g, ''))}
                             hasError={errors.noOfTrainingHours}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.noOfTrainingHours}</p>
                     </div>
@@ -308,6 +313,7 @@ export default function CBPersonnel({ id = null }) {
                             id="startDate"
                             {...bindStartDate}
                             hasError={errors.startDate}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.startDate}</p>
                     </div>
@@ -318,6 +324,7 @@ export default function CBPersonnel({ id = null }) {
                             id="endDate"
                             {...bindEndDate}
                             hasError={errors.endDate}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.endDate}</p>
                     </div>
@@ -327,7 +334,7 @@ export default function CBPersonnel({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Participants ({participants.length})</div>
                             {
-                                participants.length < MAX_PARTICIPANTS
+                                (participants.length < MAX_PARTICIPANTS && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setParticipants([...participants, participant])}
@@ -352,6 +359,7 @@ export default function CBPersonnel({ id = null }) {
                                                     value={participant.id}
                                                     onChange={updateParticipantField(i, 'id')}
                                                     hasError={errors[`participantId${i}`]}
+                                                    isDisabled={viewOnly}
                                                 />
                                                 <p className="form-error-message">{errors[`participantId${i}`]}</p>
                                             </div>
@@ -365,11 +373,12 @@ export default function CBPersonnel({ id = null }) {
                                                     value={participant.remarks}
                                                     onChange={updateParticipantField(i)}
                                                     hasError={errors[`remarks${i}`]}
+                                                    disabled={viewOnly}
                                                 />
                                                 <p className="form-error-message">{errors[`remarks${i}`]}</p>
                                             </div>
                                             {
-                                                participants.length > 1
+                                                (participants.length > 1 && !viewOnly)
                                                 && <div className="flex justify-end">
                                                     <Button
                                                         className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -390,17 +399,19 @@ export default function CBPersonnel({ id = null }) {
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );

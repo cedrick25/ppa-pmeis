@@ -11,10 +11,12 @@ import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
 import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
-import ConfirmationModal from '../../components/partials/ConfirmationModal';
-
+import { USER_ACCESS } from '../../utils/access';
+import { useSession } from 'next-auth/react';
+import ViewLink from '../../components/partials/ViewLink';
 
 export default function AssociationActivities() {
+    const { data: session } = useSession();
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
@@ -40,37 +42,16 @@ export default function AssociationActivities() {
         },
     );
 
-    // Delete confirmation modal
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
-    const [errors, setErrors] = useState('');
-
-    const showConfirmation = id => {
-        setId(id);
-        setModalState('CONFIRM');
-        setIsModalVisible(true);
-    };
-
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/vpa-association-initiated-ctivity/delete/${id}`), {
-        onSuccess: res => {
-            if (!res.data.errors) {
-                setModalState('SUCCESS');
-                refetch();
-            } else {
-                setModalState('ERROR');
-                setErrors(res.data.message);
-            }
-        },
-    });
-
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.ASSOCIATION_ACTIVITIES.VIEW}>
             <h1 className="page-title">Association Activities (I.C.4)</h1>
             <div className="flex justify-end pb-5">
-                <Link href="/association-activities/create" passHref>
-                    <CreateButton>New Activity</CreateButton>
-                </Link>
+                {
+                    USER_ACCESS.ASSOCIATION_ACTIVITIES.CREATE.includes(session?.userRole) &&
+                    <Link href="/association-activities/create" passHref>
+                        <CreateButton>New Activity</CreateButton>
+                    </Link>
+                }
             </div>
 
             {
@@ -135,18 +116,41 @@ export default function AssociationActivities() {
                                                             <td className="table-data">{updated_at ? `${dayjs(updated_at).format('MMM DD, YYYY h:mm A')}` : 'None'}</td>
                                                             <td className="table-data">{`${dayjs(created_at).format('MMM DD, YYYY h:mm A')}`}</td>
                                                             <td className="table-data table-controls">
-                                                                <Link
-                                                                    href={{
-                                                                        pathname: '/association-activities/[id]',
-                                                                        query: { id },
-                                                                    }}
-                                                                >
-                                                                    <EditLink className="text-xs uppercase" />
-                                                                </Link>
-                                                                <DeleteLink
-                                                                    onClick={() => showConfirmation(id)}
-                                                                    className="text-xs uppercase"
-                                                                />
+                                                                {
+
+                                                                    USER_ACCESS.ASSOCIATION_ACTIVITIES.VIEW.includes(session?.userRole) && <Link
+                                                                        href={{
+                                                                            pathname: '/association-activities/[id]/view',
+                                                                            query: { id },
+                                                                        }}
+                                                                    >
+                                                                        <ViewLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                }
+                                                                {
+
+                                                                    USER_ACCESS.ASSOCIATION_ACTIVITIES.UPDATE.includes(session?.userRole) &&
+                                                                    <Link
+                                                                        href={{
+                                                                            pathname: '/association-activities/[id]/edit',
+                                                                            query: { id },
+                                                                        }}
+                                                                    >
+
+                                                                        <EditLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                }
+                                                                {
+
+                                                                    USER_ACCESS.ASSOCIATION_ACTIVITIES.DELETE.includes(session?.userRole) &&
+                                                                    <DeleteLink
+                                                                        className="text-xs uppercase"
+                                                                        url={`/api/volunteerism/vpa-association-initiated-ctivity/delete/${id}`}
+                                                                        confirmationContent="Are you sure you want to delete this Activity?"
+                                                                        successContent="Activity has been deleted."
+                                                                        callback={refetch}
+                                                                    />
+                                                                }
                                                             </td>
                                                         </tr>
                                                     );
@@ -167,16 +171,6 @@ export default function AssociationActivities() {
                             </>
                         )
             }
-
-            <ConfirmationModal
-                modalState={modalState}
-                visible={isModalVisible}
-                onConfirm={() => deleteRow.mutate()}
-                onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Activity?"
-                successContent="Activity has been deleted."
-                errorContent={errors}
-            />
         </ProtectedRoute>
     );
 }

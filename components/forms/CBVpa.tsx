@@ -16,7 +16,7 @@ import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import InHouseTypeDropdown from '../partials/dropdowns/InHouseTypeDropdown';
 
-export default function CBVpa({ id = null }) {
+export default function CBVpa({ id = null, viewOnly = false }) {
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -234,6 +234,7 @@ export default function CBVpa({ id = null }) {
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -249,7 +250,7 @@ export default function CBVpa({ id = null }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                                 isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
@@ -269,6 +270,7 @@ export default function CBVpa({ id = null }) {
                             }}
                             hasError={errors.subtype}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.subtype}</p>
                     </div>
@@ -280,6 +282,7 @@ export default function CBVpa({ id = null }) {
                             {...bindTitle}
                             hasError={errors.title}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.title}</p>
                     </div>
@@ -295,6 +298,7 @@ export default function CBVpa({ id = null }) {
                             }}
                             hasError={errors.locationOfTraining}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.locationOfTraining}</p>
                     </div>
@@ -309,6 +313,7 @@ export default function CBVpa({ id = null }) {
                             onChange={e => setNoOfTrainingHours(e.target.value.replace(/[^\d]+/g, ''))}
                             hasError={errors.noOfTrainingHours}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.noOfTrainingHours}</p>
                     </div>
@@ -327,6 +332,7 @@ export default function CBVpa({ id = null }) {
                                     }}
                                     hasError={errors.inHouse}
                                     isLoading={isLoading}
+                                    isDisabled={viewOnly}
                                 />
                                 <p className="form-error-message">{errors.inHouse}</p>
                             </div>
@@ -343,6 +349,7 @@ export default function CBVpa({ id = null }) {
                                     {...bindOutHouse}
                                     hasError={errors.outHouse}
                                     isLoading={isLoading}
+                                    disabled={viewOnly}
                                 />
                                 <p className="form-error-message">{errors.outHouse}</p>
                             </div>
@@ -358,6 +365,7 @@ export default function CBVpa({ id = null }) {
                             {...bindStartDate}
                             hasError={errors.startDate}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.startDate}</p>
                     </div>
@@ -369,6 +377,7 @@ export default function CBVpa({ id = null }) {
                             {...bindEndDate}
                             hasError={errors.endDate}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.endDate}</p>
                     </div>
@@ -378,7 +387,7 @@ export default function CBVpa({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Participants ({participants.length})</div>
                             {
-                                participants.length < MAX_PARTICIPANTS
+                                (participants.length < MAX_PARTICIPANTS && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setParticipants([...participants, participant])}
@@ -403,6 +412,7 @@ export default function CBVpa({ id = null }) {
                                                     value={participant.id}
                                                     onChange={updateParticipantField(i, 'id')}
                                                     hasError={errors[`participantId${i}`]}
+                                                    isDisabled={viewOnly}
                                                 />
                                                 <p className="form-error-message">{errors[`participantId${i}`]}</p>
                                             </div>
@@ -416,11 +426,12 @@ export default function CBVpa({ id = null }) {
                                                     value={participant.remarks}
                                                     onChange={updateParticipantField(i)}
                                                     hasError={errors[`remarks${i}`]}
+                                                    disabled={viewOnly}
                                                 />
                                                 <p className="form-error-message">{errors[`remarks${i}`]}</p>
                                             </div>
                                             {
-                                                participants.length > 1
+                                                (participants.length > 1 && !viewOnly)
                                                 && <div className="flex justify-start">
                                                     <Button
                                                         className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -441,17 +452,19 @@ export default function CBVpa({ id = null }) {
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );

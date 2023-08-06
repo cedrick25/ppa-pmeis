@@ -16,7 +16,7 @@ import { validate } from '../../utils/validation';
 import ProgramDropdown from '../../components/partials/dropdowns/ProgramDropdown';
 import dayjs from 'dayjs'
 
-export default function ProcessesConducted({ id = null }) {
+export default function SupportProgram({ id = null, viewOnly = false }) {
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -200,6 +200,7 @@ export default function ProcessesConducted({ id = null }) {
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -215,7 +216,7 @@ export default function ProcessesConducted({ id = null }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                                 isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
@@ -235,6 +236,7 @@ export default function ProcessesConducted({ id = null }) {
                             }}
                             hasError={errors.type}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.type}</p>
                     </div>
@@ -248,7 +250,7 @@ export default function ProcessesConducted({ id = null }) {
                                     value={person}
                                     onChange={setPerson}
                                     hasError={errors.person}
-                                    isDisabled={!type}
+                                    isDisabled={!type || viewOnly}
                                 />
                                 : <PersonnelDropdown
                                     isMulti={false}
@@ -256,7 +258,7 @@ export default function ProcessesConducted({ id = null }) {
                                     value={person}
                                     onChange={setPerson}
                                     hasError={errors.person}
-                                    isDisabled={!type}
+                                    isDisabled={!type || viewOnly}
                                 />
                         }
 
@@ -275,6 +277,7 @@ export default function ProcessesConducted({ id = null }) {
                             }}
                             hasError={errors.program}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.program}</p>
                     </div>
@@ -286,6 +289,7 @@ export default function ProcessesConducted({ id = null }) {
                             {...bindActivity}
                             hasError={errors.activity}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.activity}</p>
                     </div>
@@ -300,6 +304,7 @@ export default function ProcessesConducted({ id = null }) {
                             {...bindDate}
                             hasError={errors.date}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
@@ -311,6 +316,7 @@ export default function ProcessesConducted({ id = null }) {
                             {...bindVenue}
                             hasError={errors.venue}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.venue}</p>
                     </div>
@@ -325,22 +331,25 @@ export default function ProcessesConducted({ id = null }) {
                             {...bindAssistanceRendered}
                             hasError={errors.assistanceRendered}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.assistanceRendered}</p>
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );

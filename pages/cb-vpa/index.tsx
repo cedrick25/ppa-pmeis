@@ -12,11 +12,13 @@ import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
 import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
-import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
-
+import { USER_ACCESS } from '../../utils/access';
+import { useSession } from 'next-auth/react';
+import ViewLink from '../../components/partials/ViewLink';
 
 export default function SpecialAssignment(props) {
+    const { data: session } = useSession();
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
@@ -43,38 +45,8 @@ export default function SpecialAssignment(props) {
         },
     );
 
-    // Delete confirmation modal
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
-    const [errors, setErrors] = useState('');
-
-    const showConfirmation = id => {
-        setId(id);
-        setModalState('CONFIRM');
-        setIsModalVisible(true);
-    };
-
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/delete/${id}`), {
-        onSuccess: res => {
-            if (!res.data.errors) {
-                setModalState('SUCCESS');
-                refetch();
-            } else {
-                setModalState('ERROR');
-                setErrors(res.data.message);
-            }
-        },
-        // onError: error => {
-        //     const { message } = error.response.data;
-
-        //     setModalState('ERROR');
-        //     setErrors(message);
-        // },
-    });
-
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.CB_VPA.VIEW}>
             <h1 className="page-title">CAPABILITY BUILDING - VPA (CB II.A.2)</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
@@ -83,10 +55,12 @@ export default function SpecialAssignment(props) {
                     // onChange={e => handleSearchInput(e, setQuery)}
                     placeholder="Search Sessions"
                 />
-
-                <Link href="/cb-vpa/create" passHref>
-                    <CreateButton>New Training</CreateButton>
-                </Link>
+                {
+                    USER_ACCESS.CB_VPA.CREATE.includes(session?.userRole) &&
+                    <Link href="/cb-vpa/create" passHref>
+                        <CreateButton>New Training</CreateButton>
+                    </Link>
+                }
             </div>
 
             {
@@ -152,18 +126,41 @@ export default function SpecialAssignment(props) {
                                                             <td className="table-data">{tc_out_house}</td>
                                                             <td className="table-data">{no_of_training_hours}</td>
                                                             <td className="table-data table-controls">
-                                                                <Link
-                                                                    href={{
-                                                                        pathname: '/cb-vpa/[id]',
-                                                                        query: { id },
-                                                                    }}
-                                                                >
-                                                                    <EditLink className="text-xs uppercase" />
-                                                                </Link>
-                                                                <DeleteLink
-                                                                    onClick={() => showConfirmation(id)}
-                                                                    className="text-xs uppercase"
-                                                                />
+                                                                {
+
+                                                                    USER_ACCESS.CB_VPA.VIEW.includes(session?.userRole) && <Link
+                                                                        href={{
+                                                                            pathname: '/cb-vpa/[id]/view',
+                                                                            query: { id },
+                                                                        }}
+                                                                    >
+                                                                        <ViewLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                }
+                                                                {
+
+                                                                    USER_ACCESS.CB_VPA.UPDATE.includes(session?.userRole) &&
+                                                                    <Link
+                                                                        href={{
+                                                                            pathname: '/cb-vpa/[id]/edit',
+                                                                            query: { id },
+                                                                        }}
+                                                                    >
+
+                                                                        <EditLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                }
+                                                                {
+
+                                                                    USER_ACCESS.CB_VPA.DELETE.includes(session?.userRole) &&
+                                                                    <DeleteLink
+                                                                        className="text-xs uppercase"
+                                                                        url={`/api/volunteerism/capability-building/delete/${id}`}
+                                                                        confirmationContent="Are you sure you want to delete this Training?"
+                                                                        successContent="Training has been deleted."
+                                                                        callback={refetch}
+                                                                    />
+                                                                }
                                                             </td>
                                                         </tr>
                                                     );
@@ -184,16 +181,6 @@ export default function SpecialAssignment(props) {
                             </>
                         )
             }
-
-            <ConfirmationModal
-                modalState={modalState}
-                visible={isModalVisible}
-                onConfirm={() => deleteRow.mutate()}
-                onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Training?"
-                successContent="Training has been deleted."
-                errorContent={errors}
-            />
         </ProtectedRoute>
     );
 }

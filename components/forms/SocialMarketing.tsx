@@ -16,7 +16,7 @@ import SocialMarketingDropdown from '../partials/dropdowns/SocialMarketingDropdo
 import Alert from '../partials/Alert';
 import { validate } from '../../utils/validation';
 
-export default function SocialMarketing({ id = null, type }) {
+export default function SocialMarketing({ id = null, type, viewOnly = false }) {
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -263,6 +263,7 @@ export default function SocialMarketing({ id = null, type }) {
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -278,7 +279,7 @@ export default function SocialMarketing({ id = null, type }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
@@ -294,6 +295,7 @@ export default function SocialMarketing({ id = null, type }) {
                             {...bindActivityName}
                             hasError={errors.activityName}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.activityName}</p>
                     </div>
@@ -307,6 +309,7 @@ export default function SocialMarketing({ id = null, type }) {
                             hasError={errors.socialMarketingActivityId}
                             type={type}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
 
                         <p className="form-error-message">{errors.socialMarketingActivityId}</p>
@@ -322,6 +325,7 @@ export default function SocialMarketing({ id = null, type }) {
                             {...bindDate}
                             hasError={errors.date}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
@@ -333,6 +337,7 @@ export default function SocialMarketing({ id = null, type }) {
                             {...bindVenue}
                             hasError={errors.venue}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.venue}</p>
                     </div>
@@ -347,6 +352,7 @@ export default function SocialMarketing({ id = null, type }) {
                             {...bindRemarks}
                             hasError={errors.remarks}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>
@@ -358,6 +364,7 @@ export default function SocialMarketing({ id = null, type }) {
                             {...bindPrimers}
                             hasError={errors.primers}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.primers}</p>
                     </div>
@@ -368,7 +375,7 @@ export default function SocialMarketing({ id = null, type }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Participant/s ({participants.length})</div>
                             {
-                                participants.length < MAX_PARTICIPANTS
+                                (participants.length < MAX_PARTICIPANTS && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setParticipants([...participants, participant])}
@@ -396,6 +403,7 @@ export default function SocialMarketing({ id = null, type }) {
                                                         onChange={updateParticipant(i)}
                                                         hasError={errors[`participantNo${i}`]}
                                                         isLoading={isLoading}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`participantNo${i}`]}</p>
                                                 </div>
@@ -409,11 +417,12 @@ export default function SocialMarketing({ id = null, type }) {
                                                         onChange={updateParticipant(i)}
                                                         hasError={errors[`participantType${i}`]}
                                                         isLoading={isLoading}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`participantType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    participants.length > 0
+                                                    (participants.length > 0 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -440,7 +449,7 @@ export default function SocialMarketing({ id = null, type }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Person/s Involved ({personsInvolved.length})</div>
                             {
-                                personsInvolved.length < MAX_PERSONS
+                                (personsInvolved.length < MAX_PERSONS && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
@@ -471,6 +480,7 @@ export default function SocialMarketing({ id = null, type }) {
                                                         isClearable={false}
                                                         withOthers={false}
                                                         isLoading={isLoading}
+                                                        isDisabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`personType${i}`]}</p>
                                                 </div>
@@ -486,6 +496,7 @@ export default function SocialMarketing({ id = null, type }) {
                                                             onChange={updatePersonInvolvedField(i, 'id')}
                                                             hasError={errors[`personId${i}`]}
                                                             isLoading={isLoading}
+                                                            isDisabled={viewOnly}
                                                         />
                                                     }
                                                     {
@@ -498,6 +509,7 @@ export default function SocialMarketing({ id = null, type }) {
                                                             onChange={updatePersonInvolvedField(i, 'id')}
                                                             hasError={errors[`personId${i}`]}
                                                             isLoading={isLoading}
+                                                            isDisabled={viewOnly}
                                                         />
                                                     }
                                                     <p className="form-error-message">{errors[`personId${i}`]}</p>
@@ -512,12 +524,13 @@ export default function SocialMarketing({ id = null, type }) {
                                                         onChange={updatePersonInvolvedField(i)}
                                                         hasError={errors[`personRole${i}`]}
                                                         isLoading={isLoading}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`personRole${i}`]}</p>
                                                 </div>
 
                                                 {
-                                                    personsInvolved.length > 1
+                                                    (personsInvolved.length > 1 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -539,17 +552,19 @@ export default function SocialMarketing({ id = null, type }) {
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );

@@ -16,7 +16,7 @@ import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import dayjs from 'dayjs'
 
-export default function AssociationActivities({ id = null }) {
+export default function AssociationActivities({ id = null, viewOnly = false }) {
     const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});
@@ -214,6 +214,7 @@ export default function AssociationActivities({ id = null }) {
                                 }}
                                 hasError={errors.region}
                                 isLoading={isLoading}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -229,7 +230,7 @@ export default function AssociationActivities({ id = null }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                                 isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
@@ -249,6 +250,7 @@ export default function AssociationActivities({ id = null }) {
                             }}
                             hasError={errors.year}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.year}</p>
                     </div>
@@ -261,7 +263,7 @@ export default function AssociationActivities({ id = null }) {
                             onChange={setQuarter}
                             hasError={errors.quarter}
                             isLoading={isLoading}
-                            isDisabled={!year}
+                            isDisabled={!year || viewOnly}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
@@ -277,6 +279,7 @@ export default function AssociationActivities({ id = null }) {
                             onChange={setVolunteer}
                             hasError={errors.volunteer}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.volunteer}</p>
                     </div>
@@ -288,6 +291,7 @@ export default function AssociationActivities({ id = null }) {
                             {...bindRole}
                             hasError={errors.role}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.role}</p>
@@ -303,6 +307,7 @@ export default function AssociationActivities({ id = null }) {
                             onChange={setServicesRendered}
                             hasError={errors.servicesRendered}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.servicesRendered}</p>
                     </div>
@@ -317,6 +322,7 @@ export default function AssociationActivities({ id = null }) {
                             {...bindVenueDate}
                             hasError={errors.venueDate}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.venueDate}</p>
@@ -329,6 +335,7 @@ export default function AssociationActivities({ id = null }) {
                             onChange={setVenue}
                             hasError={errors.venue}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.venue}</p>
                     </div>
@@ -343,6 +350,7 @@ export default function AssociationActivities({ id = null }) {
                             {...bindResourcesTapped}
                             hasError={errors.resourcesTapped}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.resourcesTapped}</p>
@@ -355,6 +363,7 @@ export default function AssociationActivities({ id = null }) {
                             {...bindAssistanceReceived}
                             hasError={errors.assistanceReceived}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.assistanceReceived}</p>
@@ -370,23 +379,26 @@ export default function AssociationActivities({ id = null }) {
                             {...bindRemarks}
                             hasError={errors.remarks}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );

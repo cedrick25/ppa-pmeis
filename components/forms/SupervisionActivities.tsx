@@ -16,7 +16,7 @@ import ClientDropdown from '../../components/partials/dropdowns/ClientDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
-export default function SupervisionActivities({ id = null }: { id?: number | null }) {
+export default function SupervisionActivities({ id = null, viewOnly = false }: { id?: number | null }) {
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -209,6 +209,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                                 }}
                                 hasError={errors.region}
                                 isLoading={isLoading}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -224,7 +225,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                                 isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
@@ -244,6 +245,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             }}
                             hasError={errors.year}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.year}</p>
                     </div>
@@ -255,7 +257,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             value={quarter}
                             onChange={setQuarter}
                             hasError={errors.quarter}
-                            isDisabled={!year}
+                            isDisabled={!year || viewOnly}
                             isLoading={isLoading}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
@@ -272,6 +274,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             onChange={setVolunteer}
                             hasError={errors.volunteerId}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.volunteerId}</p>
                     </div>
@@ -283,6 +286,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             onChange={setServicesRendered}
                             hasError={errors.servicesRendered}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.servicesRendered}</p>
                     </div>
@@ -298,6 +302,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             onChange={setClients}
                             hasError={errors.clients}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.clients}</p>
@@ -313,6 +318,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             {...bindResourcesTapped}
                             hasError={errors.resourcesTapped}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         // required
                         />
                         <p className="form-error-message">{errors.resourcesTapped}</p>
@@ -325,6 +331,7 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             {...bindAssistanceReceived}
                             hasError={errors.assistanceReceived}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         // required
                         />
                         <p className="form-error-message">{errors.assistanceReceived}</p>
@@ -340,23 +347,26 @@ export default function SupervisionActivities({ id = null }: { id?: number | nul
                             {...bindRemarks}
                             hasError={errors.remarks}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );

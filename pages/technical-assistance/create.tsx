@@ -2,10 +2,11 @@ import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Form from '../../components/forms/TechnicalAssistance';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
+import { USER_ACCESS } from '../../utils/access';
 
 export default function CreateTechnicalAssistance() {
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.TECHNICAL_ASSISTANCE.VIEW}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/technical-assistance">

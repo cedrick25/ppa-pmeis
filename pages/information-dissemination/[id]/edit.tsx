@@ -1,16 +1,16 @@
-import ProtectedRoute from '../../components/layouts/ProtectedRoute';
-import Form from '../../components/forms/SocialMarketing';
-import ChevronRight from '../../components/partials/icons/ChevronRight';
+import ProtectedRoute from '../../../components/layouts/ProtectedRoute';
+import Form from '../../../components/forms/SocialMarketing';
+import ChevronRight from '../../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { USER_ACCESS } from '../../../utils/access';
 
-
-export default function CreateInformationDissemination() {
+export default function UpdateInformationDissemination() {
     const router = useRouter();
     const { id } = router.query
 
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.INFORMATION_DISSEMINATION.UPDATE}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/information-dissemination">

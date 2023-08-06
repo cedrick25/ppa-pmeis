@@ -231,7 +231,11 @@ const Navigation = () => {
       ),
       link: "/volunteerism",
       title: "Volunteerism",
-      roles: [...USER_ACCESS.VOLUNTEERS.VIEW],
+      roles: [
+        ...USER_ACCESS.VOLUNTEERS.VIEW,
+        ...USER_ACCESS.SUPERVISION_ACTIVITIES.VIEW,
+        ...USER_ACCESS.ASSOCIATION_ACTIVITIES.VIEW,
+      ],
       children: [
         // {
         //     icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -281,6 +285,7 @@ const Navigation = () => {
           ),
           link: "/supervision-activities",
           title: "Supervision Activities",
+          roles: USER_ACCESS.SUPERVISION_ACTIVITIES.VIEW,
         },
         {
           icon: (
@@ -301,6 +306,7 @@ const Navigation = () => {
           ),
           link: "/association-activities",
           title: "Association Activities",
+          roles: USER_ACCESS.ASSOCIATION_ACTIVITIES.VIEW,
         },
       ],
     },
@@ -323,6 +329,7 @@ const Navigation = () => {
       ),
       link: "/support-programs",
       title: "Support Programs",
+      roles: USER_ACCESS.SUPPORT_PROGRAMS.VIEW,
     },
     {
       icon: (
@@ -343,6 +350,7 @@ const Navigation = () => {
       ),
       link: "/capability-building",
       title: "Capability Building",
+      roles: [...USER_ACCESS.CB_PERSONNEL.VIEW, ...USER_ACCESS.CB_VPA.VIEW],
       children: [
         {
           icon: (
@@ -363,6 +371,7 @@ const Navigation = () => {
           ),
           link: "/cb-personnel",
           title: "Personnel",
+          roles: USER_ACCESS.CB_PERSONNEL.VIEW,
         },
         {
           icon: (
@@ -383,6 +392,7 @@ const Navigation = () => {
           ),
           link: "/cb-vpa",
           title: "VPA",
+          roles: USER_ACCESS.CB_VPA.VIEW,
         },
       ],
     },
@@ -405,6 +415,11 @@ const Navigation = () => {
       ),
       link: "/social-marketing",
       title: "Social Marketing",
+      roles: [
+        ...USER_ACCESS.INFORMATION_DISSEMINATION.VIEW,
+        ...USER_ACCESS.MEETINGS_PARTICIPATIONS.VIEW,
+        ...USER_ACCESS.TECHNICAL_ASSISTANCE.VIEW,
+      ],
       children: [
         {
           icon: (
@@ -425,6 +440,7 @@ const Navigation = () => {
           ),
           link: "/information-dissemination",
           title: "Information Dissemination",
+          roles: USER_ACCESS.INFORMATION_DISSEMINATION.VIEW,
         },
         {
           icon: (
@@ -445,6 +461,7 @@ const Navigation = () => {
           ),
           link: "/meetings-participations",
           title: "Meetings / Participations",
+          roles: USER_ACCESS.MEETINGS_PARTICIPATIONS.VIEW,
         },
         {
           icon: (
@@ -465,6 +482,7 @@ const Navigation = () => {
           ),
           link: "/technical-assistance",
           title: "Technical Assistance",
+          roles: USER_ACCESS.TECHNICAL_ASSISTANCE.VIEW,
         },
       ],
     },

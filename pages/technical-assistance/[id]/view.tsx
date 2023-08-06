@@ -1,25 +1,26 @@
-import ProtectedRoute from '../../components/layouts/ProtectedRoute';
-import Form from '../../components/forms/TechnicalAssistance';
-import ChevronRight from '../../components/partials/icons/ChevronRight';
+import ProtectedRoute from '../../../components/layouts/ProtectedRoute';
+import Form from '../../../components/forms/TechnicalAssistance';
+import ChevronRight from '../../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { USER_ACCESS } from '../../../utils/access';
 
-export default function UpdateTechnicalAssistance() {
+export default function ViewTechnicalAssistance() {
     const router = useRouter();
     const { id } = router.query
 
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.TECHNICAL_ASSISTANCE.VIEW}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/technical-assistance">
                         <span className="link font-bold p-0 text-emerald-600">Technical Assistance</span>
                     </Link>
                     <ChevronRight className="h-6 w-6 mx-3" />
-                    Update
+                    View
                 </h1>
 
-                <Form id={id} />
+                <Form id={id} viewOnly />
             </div>
         </ProtectedRoute>
     );

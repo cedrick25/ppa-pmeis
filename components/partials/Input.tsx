@@ -30,6 +30,7 @@ const Input = ({
     <input
         id={id}
         type={type}
+        name={name}
         className={cn('form-input', {
             'border-red-400 outline-none shadow-none': hasError,
             'border-gray-50 bg-gray-50 cursor-not-allowed text-stone-400': isLoading || disabled,
