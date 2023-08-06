@@ -2,6 +2,10 @@
 import NextAuth from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import jwt_decode from "jwt-decode"
+import {
+  HAS_REGION_DROPDOWN,
+  HAS_FIELD_OFFICE_DROPDOWN,
+} from "../../../utils/access"
 
 // For more information on each option (and a full list of options) go to
 // https://next-auth.js.org/configuration/options
@@ -144,6 +148,17 @@ export default NextAuth({
     async session({ session, user, token }) {
       session.accessToken = token.accessToken
       session.user = token.user
+
+      session.userId = token.user.roles.user_id
+      session.userRole = token.user.roles.role
+      session.hasRegionDropdown = HAS_REGION_DROPDOWN.includes(
+        token.user.roles.role
+      )
+      session.hasFieldOfficeDropdown = HAS_FIELD_OFFICE_DROPDOWN.includes(
+        token.user.roles.role
+      )
+      session.regionId = token.user.roles.region_id
+      session.fieldOfficeId = token.user.roles.field_office_id
 
       return session
     },

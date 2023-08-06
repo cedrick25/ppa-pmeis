@@ -33,7 +33,7 @@ export default function Position() {
                 resetYear();
             } else {
                 setStatus('Error');
-                
+
                 if (res.data.errors.app) {
                     setMessage(res.data.errors.app)
                 } else {
@@ -72,7 +72,7 @@ export default function Position() {
 
     return (
         <form action="" onSubmit={onFormSubmit}>
-            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+            <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                 {
                     message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
                         {
@@ -86,13 +86,13 @@ export default function Position() {
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="position_name" className="font-semibold text-gray-500">Name</label>
-                        <Input 
+                        <Input
                             type="text"
                             id="position_name"
                             {...bindName}
                             hasError={errors.name}
                             placeholder="Parole Probation Officer"
-                            required                            
+                            required
                         />
                         <p className="text-red-500 text-xs font-semibold">{errors.name}</p>
                     </div>

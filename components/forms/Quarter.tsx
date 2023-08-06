@@ -76,7 +76,7 @@ export default function Quarter() {
 
     return (
         <form action="" onSubmit={onFormSubmit}>
-            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+            <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                 {
                     message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
                         {

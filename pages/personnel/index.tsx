@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { useQuery, useMutation } from 'react-query';
+import { useQuery } from 'react-query';
 import axios from 'axios';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
 import dayjs from 'dayjs';
-
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
@@ -12,12 +11,15 @@ import Block from '../../components/partials/placeholders/Block';
 import Button from '../../components/partials/Button';
 import CreateButton from '../../components/partials/CreateButton';
 import DeleteLink from '../../components/partials/DeleteLink';
-import ActivityLink from '../../components/partials/ActivityLink';
+// import ActivityLink from '../../components/partials/ActivityLink';
 import EditLink from '../../components/partials/EditLink';
-import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
+import { USER_ACCESS } from '../../utils/access';
+import { useSession } from 'next-auth/react';
+import ViewLink from '../../components/partials/ViewLink';
 
 export default function Personnel(props) {
+    const { data: session } = useSession();
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
@@ -44,38 +46,8 @@ export default function Personnel(props) {
         },
     );
 
-    // Delete confirmation modal
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
-    const [errors, setErrors] = useState('');
-
-    const showConfirmation = id => {
-        setId(id);
-        setModalState('CONFIRM');
-        setIsModalVisible(true);
-    };
-
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/delete/${id}`), {
-        onSuccess: res => {
-            if (!res.data.errors) {
-                setModalState('SUCCESS');
-                refetch();
-            } else {
-                setModalState('ERROR');
-                setErrors(res.data.message);
-            }
-        },
-        // onError: error => {
-        //     const { message } = error.response.data;
-
-        //     setModalState('ERROR');
-        //     setErrors(message);
-        // },
-    });
-
     return (
-        <ProtectedRoute allowedRoles={['NATIONAL_DIRECTOR', 'REGIONAL_DIRECTOR']}>
+        <ProtectedRoute allowedRoles={USER_ACCESS.PERSONNEL.VIEW}>
             <h1 className="page-title">Personnel</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
@@ -86,12 +58,18 @@ export default function Personnel(props) {
                 />
 
                 <div className="flex space-x-3">
-                    <Link href="/personnel/create">
-                        <Button>Download Users</Button>
-                    </Link>
-                    <Link href="/personnel/create">
-                        <CreateButton>New Personnel</CreateButton>
-                    </Link>
+                    {
+                        USER_ACCESS.PERSONNEL.DOWNLOAD.includes(session?.userRole) &&
+                        <Link href="/personnel/create">
+                            <Button>Download Users</Button>
+                        </Link>
+                    }
+                    {
+                        USER_ACCESS.PERSONNEL.CREATE.includes(session?.userRole) &&
+                        <Link href="/personnel/create">
+                            <CreateButton>New Personnel</CreateButton>
+                        </Link>
+                    }
                 </div>
             </div>
 
@@ -157,18 +135,40 @@ export default function Personnel(props) {
                                                                 >
                                                                     <ActivityLink className="text-xs uppercase">Activity</ActivityLink>
                                                                 </Link> */}
-                                                                <Link
-                                                                    href={{
-                                                                        pathname: '/personnel/[id]',
-                                                                        query: { id: user_account_id },
-                                                                    }}
-                                                                >
-                                                                    <EditLink className="text-xs uppercase" />
-                                                                </Link>
-                                                                <DeleteLink
-                                                                    onClick={() => showConfirmation(user_account_id)}
-                                                                    className="text-xs uppercase"
-                                                                />
+                                                                {
+
+                                                                    USER_ACCESS.PERSONNEL.VIEW.includes(session?.userRole) && <Link
+                                                                        href={{
+                                                                            pathname: '/personnel/[id]/view',
+                                                                            query: { id: user_account_id },
+                                                                        }}
+                                                                    >
+                                                                        <ViewLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                }
+
+                                                                {
+
+                                                                    USER_ACCESS.PERSONNEL.UPDATE.includes(session?.userRole) && <Link
+                                                                        href={{
+                                                                            pathname: '/personnel/[id]/edit',
+                                                                            query: { id: user_account_id },
+                                                                        }}
+                                                                    >
+                                                                        <EditLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                }
+
+                                                                {
+                                                                    USER_ACCESS.PERSONNEL.DELETE.includes(session?.userRole) && <DeleteLink
+                                                                        className="text-xs uppercase"
+                                                                        url={`/api/user/delete/${user_account_id}`}
+                                                                        confirmationContent="Are you sure you want to delete this Personnel?"
+                                                                        successContent="Personnel has been deleted."
+                                                                        callback={refetch}
+                                                                    />
+                                                                }
+
                                                             </td>
                                                         </tr>
                                                     );
@@ -189,16 +189,6 @@ export default function Personnel(props) {
                             </>
                         )
             }
-
-            <ConfirmationModal
-                modalState={modalState}
-                visible={isModalVisible}
-                onConfirm={() => deleteRow.mutate()}
-                onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Personnel?"
-                successContent="Personnel has been deleted."
-                errorContent={errors}
-            />
         </ProtectedRoute>
     );
 }

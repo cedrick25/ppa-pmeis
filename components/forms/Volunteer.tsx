@@ -19,7 +19,7 @@ import { validate } from '../../utils/validation';
 import { getAge } from '../../utils/date';
 import dayjs from 'dayjs';
 
-export default function Volunteer({ id = null }: { id?: number | null }) {
+export default function Volunteer({ id = null, viewOnly = false }: { id?: number | null }) {
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -68,12 +68,12 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
     const [dateAppointed, setDateAppointed] = useState(null)
 
     useEffect(() => {
-        if (session?.user?.roles?.role) {
-            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
-                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+        if (session?.userRole) {
+            if (!session?.hasRegionDropdown) {
+                setRegion({ value: session?.regionId, label: session?.regionId });
 
-                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
-                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                if (!session?.hasFieldOfficeDropdown) {
+                    setFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
                 }
             }
         }
@@ -338,7 +338,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
 
     return (
         <form action="" onSubmit={onFormSubmit}>
-            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+            <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                 {
                     message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
                         {
@@ -359,6 +359,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             hasError={errors.firstName}
                             placeholder="Juan"
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.firstName}</p>
@@ -372,6 +373,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             hasError={errors.lastName}
                             placeholder="Cruz"
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.lastName}</p>
@@ -387,6 +389,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             hasError={errors.middleName}
                             placeholder="Dela"
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.middleName}</p>
                     </div>
@@ -399,13 +402,14 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             hasError={errors.suffix}
                             placeholder="Sr."
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.suffix}</p>
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
                     {
-                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
+                        session?.hasRegionDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -417,12 +421,13 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                                 }}
                                 hasError={errors.region}
                                 isLoading={isLoading}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
                     }
                     {
-                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
+                        session?.hasFieldOfficeDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
@@ -431,7 +436,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                                 isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
@@ -463,6 +468,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             }}
                             hasError={errors.dateOfBirth}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.dateOfBirth}</p>
@@ -475,6 +481,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             onChange={setGender}
                             hasError={errors.gender}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.gender}</p>
                     </div>
@@ -488,6 +495,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindBirthPlace}
                             hasError={errors.birthPlace}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.birthPlace}</p>
@@ -500,6 +508,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindAge}
                             hasError={errors.age}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             disabled
                             required
                         />
@@ -515,6 +524,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             onChange={setSeniorCitizen}
                             hasError={errors.seniorCitizen}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             isDisabled={true}
                         />
                         <p className="form-error-message">{errors.seniorCitizen}</p>
@@ -527,6 +537,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             onChange={setTcTrained}
                             hasError={errors.tcTrained}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.tcTrained}</p>
                     </div>
@@ -538,6 +549,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             onChange={setPwd}
                             hasError={errors.pwd}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.pwd}</p>
                     </div>
@@ -551,6 +563,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             onChange={setCivilStatus}
                             hasError={errors.civilStatus}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.civilStatus}</p>
                     </div>
@@ -562,6 +575,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             onChange={setReligion}
                             hasError={errors.religion}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.religion}</p>
                     </div>
@@ -576,6 +590,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindPresentAddress}
                             hasError={errors.presentAddress}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.presentAddress}</p>
@@ -591,6 +606,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindBloodType}
                             hasError={errors.bloodType}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.bloodType}</p>
@@ -603,6 +619,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindWeight}
                             hasError={errors.weight}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.weight}</p>
@@ -615,6 +632,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindHeight}
                             hasError={errors.height}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.height}</p>
@@ -630,6 +648,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             onChange={setOccupation}
                             hasError={errors.occupation}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.occupation}</p>
                     </div>
@@ -641,6 +660,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             onChange={setEducationAttainment}
                             hasError={errors.educationAttainment}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.educationAttainment}</p>
                     </div>
@@ -654,6 +674,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindContactNumber}
                             hasError={errors.contactNumber}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.contactNumber}</p>
@@ -666,6 +687,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindEmailAddress}
                             hasError={errors.emailAddress}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.emailAddress}</p>
@@ -681,6 +703,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindSpecialSkill}
                             hasError={errors.specialSkill}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.specialSkill}</p>
@@ -696,6 +719,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindEmergencyName}
                             hasError={errors.emergencyName}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.emergencyName}</p>
@@ -708,6 +732,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindEmergencyNumber}
                             hasError={errors.emergencyNumber}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.emergencyNumber}</p>
@@ -726,6 +751,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             onChange={e => setImage(e.target.value)}
                             hasError={errors.image}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         // required
                         />
                         <p className="form-error-message">{errors.image}</p>
@@ -741,6 +767,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             onChange={e => setApplicantSignature(e.target.value)}
                             hasError={errors.applicantSignature}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         // required
                         />
                         <p className="form-error-message">{errors.applicantSignature}</p>
@@ -756,6 +783,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindDateAccomplished}
                             hasError={errors.dateAccomplished}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.dateAccomplished}</p>
@@ -768,6 +796,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindDateRecruited}
                             hasError={errors.dateRecruited}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.dateRecruited}</p>
@@ -782,6 +811,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindRecruitingOfficer}
                             hasError={errors.recruitingOfficer}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.recruitingOfficer}</p>
@@ -794,6 +824,7 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             {...bindDateSigned}
                             hasError={errors.dateSigned}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.dateSigned}</p>
@@ -809,23 +840,26 @@ export default function Volunteer({ id = null }: { id?: number | null }) {
                             onChange={e => setOfficerSignature(e.target.value)}
                             hasError={errors.officerSignature}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         // required
                         />
                         <p className="form-error-message">{errors.officerSignature}</p>
                     </div> */}
                 </div>
 
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form >
     );

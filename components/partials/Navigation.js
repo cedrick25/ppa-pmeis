@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react"
 import cn from "classnames"
 import { useState } from "react"
 import ChevronRight from "./icons/ChevronRight"
+import { USER_ACCESS } from "../../utils/access"
 
 const Navigation = () => {
   const { data: session } = useSession()
@@ -50,7 +51,7 @@ const Navigation = () => {
       ),
       link: "/personnel",
       title: "Personnel",
-      roles: ["REGIONAL_DIRECTOR", "NATIONAL_DIRECTOR"],
+      roles: USER_ACCESS.PERSONNEL.VIEW,
     },
     {
       icon: (
@@ -71,7 +72,7 @@ const Navigation = () => {
       ),
       link: "/audit-trail",
       title: "Audit Trail",
-      roles: ["NATIONAL_DIRECTOR"],
+      roles: USER_ACCESS.AUDIT_TRAIL.VIEW,
     },
     {
       icon: (
@@ -92,6 +93,7 @@ const Navigation = () => {
       ),
       link: "/clients",
       title: "Clients",
+      roles: USER_ACCESS.CLIENTS.VIEW,
     },
     {
       icon: (
@@ -112,6 +114,7 @@ const Navigation = () => {
       ),
       link: "/session-activities",
       title: "Session Activities",
+      roles: USER_ACCESS.SESSION_ACTIVITIES.VIEW,
     },
     {
       icon: (
@@ -132,6 +135,11 @@ const Navigation = () => {
       ),
       link: "/restorative-justice",
       title: "Restorative Justice",
+      roles: [
+        ...USER_ACCESS.RJ_ACTIVITIES.VIEW,
+        ...USER_ACCESS.RJ_PROCESS_CONDUCTED.VIEW,
+        ...USER_ACCESS.RJ_RESTITUTIONS.VIEW,
+      ],
       children: [
         {
           icon: (
@@ -152,6 +160,7 @@ const Navigation = () => {
           ),
           link: "/processes-conducted",
           title: "Processes Conducted",
+          roles: USER_ACCESS.RJ_PROCESS_CONDUCTED.VIEW,
         },
         {
           icon: (
@@ -172,6 +181,7 @@ const Navigation = () => {
           ),
           link: "/activities-intervention",
           title: "Activities",
+          roles: USER_ACCESS.RJ_ACTIVITIES.VIEW,
         },
         {
           icon: (
@@ -192,6 +202,7 @@ const Navigation = () => {
           ),
           link: "/restitutions",
           title: "Restitutions",
+          roles: USER_ACCESS.RJ_RESTITUTIONS.VIEW,
         },
       ],
     },
@@ -220,6 +231,7 @@ const Navigation = () => {
       ),
       link: "/volunteerism",
       title: "Volunteerism",
+      roles: [...USER_ACCESS.VOLUNTEERS.VIEW],
       children: [
         // {
         //     icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 mr-3 opacity-60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -247,6 +259,7 @@ const Navigation = () => {
           ),
           link: "/volunteers",
           title: "Volunteers",
+          roles: USER_ACCESS.VOLUNTEERS.VIEW,
           // title: 'VPAs',
         },
         {
@@ -946,7 +959,7 @@ const Navigation = () => {
             //         session?.user?.roles &&
             //         Object.values(session.user.roles).indexOf(x) > -1
             //     )
-            item.roles.includes(session?.user?.roles?.role)
+            item.roles.includes(session?.userRole)
           : true) && (
           <Link
             href={!item.children ? item.link : "javascript:;"}

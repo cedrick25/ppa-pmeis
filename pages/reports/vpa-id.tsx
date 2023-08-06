@@ -20,12 +20,12 @@ export default function VpaId(props) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('')
 
     useEffect(() => {
-        if (session?.user?.roles?.role) {
-            if (!['NATIONAL_DIRECTOR', 'CSD'].includes(session?.user?.roles?.role)) {
-                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+        if (session?.userRole) {
+            if (!['NATIONAL_DIRECTOR', 'CSD'].includes(session?.userRole)) {
+                setRegion({ value: session?.regionId, label: session?.regionId });
 
-                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
-                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                if (!session?.hasFieldOfficeDropdown) {
+                    setFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
                 }
             }
         }
@@ -96,10 +96,10 @@ export default function VpaId(props) {
             <h1 className="page-title">VPA ID</h1>
 
             <form action="" onSubmit={onFormSubmit}>
-                <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+                <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                     <div className="md:flex md:space-x-5">
                         {session?.user?.roles &&
-                            ['NATIONAL_DIRECTOR', 'CSD'].includes(session?.user?.roles?.role) && (
+                            ['NATIONAL_DIRECTOR', 'CSD'].includes(session?.userRole) && (
                                 <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                                     <label htmlFor="region" className="font-semibold text-gray-500">
                                         Region
@@ -117,10 +117,10 @@ export default function VpaId(props) {
                                 </div>
                             )}
                         {session?.user?.roles &&
-                            ['NATIONAL_DIRECTOR', 'CSD', 'REGIONAL_DIRECTOR'].includes(session?.user?.roles?.role) && (
+                            ['NATIONAL_DIRECTOR', 'CSD', 'REGIONAL_DIRECTOR'].includes(session?.userRole) && (
                                 <div
                                     className={cn('w-full  flex flex-col space-y-2 mt-3', {
-                                        'md:w-1/2': session?.user?.roles && ['NATIONAL_DIRECTOR', 'CSD'].includes(session?.user?.roles?.role)
+                                        'md:w-1/2': session?.user?.roles && ['NATIONAL_DIRECTOR', 'CSD'].includes(session?.userRole)
                                     }
                                     )}
                                 >

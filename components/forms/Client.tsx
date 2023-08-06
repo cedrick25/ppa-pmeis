@@ -17,7 +17,7 @@ import { validate } from '../../utils/validation';
 import { getAge } from '../../utils/date';
 import dayjs from 'dayjs';
 
-export default function Client({ id = null }) {
+export default function Client({ id = null, viewOnly = false }) {
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -42,12 +42,12 @@ export default function Client({ id = null }) {
     // const { value: clientRemarks, setValue: setClientRemarks } = useInput('');
 
     useEffect(() => {
-        if (session?.user?.roles?.role) {
-            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
-                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+        if (session?.userRole) {
+            if (!session?.hasRegionDropdown) {
+                setRegion({ value: session?.regionId, label: session?.regionId });
 
-                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
-                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                if (!session?.hasFieldOfficeDropdown) {
+                    setFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
                 }
             }
         }
@@ -215,7 +215,7 @@ export default function Client({ id = null }) {
 
     return (
         <form action="" onSubmit={onFormSubmit}>
-            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+            <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                 {
                     message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
                         {
@@ -236,6 +236,7 @@ export default function Client({ id = null }) {
                             hasError={errors.firstName}
                             placeholder="Juan"
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.firstName}</p>
@@ -249,6 +250,7 @@ export default function Client({ id = null }) {
                             hasError={errors.lastName}
                             placeholder="Cruz"
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.lastName}</p>
@@ -264,6 +266,7 @@ export default function Client({ id = null }) {
                             hasError={errors.middleName}
                             placeholder="Dela"
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.middleName}</p>
                     </div>
@@ -276,6 +279,7 @@ export default function Client({ id = null }) {
                             hasError={errors.suffix}
                             placeholder="Sr."
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.suffix}</p>
                     </div>
@@ -304,6 +308,7 @@ export default function Client({ id = null }) {
                             }}
                             hasError={errors.dateOfBirth}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.dateOfBirth}</p>
@@ -316,6 +321,7 @@ export default function Client({ id = null }) {
                             onChange={setGender}
                             hasError={errors.gender}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.gender}</p>
                     </div>
@@ -329,6 +335,7 @@ export default function Client({ id = null }) {
                             onChange={setSeniorCitizen}
                             hasError={errors.seniorCitizen}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             isDisabled={true}
                             className="hidden"
                         />
@@ -343,13 +350,14 @@ export default function Client({ id = null }) {
                             onChange={setPwd}
                             hasError={errors.pwd}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.pwd}</p>
                     </div>
                 </div>
                 <div className="md:flex md:space-x-5">
                     {
-                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
+                        session?.hasRegionDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -361,12 +369,13 @@ export default function Client({ id = null }) {
                                 }}
                                 hasError={errors.region}
                                 isLoading={isLoading}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
                     }
                     {
-                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
+                        session?.hasFieldOfficeDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
@@ -375,7 +384,7 @@ export default function Client({ id = null }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                                 isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
@@ -391,6 +400,7 @@ export default function Client({ id = null }) {
                             onChange={setClientType}
                             hasError={errors.clientType}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.clientType}</p>
                     </div>
@@ -402,6 +412,7 @@ export default function Client({ id = null }) {
                             onChange={setOffenseCategory}
                             hasError={errors.offenseCategory}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.offenseCategory}</p>
                     </div>
@@ -415,6 +426,7 @@ export default function Client({ id = null }) {
                             {...bindSupervisionStart}
                             hasError={errors.supervisionStart}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.supervisionStart}</p>
@@ -427,6 +439,7 @@ export default function Client({ id = null }) {
                             {...bindSupervisionEnd}
                             hasError={errors.supervisionEnd}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.supervisionEnd}</p>
@@ -441,22 +454,25 @@ export default function Client({ id = null }) {
                             onChange={setClientRemarks}
                             hasError={errors.clientRemarks}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.clientRemarks}</p>
                     </div>
                 </div> */}
 
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );

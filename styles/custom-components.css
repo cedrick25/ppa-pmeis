@@ -76,7 +76,8 @@
     }
 
     .table-controls {
-        @apply flex space-x-3 justify-end;
+        /* @apply flex space-x-3 justify-end; */
+        @apply flex justify-end;
     }
 
     /* Custom Dropdown */

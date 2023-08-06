@@ -12,10 +12,13 @@ import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
 import DeleteLink from '../../components/partials/DeleteLink';
 import EditLink from '../../components/partials/EditLink';
-import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
+import { USER_ACCESS } from '../../utils/access';
+import { useSession } from 'next-auth/react';
+import ViewLink from '../../components/partials/ViewLink';
 
 export default function ProcessesConducted(props) {
+    const { data: session } = useSession();
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
@@ -42,38 +45,8 @@ export default function ProcessesConducted(props) {
         },
     );
 
-    // Delete confirmation modal
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
-    const [errors, setErrors] = useState('');
-
-    const showConfirmation = id => {
-        setId(id);
-        setModalState('CONFIRM');
-        setIsModalVisible(true);
-    };
-
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/conduct-process/delete/${id}`), {
-        onSuccess: res => {
-            if (!res.data.errors) {
-                setModalState('SUCCESS');
-                refetch();
-            } else {
-                setModalState('ERROR');
-                setErrors(res.data.message);
-            }
-        },
-        // onError: error => {
-        //     const { message } = error.response.data;
-
-        //     setModalState('ERROR');
-        //     setErrors(message);
-        // },
-    });
-
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.RJ_PROCESS_CONDUCTED.VIEW}>
             <h1 className="page-title">Processes Conducted (RJ I.B.1)</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
@@ -82,10 +55,12 @@ export default function ProcessesConducted(props) {
                     // onChange={e => handleSearchInput(e, setQuery)}
                     placeholder="Search Sessions"
                 />
-
-                <Link href="/processes-conducted/create" passHref>
-                    <CreateButton>New Process</CreateButton>
-                </Link>
+                {
+                    USER_ACCESS.RJ_PROCESS_CONDUCTED.CREATE.includes(session?.userRole) &&
+                    <Link href="/processes-conducted/create" passHref>
+                        <CreateButton>New Process</CreateButton>
+                    </Link>
+                }
             </div>
 
             {
@@ -124,19 +99,41 @@ export default function ProcessesConducted(props) {
                                                             <td className="table-data whitespace-normal">{dayjs(rjpDate).format('MMM DD, YYYY')}</td>
                                                             <td className="table-data whitespace-normal">{createdBy}</td>
                                                             <td className="table-data table-controls">
-                                                                <Link
-                                                                    href={{
-                                                                        pathname: '/processes-conducted/[id]',
-                                                                        query: { id: rjConductProcessId },
-                                                                    }}
-                                                                    passHref
-                                                                >
-                                                                    <EditLink className="text-xs uppercase" />
-                                                                </Link>
-                                                                <DeleteLink
-                                                                    onClick={() => showConfirmation(rjConductProcessId)}
-                                                                    className="text-xs uppercase"
-                                                                />
+                                                                {
+
+                                                                    USER_ACCESS.RJ_PROCESS_CONDUCTED.VIEW.includes(session?.userRole) && <Link
+                                                                        href={{
+                                                                            pathname: '/processes-conducted/[id]/view',
+                                                                            query: { id: rjConductProcessId },
+                                                                        }}
+                                                                    >
+                                                                        <ViewLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                }
+                                                                {
+
+                                                                    USER_ACCESS.RJ_PROCESS_CONDUCTED.UPDATE.includes(session?.userRole) &&
+                                                                    <Link
+                                                                        href={{
+                                                                            pathname: '/processes-conducted/[id]/edit',
+                                                                            query: { id: rjConductProcessId },
+                                                                        }}
+                                                                    >
+
+                                                                        <EditLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                }
+                                                                {
+
+                                                                    USER_ACCESS.RJ_PROCESS_CONDUCTED.DELETE.includes(session?.userRole) &&
+                                                                    <DeleteLink
+                                                                        className="text-xs uppercase"
+                                                                        url={`/api/rj/conduct-process/delete/${rjConductProcessId}`}
+                                                                        confirmationContent="Are you sure you want to delete this Process?"
+                                                                        successContent="Process has been deleted."
+                                                                        callback={refetch}
+                                                                    />
+                                                                }
                                                             </td>
                                                         </tr>
                                                     );
@@ -157,16 +154,6 @@ export default function ProcessesConducted(props) {
                             </>
                         )
             }
-
-            <ConfirmationModal
-                modalState={modalState}
-                visible={isModalVisible}
-                onConfirm={() => deleteRow.mutate()}
-                onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Process?"
-                successContent="Process has been deleted."
-                errorContent={errors}
-            />
         </ProtectedRoute>
     );
 }

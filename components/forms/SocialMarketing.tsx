@@ -77,12 +77,12 @@ export default function SocialMarketing({ id = null, type }) {
     }
 
     useEffect(() => {
-        if (session?.user?.roles?.role) {
-            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
-                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+        if (session?.userRole) {
+            if (!session?.hasRegionDropdown) {
+                setRegion({ value: session?.regionId, label: session?.regionId });
 
-                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
-                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                if (!session?.hasFieldOfficeDropdown) {
+                    setFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
                 }
             }
         }
@@ -239,7 +239,7 @@ export default function SocialMarketing({ id = null, type }) {
 
     return (
         <form action="" onSubmit={onFormSubmit}>
-            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+            <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                 {
                     message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
                         {
@@ -252,7 +252,7 @@ export default function SocialMarketing({ id = null, type }) {
 
                 <div className="md:flex md:space-x-5">
                     {
-                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
+                        session?.hasRegionDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -269,7 +269,7 @@ export default function SocialMarketing({ id = null, type }) {
                     }
 
                     {
-                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
+                        session?.hasFieldOfficeDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown

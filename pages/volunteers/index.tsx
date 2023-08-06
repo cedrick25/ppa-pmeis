@@ -12,15 +12,17 @@ import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import DeleteLink from '../../components/partials/DeleteLink';
 import EditLink from '../../components/partials/EditLink';
-import ConfirmationModal from '../../components/partials/ConfirmationModal';
+// import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Modal from '../../components/partials/Modal';
 import Button from '../../components/partials/Button';
 // import Input from '../../components/partials/Input';
 import Pagination from '../../components/partials/Pagination';
-import { alertIcon } from '../../components/partials/Alert';
+// import { alertIcon } from '../../components/partials/Alert';
 import { validate } from '../../utils/validation'
 import CreateButton from '../../components/partials/CreateButton';
 import cn from 'classnames';
+import { USER_ACCESS } from '../../utils/access';
+import ViewLink from '../../components/partials/ViewLink';
 
 export default function Volunteers(props) {
     const { data: session } = useSession();
@@ -52,39 +54,21 @@ export default function Volunteers(props) {
     );
 
     // Delete confirmation modal
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
     const [reason, setReason] = useState();
     const [dateIndorsed, setDateIndorsed] = useState();
     const [statusList, setStatusList] = useState([])
 
     const [errors, setErrors] = useState('');
+    const [id, setId] = useState('');
 
-    const [isWarningVisible, setIsWarningVisible] = useState(false);
+    // const [isWarningVisible, setIsWarningVisible] = useState(false);
     const [isOperationVisible, setIsOperationVisible] = useState(false);
-    const [isIdVisible, setIsIdVisible] = useState(false);
+    // const [isIdVisible, setIsIdVisible] = useState(false);
     // const [isCertificateVisible, setIsCertificateVisible] = useState(false);
 
-    const showConfirmation = id => {
-        setId(id);
-        setModalState('CONFIRM');
-        setIsModalVisible(true);
-    };
-
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/delete/${id}`), {
-        onSuccess: res => {
-            if (!res.data.errors) {
-                setModalState('SUCCESS');
-                refetch();
-            } else {
-                setModalState('ERROR');
-                setErrors(res.data.message);
-            }
-        },
-    });
-
     const updateStatus = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/update-volunteer-status`, data));
+
+    const renewEarly = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/volunteer/update-date-appointed/${data.id}`));
 
     const createOperation = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/operations/create`, data), {
         onSuccess: () => {
@@ -213,11 +197,15 @@ export default function Volunteers(props) {
 
     useEffect(() => {
         if (session?.user?.roles) {
-            const visibleToAll = [
+            let visibleToAll = [
                 'APPOINTED',
                 'DROPPED',
-                'EXPIRING',
+                // 'EXPIRING',
             ]
+
+            if (USER_ACCESS.VOLUNTEERS.EXPIRING.includes(session?.userRole)) {
+                visibleToAll = [...visibleToAll, 'EXPIRING']
+            }
 
             if (session.user.roles.role !== 'NATIONAL_DIRECTOR') {
                 if (session.user.roles.role !== 'CSD') {
@@ -258,7 +246,7 @@ export default function Volunteers(props) {
     }, [session]);
 
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.VOLUNTEERS.VIEW}>
             <h1 className="page-title">Volunteers (I.C.1 - I.C.2)</h1>
             <div className="flex justify-between pb-5">
                 {/* <SearchBox
@@ -282,7 +270,7 @@ export default function Volunteers(props) {
                 </div>
 
                 {
-                    vpaStatus === 'APPLICANT' &&
+                    (vpaStatus === 'APPLICANT' && USER_ACCESS.VOLUNTEERS.CREATE.includes(session?.userRole)) &&
                     <Link href="/volunteers/create">
                         <CreateButton>Add Applicant</CreateButton>
                     </Link>
@@ -349,7 +337,19 @@ export default function Volunteers(props) {
                                                             {/* <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td> */}
                                                             <td className="table-data table-controls">
                                                                 {
-                                                                    vpaStatus === 'APPLICANT' &&
+
+                                                                    USER_ACCESS.VOLUNTEERS.VIEW.includes(session?.userRole) &&
+                                                                    <Link
+                                                                        href={{
+                                                                            pathname: '/volunteers/[id]/view',
+                                                                            query: { id: volunteer_id },
+                                                                        }}
+                                                                    >
+                                                                        <ViewLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                }
+                                                                {
+                                                                    (vpaStatus === 'APPLICANT' && USER_ACCESS.VOLUNTEERS.MARK_AS_COMPLETE.includes(session?.userRole)) &&
                                                                     <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
                                                                         onClick={() => changeStatus(+volunteer_id, 'COMPLETED')}
                                                                     >
@@ -360,21 +360,29 @@ export default function Volunteers(props) {
                                                                 {
                                                                     vpaStatus === 'COMPLETED' &&
                                                                     <>
-                                                                        <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
-                                                                            onClick={() => changeStatus(+volunteer_id, 'APPLICANT')}
-                                                                        >
-                                                                            Mark as Incomplete
-                                                                        </Button>
-                                                                        <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
-                                                                            onClick={() => changeStatus(+volunteer_id, 'ENDORSED')}
-                                                                        >
-                                                                            Endorse
-                                                                        </Button>
+                                                                        {
+
+                                                                            USER_ACCESS.VOLUNTEERS.MARK_AS_INCOMPLETE.includes(session?.userRole) &&
+                                                                            <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
+                                                                                onClick={() => changeStatus(+volunteer_id, 'APPLICANT')}
+                                                                            >
+                                                                                Mark as Incomplete
+                                                                            </Button>
+                                                                        }
+                                                                        {
+
+                                                                            USER_ACCESS.VOLUNTEERS.ENDORSE.includes(session?.userRole) &&
+                                                                            <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
+                                                                                onClick={() => changeStatus(+volunteer_id, 'ENDORSED')}
+                                                                            >
+                                                                                Endorse
+                                                                            </Button>
+                                                                        }
                                                                     </>
                                                                 }
 
                                                                 {
-                                                                    vpaStatus === 'ENDORSED' &&
+                                                                    (vpaStatus === 'ENDORSED' && USER_ACCESS.VOLUNTEERS.APPOINT.includes(session?.userRole)) &&
                                                                     <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
                                                                         onClick={() => changeStatus(+volunteer_id, 'APPOINTED')}
                                                                     >
@@ -383,7 +391,7 @@ export default function Volunteers(props) {
                                                                 }
 
                                                                 {
-                                                                    (['APPOINTED', 'DROPPED', 'EXPIRING'].includes(vpaStatus))
+                                                                    (['APPOINTED', 'DROPPED', 'EXPIRING'].includes(vpaStatus) && USER_ACCESS.VOLUNTEERS.DOWNLOAD_CERT.includes(session?.userRole))
                                                                     &&
                                                                     (
                                                                         <>
@@ -417,7 +425,7 @@ export default function Volunteers(props) {
                                                                         </>
                                                                     )}
                                                                 {
-                                                                    (['APPOINTED', 'EXPIRING'].includes(vpaStatus))
+                                                                    (['APPOINTED', 'EXPIRING'].includes(vpaStatus) && USER_ACCESS.VOLUNTEERS.DROP.includes(session?.userRole))
                                                                     &&
                                                                     (
                                                                         <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
@@ -436,20 +444,42 @@ export default function Volunteers(props) {
                                                                 }
 
                                                                 {
+                                                                    (vpaStatus === 'EXPIRING' && USER_ACCESS.VOLUNTEERS.EXPIRING.includes(session?.userRole))
+                                                                    &&
+                                                                    (
+                                                                        <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
+                                                                            onClick={() => renewEarly.mutate({ id: volunteer_id })}
+                                                                        >
+                                                                            RENEW EARLY
+                                                                        </Button>
+                                                                    )
+                                                                }
+
+
+                                                                {
                                                                     vpaStatus === 'APPLICANT' &&
                                                                     <>
-                                                                        <Link
-                                                                            href={{
-                                                                                pathname: '/volunteers/[id]',
-                                                                                query: { id: volunteer_id },
-                                                                            }}
-                                                                        >
-                                                                            <EditLink className="text-xs uppercase" />
-                                                                        </Link>
-                                                                        <DeleteLink
-                                                                            onClick={() => showConfirmation(volunteer_id)}
-                                                                            className="text-xs uppercase"
-                                                                        />
+                                                                        {
+                                                                            USER_ACCESS.VOLUNTEERS.UPDATE.includes(session?.userRole) &&
+                                                                            <Link
+                                                                                href={{
+                                                                                    pathname: '/volunteers/[id]/edit',
+                                                                                    query: { id: volunteer_id },
+                                                                                }}
+                                                                            >
+                                                                                <EditLink className="text-xs uppercase" />
+                                                                            </Link>
+                                                                        }
+                                                                        {
+                                                                            USER_ACCESS.VOLUNTEERS.DELETE.includes(session?.userRole) &&
+                                                                            <DeleteLink
+                                                                                className="text-xs uppercase"
+                                                                                url={`/api/tc/volunteer/delete/${volunteer_id}`}
+                                                                                confirmationContent="Are you sure you want to delete this Volunteer?"
+                                                                                successContent="Volunteer has been deleted."
+                                                                                callback={refetch}
+                                                                            />
+                                                                        }
                                                                     </>
                                                                 }
                                                             </td>
@@ -473,17 +503,7 @@ export default function Volunteers(props) {
                         )
             }
 
-            <ConfirmationModal
-                modalState={modalState}
-                visible={isModalVisible}
-                onConfirm={() => deleteRow.mutate()}
-                onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Volunteer?"
-                successContent="Volunteer has been deleted."
-                errorContent={errors}
-            />
-
-            <Modal
+            {/* <Modal
                 visible={isWarningVisible}
                 onClose={() => setIsWarningVisible(false)}
             >
@@ -494,7 +514,7 @@ export default function Volunteers(props) {
                     <div className="text-3xl font-semibold">An Error Occurred</div>
                     <div className="mt-3 mb-7">Please try again later.</div>
                 </div>
-            </Modal>
+            </Modal> */}
 
             <Modal
                 title="Drop VPA"

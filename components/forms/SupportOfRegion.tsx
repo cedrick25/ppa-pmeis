@@ -42,13 +42,13 @@ export default function SupportOfRegion({ id = null }) {
     useEffect(() => {
         if (session?.user?.roles) {
             if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
-                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
-                setDefaultRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+                setRegion({ value: session?.regionId, label: session?.regionId });
+                setDefaultRegion({ value: session?.regionId, label: session?.regionId });
             }
 
             if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
-                setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
-                setDefaultFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                setFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
+                setDefaultFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
             }
         }
     }, [session]);
@@ -189,7 +189,7 @@ export default function SupportOfRegion({ id = null }) {
 
     return (
         <form action="" onSubmit={onFormSubmit}>
-            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+            <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                 {
                     message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
                         {
@@ -202,7 +202,7 @@ export default function SupportOfRegion({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     {
-                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
+                        session?.hasRegionDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -219,7 +219,7 @@ export default function SupportOfRegion({ id = null }) {
                     }
 
                     {
-                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
+                        session?.hasFieldOfficeDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown

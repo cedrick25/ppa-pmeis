@@ -1,7 +1,10 @@
 import axios from 'axios';
-import { useState, useEffect } from 'react';
+import {
+    useState,
+    // useEffect 
+} from 'react';
 import { useMutation, useQuery } from 'react-query';
-import { useSession } from 'next-auth/react';
+// import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
@@ -17,9 +20,9 @@ import { validate } from '../../utils/validation';
 import { getAge } from '../../utils/date';
 import dayjs from 'dayjs'
 
-export default function Personnel({ id = null }) {
+export default function Personnel({ id = null, viewOnly = false }) {
     const router = useRouter();
-    const { data: session } = useSession();
+    // const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
@@ -30,11 +33,11 @@ export default function Personnel({ id = null }) {
     const { value: middleName, setValue: setMiddleName, bind: bindMiddleName, reset: resetMiddleName } = useInput('');
     const { value: suffix, setValue: setSuffix, bind: bindSuffix, reset: resetSuffix } = useInput('');
     const { value: dateOfBirth, setValue: setDateOfBirth, reset: resetDateOfBirth } = useInput('');
-    const { value: gender, setValue: setGender, reset: resetGender } = useInput('');
-    const { value: region, setValue: setRegion, reset: resetRegion } = useInput('');
-    const { value: fieldOffice, setValue: setFieldOffice, reset: resetFieldOffice } = useInput('');
-    const { value: userType, setValue: setUserType, reset: resetUserType } = useInput('');
-    const { value: position, setValue: setPosition, reset: resetPosition } = useInput('');
+    const { value: gender, setValue: setGender } = useInput('');
+    const { value: region, setValue: setRegion } = useInput('');
+    const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
+    const { value: userType, setValue: setUserType } = useInput('');
+    const { value: position, setValue: setPosition } = useInput('');
     const { value: seniorCitizen, setValue: setSeniorCitizen, reset: resetSeniorCitizen } = useInput('');
     const { value: pwd, setValue: setPwd, reset: resetPwd } = useInput('');
     const { value: emailAddress, bind: bindEmailAddress, setValue: setEmailAddress, reset: resetEmailAddress } = useInput('');
@@ -42,12 +45,12 @@ export default function Personnel({ id = null }) {
     const { value: password, bind: bindPassword, reset: resetPassword } = useInput('');
     const { value: passwordConfirmation, bind: bindPasswordConfirmation, reset: resetPasswordConfirmation } = useInput('');
 
-    useEffect(() => {
-        if (session?.user?.roles && !Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
-            setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
-            setUserType({ value: 'FO', label: 'Field Officer' });
-        }
-    }, [session]);
+    // useEffect(() => {
+    //     if (session?.user?.roles && !Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+    //         setRegion({ value: session?.regionId, label: session?.regionId });
+    //         setUserType({ value: 'FIELD_OFFICER', label: 'Field Officer' });
+    //     }
+    // }, [session]);
 
     const {
         isLoading,
@@ -55,37 +58,41 @@ export default function Personnel({ id = null }) {
         enabled: !!id,
         // retry: false,
         onSuccess: response => {
-            const {
-                first_name,
-                middle_name,
-                last_name,
-                user_type,
-                email_address,
-                contact_number,
-                position_id,
-                suffix,
-                gender,
-                date_of_birth,
-                is_senior_citizen,
-                is_pwd,
-                field_office_id,
-                region_id,
-            } = response.data.data;
+            if (!response.data.data) {
+                router.push('/personnel')
+            } else {
+                const {
+                    first_name,
+                    middle_name,
+                    last_name,
+                    user_type,
+                    email_address,
+                    contact_number,
+                    position_id,
+                    suffix,
+                    gender,
+                    date_of_birth,
+                    is_senior_citizen,
+                    is_pwd,
+                    field_office_id,
+                    region_id,
+                } = response.data.data;
 
-            setFirstName(first_name);
-            setMiddleName(middle_name);
-            setLastName(last_name);
-            setUserType(user_type);
-            setEmailAddress(email_address);
-            setContactNumber(contact_number);
-            setPosition(position_id);
-            setSuffix(suffix);
-            setDateOfBirth(dayjs(date_of_birth).format('YYYY-MM-DD'));
-            setGender(gender);
-            setRegion(region_id);
-            setFieldOffice(field_office_id);
-            setSeniorCitizen(!!parseInt(is_senior_citizen));
-            setPwd(is_pwd);
+                setFirstName(first_name);
+                setMiddleName(middle_name);
+                setLastName(last_name);
+                setUserType(user_type);
+                setEmailAddress(email_address);
+                setContactNumber(contact_number);
+                setPosition(position_id);
+                setSuffix(suffix);
+                setDateOfBirth(dayjs(date_of_birth).format('YYYY-MM-DD'));
+                setGender(gender);
+                setRegion(region_id);
+                setFieldOffice(field_office_id);
+                setSeniorCitizen(!!parseInt(is_senior_citizen));
+                setPwd(is_pwd);
+            }
         },
         onError: () => router.push('/personnel'),
     });
@@ -208,7 +215,7 @@ export default function Personnel({ id = null }) {
 
     return (
         <form action="" onSubmit={onFormSubmit}>
-            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+            <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                 {
                     message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
                         {
@@ -229,6 +236,7 @@ export default function Personnel({ id = null }) {
                             hasError={errors.firstName}
                             placeholder="Juan"
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.firstName}</p>
@@ -242,6 +250,7 @@ export default function Personnel({ id = null }) {
                             hasError={errors.lastName}
                             placeholder="Cruz"
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.lastName}</p>
@@ -257,6 +266,7 @@ export default function Personnel({ id = null }) {
                             hasError={errors.middleName}
                             placeholder="Dela"
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.middleName}</p>
                     </div>
@@ -269,6 +279,7 @@ export default function Personnel({ id = null }) {
                             hasError={errors.suffix}
                             placeholder="Sr."
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.suffix}</p>
                     </div>
@@ -297,6 +308,7 @@ export default function Personnel({ id = null }) {
                             }}
                             hasError={errors.dateOfBirth}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.dateOfBirth}</p>
@@ -309,6 +321,7 @@ export default function Personnel({ id = null }) {
                             onChange={setGender}
                             hasError={errors.gender}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.gender}</p>
                     </div>
@@ -322,6 +335,7 @@ export default function Personnel({ id = null }) {
                             onChange={setPosition}
                             hasError={errors.position}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.position}</p>
                     </div>
@@ -333,13 +347,15 @@ export default function Personnel({ id = null }) {
                             onChange={setPwd}
                             hasError={errors.pwd}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.pwd}</p>
                     </div>
                 </div>
+                {/* {
+                    session?.hasRegionDropdown */}
                 {
-                    session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
-                    && <div className="md:flex md:space-x-5">
+                    <div className="md:flex md:space-x-5">
                         <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="user_type" className="font-semibold text-gray-500">User Type</label>
                             <UserTypeDropdown
@@ -348,6 +364,7 @@ export default function Personnel({ id = null }) {
                                 onChange={setUserType}
                                 hasError={errors.userType}
                                 isLoading={isLoading}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.userType}</p>
                         </div>
@@ -362,14 +379,17 @@ export default function Personnel({ id = null }) {
                                 }}
                                 hasError={errors.region}
                                 isLoading={isLoading}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
                     </div>
                 }
+                {/* {
+                    (userType && (typeof userType === 'object' ? userType.value : userType)) === 'FIELD_OFFICER'
+                    && <div className="md:flex md:space-x-5"> */}
                 {
-                    (userType && (typeof userType === 'object' ? userType.value : userType)) === 'FO'
-                    && <div className="md:flex md:space-x-5">
+                    <div className="md:flex md:space-x-5">
                         {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="senior_citizen" className="font-semibold text-gray-500">Senior Citizen</label>
                         <BooleanDropdown
@@ -378,6 +398,7 @@ export default function Personnel({ id = null }) {
                             onChange={setSeniorCitizen}
                             hasError={errors.seniorCitizen}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             isDisabled={true}
                         />
                         <p className="form-error-message">{errors.seniorCitizen}</p>
@@ -391,7 +412,7 @@ export default function Personnel({ id = null }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                                 isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
@@ -409,6 +430,7 @@ export default function Personnel({ id = null }) {
                             hasError={errors.emailAddress}
                             placeholder="user@probation.gov.ph"
                             isLoading={isLoading}
+                            disabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.emailAddress}</p>
@@ -426,50 +448,57 @@ export default function Personnel({ id = null }) {
                             pattern="[0][9][0-9]{9}"
                             title="Please enter a valid mobile number e.g. 09123456789"
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.contactNumber}</p>
                     </div>
                 </div>
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="password" className="font-semibold text-gray-500">Password</label>
-                        <Input
-                            type="password"
-                            id="password"
-                            {...bindPassword}
-                            hasError={errors.password}
-                            placeholder="********"
-                            isLoading={isLoading}
-                            required={!id}
-                        />
-                        <p className="form-error-message">{errors.password}</p>
-                    </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="password_confirmation" className="font-semibold text-gray-500">Confirm Password</label>
-                        <Input
-                            type="password"
-                            id="password_confirmation"
-                            {...bindPasswordConfirmation}
-                            hasError={errors.passwordConfirmation}
-                            placeholder="********"
-                            isLoading={isLoading}
-                            required={!id}
-                        />
-                        <p className="form-error-message">{errors.passwordConfirmation}</p>
-                    </div>
-                </div>
+                {!viewOnly &&
+                    <>
+                        <div className="md:flex md:space-x-5">
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="password" className="font-semibold text-gray-500">Password</label>
+                                <Input
+                                    type="password"
+                                    id="password"
+                                    {...bindPassword}
+                                    hasError={errors.password}
+                                    placeholder="********"
+                                    isLoading={isLoading}
+                                    disabled={viewOnly}
+                                    required={!id}
+                                />
+                                <p className="form-error-message">{errors.password}</p>
+                            </div>
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="password_confirmation" className="font-semibold text-gray-500">Confirm Password</label>
+                                <Input
+                                    type="password"
+                                    id="password_confirmation"
+                                    {...bindPasswordConfirmation}
+                                    hasError={errors.passwordConfirmation}
+                                    placeholder="********"
+                                    isLoading={isLoading}
+                                    disabled={viewOnly}
+                                    required={!id}
+                                />
+                                <p className="form-error-message">{errors.passwordConfirmation}</p>
+                            </div>
+                        </div>
 
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
-                    </div>
-                </div>
+                        <div className="md:flex md:space-x-5 justify-end">
+                            <div className="w-full md:w-4/12 lg:w-3/12">
+                                <Button
+                                    type="submit"
+                                    className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                    onClick={() => setMessage('')}
+                                >
+                                    {id ? 'Update' : 'Create'}
+                                </Button>
+                            </div>
+                        </div>
+                    </>
+                }
             </div>
         </form >
     );

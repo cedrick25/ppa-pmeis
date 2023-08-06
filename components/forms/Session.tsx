@@ -28,7 +28,7 @@ import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import dayjs from 'dayjs';
 
-export default function Session({ id = null }) {
+export default function Session({ id = null, viewOnly = false }) {
     const isUpdating = !!id
     const router = useRouter();
     const { data: session } = useSession();
@@ -160,12 +160,12 @@ export default function Session({ id = null }) {
     }
 
     useEffect(() => {
-        if (session?.user?.roles?.role) {
-            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
-                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+        if (session?.userRole) {
+            if (!session?.hasRegionDropdown) {
+                setRegion({ value: session?.regionId, label: session?.regionId });
 
-                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
-                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                if (!session?.hasFieldOfficeDropdown) {
+                    setFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
                 }
             }
         }
@@ -336,7 +336,7 @@ export default function Session({ id = null }) {
             attendees,
             absentees,
             facilitators,
-            createdBy: session?.user?.roles?.user_id,
+            createdBy: session?.userId,
         };
 
         const validationConfig = [
@@ -444,7 +444,7 @@ export default function Session({ id = null }) {
 
     return (
         <form action="" onSubmit={onFormSubmit}>
-            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+            <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                 {
                     message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
                         {
@@ -457,7 +457,7 @@ export default function Session({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     {
-                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
+                        session?.hasRegionDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -469,13 +469,14 @@ export default function Session({ id = null }) {
                                 }}
                                 hasError={errors.region}
                                 isLoading={isLoading}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
                     }
 
                     {
-                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
+                        session?.hasFieldOfficeDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
@@ -488,7 +489,7 @@ export default function Session({ id = null }) {
                                     setAbsentees([])
                                 }}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                                 isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
@@ -509,6 +510,7 @@ export default function Session({ id = null }) {
                             }}
                             hasError={errors.phase}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.phase}</p>
                     </div>
@@ -520,6 +522,7 @@ export default function Session({ id = null }) {
                             {...bindBatch}
                             hasError={errors.batch}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.batch}</p>
                     </div>
@@ -534,6 +537,7 @@ export default function Session({ id = null }) {
                             onChange={setVenue}
                             hasError={errors.venue}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.venue}</p>
                     </div>
@@ -547,6 +551,7 @@ export default function Session({ id = null }) {
                             {...bindDate}
                             hasError={errors.date}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
@@ -558,6 +563,7 @@ export default function Session({ id = null }) {
                             onChange={setPeriod}
                             hasError={errors.period}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.period}</p>
                     </div>
@@ -571,6 +577,7 @@ export default function Session({ id = null }) {
                             onChange={setSessionType}
                             hasError={errors.sessionType}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.sessionType}</p>
                     </div>
@@ -582,6 +589,7 @@ export default function Session({ id = null }) {
                             {...bindFsgNumber}
                             hasError={errors.fsgNumber}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.fsgNumber}</p>
                     </div>
@@ -597,6 +605,7 @@ export default function Session({ id = null }) {
                             }}
                             hasError={errors.remarks}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.remarks}</p>
                     </div> */}
@@ -613,6 +622,7 @@ export default function Session({ id = null }) {
                                 {...bindTreesPlanted}
                                 hasError={errors.treesPlanted}
                                 isLoading={isLoading}
+                                disabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.treesPlanted}</p>
                         </div>
@@ -626,7 +636,7 @@ export default function Session({ id = null }) {
                                 <div className="flex justify-between items-center pb-3">
                                     <div className="font-semibold text-gray-700 uppercase">Activities ({attendees?.length})</div>
                                     {
-                                        (activities?.length) < MAX_ACTIVITIES
+                                        (activities?.length < MAX_ACTIVITIES && !viewOnly)
                                         && <Button
                                             className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                             onClick={() => setActivities([...activities, activity])}
@@ -659,6 +669,7 @@ export default function Session({ id = null }) {
                                                                 }}
                                                                 hasError={errors[`sessionActivity${i}`]}
                                                                 isLoading={isLoading}
+                                                                isDisabled={viewOnly}
                                                             />
                                                             <p className="form-error-message">{errors[`sessionActivity${i}`]}</p>
                                                         </div>
@@ -672,12 +683,13 @@ export default function Session({ id = null }) {
                                                                 }}
                                                                 hasError={errors[`treatmentCategory${i}`]}
                                                                 isLoading={isLoading}
+                                                                disabled={viewOnly}
                                                                 isDisabled={!isSpecialActivity}
                                                             />
                                                             <p className="form-error-message">{errors[`treatmentCategory${i}`]}</p>
                                                         </div>
                                                         {
-                                                            activities.length > 1
+                                                            (activities.length > 1 && !viewOnly)
                                                             && <div className="flex justify-end">
                                                                 <Button
                                                                     className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -704,6 +716,7 @@ export default function Session({ id = null }) {
                                                                                 id={`${act.value}${i}`}
                                                                                 name={`${act.value}${i}`}
                                                                                 checked={activities[i]['relatedActivities'][act.value]}
+                                                                                disabled={viewOnly}
                                                                                 onChange={e => {
                                                                                     console.log(activities[i]['relatedActivities'])
                                                                                     console.log(!RELATED_ACTIVITIES[act.value])
@@ -735,7 +748,7 @@ export default function Session({ id = null }) {
 
 
                                                         {
-                                                            activities.length > 1
+                                                            (activities.length > 1 && !viewOnly)
                                                             && <div className="flex justify-end">
                                                                 <Button
                                                                     className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
@@ -768,6 +781,7 @@ export default function Session({ id = null }) {
                                         }}
                                         hasError={errors.sessionActivity}
                                         isLoading={isLoading}
+                                        isDisabled={viewOnly}
                                     />
                                     <p className="form-error-message">{errors.sessionActivity}</p>
                                 </div>
@@ -779,7 +793,7 @@ export default function Session({ id = null }) {
                                         onChange={setTreatmentCategory}
                                         hasError={errors.treatmentCategory}
                                         isLoading={isLoading}
-                                        isDisabled={sessionActivity?.value !== 16}
+                                        isDisabled={sessionActivity?.value !== 16 || viewOnly}
                                     />
                                     <p className="form-error-message">{errors.treatmentCategory}</p>
                                 </div>
@@ -796,6 +810,7 @@ export default function Session({ id = null }) {
                                                         id={act.value}
                                                         name={act.value}
                                                         checked={relatedActivities[act.value]}
+                                                        disabled={viewOnly}
                                                         onChange={e => setRelatedActivities(acts => ({
                                                             ...acts,
                                                             [act.value]: !acts[act.value]
@@ -815,6 +830,7 @@ export default function Session({ id = null }) {
                                             id={`activityDetail`}
                                             {...bindActivityDetail}
                                             isLoading={isLoading}
+                                            disabled={viewOnly}
                                         />
                                     </div>
                                 }
@@ -827,7 +843,7 @@ export default function Session({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Attendees ({attendees?.length})</div>
                             {
-                                (attendees?.length) < MAX_ATTENDEES
+                                (attendees?.length < MAX_ATTENDEES && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setAttendees([...attendees, attendee])}
@@ -856,7 +872,7 @@ export default function Session({ id = null }) {
                                                             updateAttendeeField(e, i, 'type');
                                                             updateAttendeeField(e, i, 'id', 'null');
                                                         }}
-                                                        isDisabled={!fieldOffice}
+                                                        isDisabled={!fieldOffice || viewOnly}
                                                         hasError={errors[`attendeeType${i}`]}
                                                     />
                                                     <p className="form-error-message">{errors[`attendeeType${i}`]}</p>
@@ -875,13 +891,13 @@ export default function Session({ id = null }) {
                                                             setClients([...attendees.map(x => x.id), ...absentees.map(x => x.id)])
                                                         }}
                                                         exclude={clients.filter(c => c !== client.id)}
-                                                        isDisabled={!client.type}
+                                                        isDisabled={!client.type || viewOnly}
                                                         hasError={errors[`attendeeId${i}`]}
                                                     />
                                                     <p className="form-error-message">{errors[`attendeeId${i}`]}</p>
                                                 </div>
                                                 {
-                                                    attendees.length > 1
+                                                    (attendees.length > 1 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -905,11 +921,12 @@ export default function Session({ id = null }) {
                                                         value={client.fsi}
                                                         onChange={e => updateAttendeeField(e, i, 'fsi')}
                                                         hasError={errors[`attendeeFsi${i}`]}
+                                                        isDisabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`attendeeFsi${i}`]}</p>
                                                 </div>
                                                 {
-                                                    attendees.length > 1
+                                                    (attendees.length > 1 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
@@ -932,7 +949,7 @@ export default function Session({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Absentees ({absentees.length})</div>
                             {
-                                absentees.length < MAX_ABSENTEES
+                                (absentees.length < MAX_ABSENTEES && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setAbsentees([...absentees, absentee])}
@@ -962,7 +979,7 @@ export default function Session({ id = null }) {
                                                             updateAbsenteeField(e, i, 'type');
                                                             updateAbsenteeField(e, i, 'id', 'null');
                                                         }}
-                                                        isDisabled={!fieldOffice}
+                                                        isDisabled={!fieldOffice || viewOnly}
                                                         hasError={errors[`absenteeType${i}`]}
                                                     />
                                                     <p className="form-error-message">{errors[`absenteeType${i}`]}</p>
@@ -981,13 +998,13 @@ export default function Session({ id = null }) {
                                                             setClients([...attendees.map(x => x.id), ...absentees.map(x => x.id)])
                                                         }}
                                                         exclude={clients.filter(c => c !== client.id)}
-                                                        isDisabled={!client.type}
+                                                        isDisabled={!client.type || viewOnly}
                                                         hasError={errors[`absenteeId${i}`]}
                                                     />
                                                     <p className="form-error-message">{errors[`absenteeId${i}`]}</p>
                                                 </div>
                                                 {
-                                                    absentees.length > 0
+                                                    (absentees.length > 0 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -1013,6 +1030,7 @@ export default function Session({ id = null }) {
                                                         value={client.remarks}
                                                         onChange={e => updateAbsenteeField(e, i, 'remarks')}
                                                         hasError={errors[`absenteeRemarks${i}`]}
+                                                        isDisabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`absenteeRemarks${i}`]}</p>
                                                 </div>
@@ -1025,11 +1043,12 @@ export default function Session({ id = null }) {
                                                         value={client.remarksDate}
                                                         onChange={e => updateAbsenteeField(e, i)}
                                                         hasError={errors[`absenteeRemarksDate${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`absenteeRemarksDate${i}`]}</p>
                                                 </div>
                                                 {
-                                                    absentees.length > 0
+                                                    (absentees.length > 0 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
@@ -1059,7 +1078,7 @@ export default function Session({ id = null }) {
 
                                                 </div>
                                                 {
-                                                    absentees.length > 0
+                                                    (absentees.length > 0 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs opacity-0 mb-2 h-10 p-0 cursor-default"
@@ -1082,7 +1101,7 @@ export default function Session({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Resource Person / Facilitators ({facilitators.length})</div>
                             {
-                                facilitators.length < MAX_FACILITATORS
+                                (facilitators.length < MAX_FACILITATORS && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setFacilitators([...facilitators, facilitator])}
@@ -1111,6 +1130,7 @@ export default function Session({ id = null }) {
                                                         onChange={updateFacilitatorField(i, 'type')}
                                                         hasError={errors[`facilitatorType${i}`]}
                                                         isClearable={false}
+                                                        isDisabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`facilitatorType${i}`]}</p>
                                                 </div>
@@ -1125,6 +1145,7 @@ export default function Session({ id = null }) {
                                                             value={facilitator.id}
                                                             onChange={updateFacilitatorField(i, 'id')}
                                                             hasError={errors[`facilitatorId${i}`]}
+                                                            isDisabled={viewOnly}
                                                         />
                                                     }
                                                     {
@@ -1136,6 +1157,7 @@ export default function Session({ id = null }) {
                                                             value={facilitator.id}
                                                             onChange={updateFacilitatorField(i, 'id')}
                                                             hasError={errors[`facilitatorId${i}`]}
+                                                            isDisabled={viewOnly}
                                                         />
                                                     }
                                                     {
@@ -1147,6 +1169,7 @@ export default function Session({ id = null }) {
                                                             value={facilitator.name}
                                                             onChange={updateFacilitatorField(i, 'name')}
                                                             hasError={errors[`facilitatorId${i}`]}
+                                                            disabled={viewOnly}
                                                         />
                                                     }
                                                     <p className="form-error-message">{errors[`facilitatorId${i}`]}</p>
@@ -1160,11 +1183,12 @@ export default function Session({ id = null }) {
                                                         value={facilitator.role}
                                                         onChange={updateFacilitatorField(i)}
                                                         hasError={errors[`facilitatorRole${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`facilitatorRole${i}`]}</p>
                                                 </div>
                                                 {
-                                                    facilitators.length > 1
+                                                    (facilitators.length > 1 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -1186,17 +1210,20 @@ export default function Session({ id = null }) {
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5 justify-end mb-24">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {isUpdating ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end mb-24">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {isUpdating ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
+
             </div>
         </form>
     );

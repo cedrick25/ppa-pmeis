@@ -31,8 +31,8 @@ export default function RegionalOfficeIQPRConsolidationForm() {
         if (session?.user?.roles) {
             if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
                 setRegion({
-                    value: session?.user?.roles?.region_id,
-                    label: session?.user?.roles?.region_id,
+                    value: session?.regionId,
+                    label: session?.regionId,
                 })
             }
         }
@@ -161,7 +161,7 @@ export default function RegionalOfficeIQPRConsolidationForm() {
                         <h1 className="page-title">Regional Office IQPR Consolidation Form</h1>
 
                         <form action="" onSubmit={onFormSubmit}>
-                            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+                            <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                                 <div className="md:flex md:space-x-5">
                                     <div className="w-full flex flex-col space-y-2 mt-3">
                                         <label htmlFor="report" className="font-semibold text-gray-500">
@@ -213,7 +213,7 @@ export default function RegionalOfficeIQPRConsolidationForm() {
                                 </div>
                                 <div className="md:flex md:space-x-5">
                                     {
-                                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR' &&
+                                        session?.hasRegionDropdown &&
                                         <div className="w-full flex flex-col space-y-2 mt-3">
                                             <label htmlFor="region" className="font-semibold text-gray-500">
                                                 Region

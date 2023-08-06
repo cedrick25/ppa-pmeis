@@ -24,7 +24,7 @@ import GroupDropdown from '../../components/partials/dropdowns/GroupDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
-export default function ProcessesConducted({ id = null }) {
+export default function ProcessesConducted({ id = null, viewOnly = false }) {
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -80,12 +80,12 @@ export default function ProcessesConducted({ id = null }) {
     }
 
     useEffect(() => {
-        if (session?.user?.roles?.role) {
-            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
-                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+        if (session?.userRole) {
+            if (!session?.hasRegionDropdown) {
+                setRegion({ value: session?.regionId, label: session?.regionId });
 
-                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
-                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                if (!session?.hasFieldOfficeDropdown) {
+                    setFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
                 }
             }
         }
@@ -230,7 +230,7 @@ export default function ProcessesConducted({ id = null }) {
             peDate,
             rjpDate,
             personsInvolved,
-            createdBy: session?.user?.roles?.user_id
+            createdBy: session?.userId
         };
 
         const validationConfig = [
@@ -281,7 +281,7 @@ export default function ProcessesConducted({ id = null }) {
 
     return (
         <form action="" onSubmit={onFormSubmit}>
-            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+            <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                 {
                     message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
                         {
@@ -294,7 +294,7 @@ export default function ProcessesConducted({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     {
-                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
+                        session?.hasRegionDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -305,13 +305,14 @@ export default function ProcessesConducted({ id = null }) {
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
                     }
 
                     {
-                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
+                        session?.hasFieldOfficeDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
@@ -320,7 +321,7 @@ export default function ProcessesConducted({ id = null }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
@@ -338,6 +339,7 @@ export default function ProcessesConducted({ id = null }) {
                                 setQuarter(null);
                             }}
                             hasError={errors.year}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.year}</p>
                     </div>
@@ -349,7 +351,7 @@ export default function ProcessesConducted({ id = null }) {
                             value={quarter}
                             onChange={setQuarter}
                             hasError={errors.quarter}
-                            isDisabled={!year}
+                            isDisabled={!year || viewOnly}
                         />
                         <p className="form-error-message">{errors.quarter}</p>
                     </div>
@@ -365,6 +367,7 @@ export default function ProcessesConducted({ id = null }) {
                             onChange={setClients}
                             hasError={errors.clients}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                             required
                         />
                         <p className="form-error-message">{errors.clients}</p>
@@ -376,6 +379,7 @@ export default function ProcessesConducted({ id = null }) {
                             value={offense}
                             onChange={setOffense}
                             hasError={errors.offense}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.offense}</p>
                     </div>
@@ -389,6 +393,7 @@ export default function ProcessesConducted({ id = null }) {
                             {...bindPeDate}
                             hasError={errors.peDate}
                             required
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.peDate}</p>
                     </div>
@@ -399,6 +404,7 @@ export default function ProcessesConducted({ id = null }) {
                             value={peVenue}
                             onChange={setPeVenue}
                             hasError={errors.peVenue}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.peVenue}</p>
                     </div>
@@ -412,6 +418,7 @@ export default function ProcessesConducted({ id = null }) {
                             {...bindPeActivity}
                             hasError={errors.peActivity}
                             required
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.peActivity}</p>
                     </div>
@@ -425,6 +432,7 @@ export default function ProcessesConducted({ id = null }) {
                             {...bindRjpDate}
                             hasError={errors.rjpDate}
                             required
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.rjpDate}</p>
                     </div>
@@ -435,6 +443,7 @@ export default function ProcessesConducted({ id = null }) {
                             value={rjpVenue}
                             onChange={setRjpVenue}
                             hasError={errors.rjpVenue}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.rjpVenue}</p>
                     </div>
@@ -448,6 +457,7 @@ export default function ProcessesConducted({ id = null }) {
                             onChange={setGroup}
                             hasError={errors.group}
                             required
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.group}</p>
                     </div>
@@ -458,6 +468,7 @@ export default function ProcessesConducted({ id = null }) {
                             value={rjpId}
                             onChange={setRjpId}
                             hasError={errors.rjpId}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.rjpId}</p>
                     </div>
@@ -472,6 +483,7 @@ export default function ProcessesConducted({ id = null }) {
                             value={planner}
                             onChange={setPlanner}
                             hasError={errors.planner}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.planner}</p>
                     </div>
@@ -485,6 +497,7 @@ export default function ProcessesConducted({ id = null }) {
                             value={rjpsId}
                             onChange={setRjpsId}
                             hasError={errors.rjpsId}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.rjpsId}</p>
                     </div>
@@ -495,6 +508,7 @@ export default function ProcessesConducted({ id = null }) {
                             value={rjoId}
                             onChange={setRjoId}
                             hasError={errors.rjoId}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.rjoId}</p>
                     </div>
@@ -505,7 +519,7 @@ export default function ProcessesConducted({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Person/s Involved ({personsInvolved.length})</div>
                             {
-                                personsInvolved.length < MAX_PERSONS
+                                (personsInvolved.length < MAX_PERSONS && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
@@ -534,6 +548,7 @@ export default function ProcessesConducted({ id = null }) {
                                                         onChange={updatePersonInvolvedField(i, 'type')}
                                                         hasError={errors[`personType${i}`]}
                                                         isClearable={false}
+                                                        isDisabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`personType${i}`]}</p>
                                                 </div>
@@ -548,6 +563,7 @@ export default function ProcessesConducted({ id = null }) {
                                                             value={personInvolved.id}
                                                             onChange={updatePersonInvolvedField(i, 'id')}
                                                             hasError={errors[`personId${i}`]}
+                                                            isDisabled={viewOnly}
                                                         />
                                                     }
                                                     {
@@ -559,6 +575,7 @@ export default function ProcessesConducted({ id = null }) {
                                                             value={personInvolved.id}
                                                             onChange={updatePersonInvolvedField(i, 'id')}
                                                             hasError={errors[`personId${i}`]}
+                                                            isDisabled={viewOnly}
                                                         />
                                                     }
                                                     {
@@ -570,12 +587,13 @@ export default function ProcessesConducted({ id = null }) {
                                                             value={personInvolved.othersName}
                                                             onChange={updatePersonInvolvedField(i, 'othersName')}
                                                             hasError={errors[`personId${i}`]}
+                                                            disabled={viewOnly}
                                                         />
                                                     }
                                                     <p className="form-error-message">{errors[`personId${i}`]}</p>
                                                 </div>
                                                 {
-                                                    personsInvolved.length > 1
+                                                    (personsInvolved.length > 1 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -597,17 +615,19 @@ export default function ProcessesConducted({ id = null }) {
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );

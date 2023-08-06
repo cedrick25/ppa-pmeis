@@ -6,17 +6,10 @@ interface DropdownOption {
 export const getValues = (options: DropdownOption[]) => options.map(option => option.value)
 
 export const userTypes = [
-    {
-        'label': 'Regional Director',
-        'value': 'REGIONAL_DIRECTOR',
-    },
+    // all regions
     {
         'label': 'Administrator Account / National Director',
         'value': 'NATIONAL_DIRECTOR',
-    },
-    {
-        'label': 'CSU',
-        'value': 'CSU',
     },
     {
         'label': 'CSD',
@@ -27,16 +20,30 @@ export const userTypes = [
         'value': 'PLANNING',
     },
     {
-        'label': 'CPPO',
-        'value': 'CPPO',
-    },
-    {
         'label': 'CMRD',
         'value': 'CMRD',
     },
+    // all field offices
     {
         'label': 'CMRU',
         'value': 'CMRU',
+    },
+    {
+        'label': 'Regional Director',
+        'value': 'REGIONAL_DIRECTOR',
+    },
+    {
+        'label': 'Assistant Regional Director',
+        'value': 'ASSISTANT_REGIONAL_DIRECTOR',
+    },
+    {
+        'label': 'Special Assistant',
+        'value': 'SPECIAL_ASSISTANT',
+    },
+    // respective field office
+    {
+        'label': 'CPPO',
+        'value': 'CPPO',
     },
     {
         'label': 'Field Officer',
@@ -46,13 +53,10 @@ export const userTypes = [
         'label': 'Clerk',
         'value': 'CLERK',
     },
+    // for verification
     {
-        'label': 'Assistant Regional Director',
-        'value': 'ASSISTANT_REGIONAL_DIRECTOR',
-    },
-    {
-        'label': 'Special Assistant',
-        'value': 'SPECIAL_ASSISTANT',
+        'label': 'CSU',
+        'value': 'CSU',
     },
 ];
 

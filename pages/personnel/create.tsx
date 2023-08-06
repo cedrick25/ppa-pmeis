@@ -2,10 +2,11 @@ import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Form from '../../components/forms/Personnel';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
+import { USER_ACCESS } from '../../utils/access';
 
 export default function CreatePersonnel() {
     return (
-        <ProtectedRoute allowedRoles={['NATIONAL_DIRECTOR', 'REGIONAL_DIRECTOR']}>
+        <ProtectedRoute allowedRoles={USER_ACCESS.PERSONNEL.CREATE}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/personnel">

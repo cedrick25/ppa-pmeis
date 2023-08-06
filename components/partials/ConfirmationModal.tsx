@@ -1,6 +1,22 @@
-import Modal from '../../components/partials/Modal';
-import { useState, useEffect } from 'react';
-import { alertIcon } from '../../components/partials/Alert';
+import Modal from './Modal';
+import { useState, useEffect, MouseEventHandler } from 'react';
+import { alertIcon } from './Alert';
+
+interface ConfirmationModalProps {
+    modalState: 'CONFIRM' | 'ERROR' | 'SUCCESS' | string
+    visible: boolean
+    className?: string
+    onConfirm?: MouseEventHandler<HTMLButtonElement>
+    onClose?: MouseEventHandler<HTMLButtonElement>
+    confirmationTitle?: string
+    confirmationContent?: string
+    confirmText?: string
+    cancelText?: string
+    successTitle?: string
+    successContent?: string
+    errorTitle?: string
+    errorContent?: string
+}
 
 const ConfirmationModal = ({
     modalState: state = 'CONFIRM',
@@ -16,7 +32,7 @@ const ConfirmationModal = ({
     successContent = 'Operation has been performed.',
     errorTitle = 'Error!',
     errorContent = 'Operation failed.',
-}) => {
+}: ConfirmationModalProps) => {
     const [modalState, setModalState] = useState(state);
     const [isModalVisible, setIsModalVisible] = useState(visible);
 

@@ -10,8 +10,11 @@ import SelectBox from '../components/partials/SelectBox';
 import TableLoader from '../components/partials/placeholders/TableLoader';
 import Block from '../components/partials/placeholders/Block';
 import Pagination from '../components/partials/Pagination';
+import { USER_ACCESS } from '../utils/access';
+import { useSession } from 'next-auth/react';
 
 export default function AuditTrail() {
+    const { data: session } = useSession();
     // Table settings
     const [pageLength, setPageLength] = useState({
         'label': process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10,
@@ -60,7 +63,7 @@ export default function AuditTrail() {
     )
 
     return (
-        <ProtectedRoute allowedRoles={['NATIONAL_DIRECTOR', 'REGIONAL_DIRECTOR']}>
+        <ProtectedRoute allowedRoles={USER_ACCESS.AUDIT_TRAIL.VIEW}>
             <h1 className="page-title">Audit Trail</h1>
             <div className="flex flex-col md:flex-row space-y-3 md:space-y-0 justify-between pb-5">
                 <div className="w-full flex flex-wrap space-y-3 md:space-x-3 md:space-y-0">
@@ -143,8 +146,11 @@ export default function AuditTrail() {
                     />
                     <span>entries</span>
                 </div>
+                {
 
-                <Button className="ml-auto" onClick={() => download.mutate()}>Download</Button>
+                    USER_ACCESS.AUDIT_TRAIL.DOWNLOAD.includes(session?.userRole) &&
+                    <Button className="ml-auto" onClick={() => download.mutate()}>Download</Button>
+                }
             </div>
 
             {

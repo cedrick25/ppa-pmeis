@@ -32,7 +32,7 @@ const Input = ({
         type={type}
         className={cn('form-input', {
             'border-red-400 outline-none shadow-none': hasError,
-            'border-gray-50 bg-gray-50 cursor-not-allowed': isLoading || disabled,
+            'border-gray-50 bg-gray-50 cursor-not-allowed text-stone-400': isLoading || disabled,
         }, className)}
         autoComplete={autoComplete}
         autoCapitalize={autoCapitalize}

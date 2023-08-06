@@ -2,6 +2,7 @@ import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from 'react-query';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
@@ -17,7 +18,8 @@ import GroupDropdown from '../../components/partials/dropdowns/GroupDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 
-export default function ProcessesConducted({ id = null }) {
+export default function ProcessesConducted({ id = null, viewOnly = false }) {
+    const router = useRouter();
     const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});
@@ -56,44 +58,56 @@ export default function ProcessesConducted({ id = null }) {
     const { value: remarks, bind: bindRemarks, reset: resetRemarks } = useInput('');
 
     useEffect(() => {
-        if (session?.user?.roles?.role) {
-            if (session?.user?.roles?.role !== 'NATIONAL_DIRECTOR') {
-                setRegion({ value: session?.user?.roles?.region_id, label: session?.user?.roles?.region_id });
+        if (session?.userRole) {
+            if (!session?.hasRegionDropdown) {
+                setRegion({ value: session?.regionId, label: session?.regionId });
 
-                if (session?.user?.roles?.role !== 'REGIONAL_DIRECTOR') {
-                    setFieldOffice({ value: session?.user?.roles?.field_office_id, label: session?.user?.roles?.field_office_id });
+                if (!session?.hasFieldOfficeDropdown) {
+                    setFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
                 }
             }
         }
     }, [session]);
 
-    // // Fetch data
-    // const loadForm = (fieldOffice: number | object, client: number | object) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/loadform/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}/${(typeof client === 'object' ? client.value : client)}`);
-    // const {
-    //     isLoading: isFetching,
-    //     isError,
-    //     data: response,
-    // } = useQuery(
-    //     ['loadForm', fieldOffice, client],
-    //     () => loadForm(fieldOffice, client),
-    //     {
-    //         enabled: !!fieldOffice && !!client,
-    //         keepPreviousData: true,
-    //         staleTime: 'Infinity',
-    //         onSuccess: response => {
-    //             let { isOriginalAmountDisabled, originalAmount, startOfQuarter } = response.data
+    const {
+        isLoading,
+    } = useQuery('restitution', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/related-restitutions/by/id/${id}`), {
+        enabled: !!id,
+        // retry: false,
+        onSuccess: response => {
+            const {
+                quarterId,
+                fieldOfficeId,
+                clientId,
+                offenseId,
+                year,
+                regionId,
+                // rjRelatedRestitutionId,
+                rjGroup,
+                originalAmount,
+                startOfQuarter,
+                amountPaid,
+                balance,
+                paymentFormId,
+                paymentModeId,
+                paymentDate,
+                paymentAmount,
+                paymentRecipient,
+                remittedTo,
+                remittedAmount,
+                remarks,
+            } = response.data.data;
 
-    //             originalAmount = originalAmount > 0 ? originalAmount : ''
-    //             startOfQuarter = startOfQuarter > 0 ? startOfQuarter : ''
-
-    //             setIsOriginalAmountDisabled(isOriginalAmountDisabled)
-    //             setOriginalAmount(originalAmount)
-    //             setStartOfQuarter(startOfQuarter)
-
-    //             setBalance(+startOfQuarter - +amountPaid);
-    //         }
-    //     },
-    // );
+            setYear(year);
+            setRegion(regionId);
+            setClient(clientId);
+            setQuarter(quarterId);
+            setFieldOffice(fieldOfficeId);
+            setOffense(offenseId);
+            setGroup(rjGroup)
+        },
+        onError: () => router.push('/activities-intervention'),
+    });
 
     const validateForm = (config, callback) => {
         const validationErrors = validate(config);
@@ -168,7 +182,7 @@ export default function ProcessesConducted({ id = null }) {
             remittedTo: remittedTo || 0,
             remittedAmount: remittedAmount || 0,
             remarks: remarks || '',
-            createdBy: session?.user?.roles?.user_id
+            createdBy: session?.userId
         };
 
         const validationConfig = [
@@ -205,7 +219,7 @@ export default function ProcessesConducted({ id = null }) {
 
     return (
         <form action="" onSubmit={onFormSubmit}>
-            <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+            <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                 {
                     message && <Alert type={status.toLocaleLowerCase()} title={`${status}!`} showIcon={false}>
                         {
@@ -218,7 +232,7 @@ export default function ProcessesConducted({ id = null }) {
 
                 <div className="md:flex md:space-x-5">
                     {
-                        session?.user?.roles?.role === 'NATIONAL_DIRECTOR'
+                        session?.hasRegionDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
                             <RegionDropdown
@@ -235,7 +249,7 @@ export default function ProcessesConducted({ id = null }) {
                     }
 
                     {
-                        ['REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'].includes(session?.user?.roles?.role)
+                        session?.hasFieldOfficeDropdown
                         && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
@@ -508,19 +522,19 @@ export default function ProcessesConducted({ id = null }) {
                     </>
                 }
 
-
-
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );

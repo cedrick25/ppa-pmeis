@@ -12,7 +12,7 @@ export default function Quarters(props) {
                 <h1 className="page-title">Edit Position</h1>
 
                 <form action="" onSubmit={onFormSubmit}>
-                    <div className="w-full md:w-9/12 2xl:w-5/12 flex flex-col text-sm">
+                    <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                         <div className="md:flex md:space-x-5">
                             <div className="w-full flex flex-col space-y-2 mt-3">
                                 <label htmlFor="first_name" className="font-semibold text-gray-500">Name</label>
