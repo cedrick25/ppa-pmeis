@@ -2,10 +2,11 @@ import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Form from '../../components/forms/Offense';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
+import { USER_ACCESS } from '../../utils/access';
 
 export default function CreateOffense() {
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.OFFENSES}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/offenses">

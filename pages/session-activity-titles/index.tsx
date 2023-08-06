@@ -4,7 +4,6 @@ import axios from 'axios';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
 import dayjs from 'dayjs';
-
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
@@ -12,7 +11,6 @@ import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
 import DeleteLink from '../../components/partials/DeleteLink';
 import EditLink from '../../components/partials/EditLink';
-import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
 
 export default function SessionActivities(props) {
@@ -40,36 +38,6 @@ export default function SessionActivities(props) {
             staleTime: 'Infinity',
         },
     );
-
-    // Delete confirmation modal
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
-    const [errors, setErrors] = useState('');
-
-    const showConfirmation = id => {
-        setId(id);
-        setModalState('CONFIRM');
-        setIsModalVisible(true);
-    };
-
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session-activity/delete/${id}`), {
-        onSuccess: res => {
-            if (!res.data.errors) {
-                setModalState('SUCCESS');
-                refetch();
-            } else {
-                setModalState('ERROR');
-                setErrors(res.data.message);
-            }
-        },
-        // onError: error => {
-        //     const { message } = error.response.data;
-
-        //     setModalState('ERROR');
-        //     setErrors(message);
-        // },
-    });
 
     return (
         <ProtectedRoute>
@@ -146,8 +114,11 @@ export default function SessionActivities(props) {
                                                                         <EditLink className="text-xs uppercase" />
                                                                     </Link>
                                                                     <DeleteLink
-                                                                        onClick={() => showConfirmation(session_activity_id)}
                                                                         className="text-xs uppercase"
+                                                                        url={`/api/tc/session-activity/delete/${session_activity_id}`}
+                                                                        confirmationContent="Are you sure you want to delete this Session Activity Title?"
+                                                                        successContent="Session Activity Title has been deleted."
+                                                                        callback={refetch}
                                                                     />
                                                                 </div>
                                                             </td>
@@ -170,16 +141,6 @@ export default function SessionActivities(props) {
                             </>
                         )
             }
-
-            <ConfirmationModal
-                modalState={modalState}
-                visible={isModalVisible}
-                onConfirm={() => deleteRow.mutate()}
-                onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Session Activity?"
-                successContent="Session Activity has been deleted."
-                errorContent={errors}
-            />
         </ProtectedRoute>
     );
 }

@@ -3,10 +3,8 @@ import { useMutation } from 'react-query'
 import axios from 'axios'
 import { useSession } from 'next-auth/react'
 import { useInput } from '../hooks/input-hook'
-
 import ProtectedRoute from '../components/layouts/ProtectedRoute'
 import Button from '../components/partials/Button'
-
 import ReportsDropdown from '../components/partials/dropdowns/ReportsDropdown'
 import YearDropdown from '../components/partials/dropdowns/YearDropdown'
 import QuarterDropdown from '../components/partials/dropdowns/QuarterDropdown'
@@ -15,8 +13,7 @@ import FieldOfficeDropdown from '../components/partials/dropdowns/FieldOfficeDro
 import { ValidationItems, validate } from '../utils/validation'
 import Computation from '../components/computation/FieldOffice'
 import X from '../components/partials/icons/X'
-import { ALL_ROLES } from '../utils/dropdown'
-import { quarterNumbers } from '../utils/date'
+import { USER_ACCESS } from '../utils/access'
 
 export default function FieldOfficeIQPR() {
     const { data: session } = useSession()
@@ -139,7 +136,7 @@ export default function FieldOfficeIQPR() {
     )
 
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.FIELD_OFFICE_IQPR}>
             {
                 isGeneratingReport ? (
                     <>

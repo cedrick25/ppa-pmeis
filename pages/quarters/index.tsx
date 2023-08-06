@@ -4,16 +4,15 @@ import axios from 'axios';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
 import dayjs from 'dayjs';
-
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
 import DeleteLink from '../../components/partials/DeleteLink';
-import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
 import { quarterNames } from '../../utils/date';
+import { USER_ACCESS } from '../../utils/access';
 
 export default function Quarters(props) {
     // Table settings
@@ -42,38 +41,8 @@ export default function Quarters(props) {
         },
     );
 
-    // Delete confirmation modal
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
-    const [errors, setErrors] = useState('');
-
-    const showConfirmation = id => {
-        setId(id);
-        setModalState('CONFIRM');
-        setIsModalVisible(true);
-    };
-
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/quarter/delete/${id}`), {
-        onSuccess: res => {
-            if (!res.data.errors) {
-                setModalState('SUCCESS');
-                refetch();
-            } else {
-                setModalState('ERROR');
-                setErrors(res.data.message);
-            }
-        },
-        // onError: error => {
-        //     const { message } = error.response.data;
-
-        //     setModalState('ERROR');
-        //     setErrors(message);
-        // },
-    });
-
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.QUARTERS}>
             <h1 className="page-title">Quarters</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
@@ -124,8 +93,11 @@ export default function Quarters(props) {
                                                             <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
                                                             <td className="table-data table-controls">
                                                                 <DeleteLink
-                                                                    onClick={() => showConfirmation(id)}
                                                                     className="text-xs uppercase"
+                                                                    url={`/api/tc/quarter/delete/${id}`}
+                                                                    confirmationContent="Are you sure you want to delete this Quarter?"
+                                                                    successContent="Quarter has been deleted."
+                                                                    callback={refetch}
                                                                 />
                                                             </td>
                                                         </tr>
@@ -147,16 +119,6 @@ export default function Quarters(props) {
                             </>
                         )
             }
-
-            <ConfirmationModal
-                modalState={modalState}
-                visible={isModalVisible}
-                onConfirm={() => deleteRow.mutate()}
-                onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Quarter?"
-                successContent="Quarter has been deleted."
-                errorContent={errors}
-            />
         </ProtectedRoute>
     );
 }

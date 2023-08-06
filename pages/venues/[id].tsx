@@ -3,13 +3,14 @@ import Form from '../../components/forms/Venue';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { USER_ACCESS } from '../../utils/access';
 
 export default function UpdateVenue() {
     const router = useRouter();
     const { id } = router.query;
 
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.VENUES}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/venues">

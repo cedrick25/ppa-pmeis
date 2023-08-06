@@ -5,6 +5,7 @@ import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import EditLink from '../../components/partials/EditLink';
+import { USER_ACCESS } from '../../utils/access';
 
 export default function ReportCodes() {
     // Table settings
@@ -26,7 +27,7 @@ export default function ReportCodes() {
     );
 
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.REPORT_CODES}>
             <h1 className="page-title">Report Codes</h1>
             <div className="flex justify-between pb-5">
                 {/* <SearchBox

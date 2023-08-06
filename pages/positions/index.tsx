@@ -4,16 +4,15 @@ import axios from 'axios';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
 import dayjs from 'dayjs';
-
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
 import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
 import DeleteLink from '../../components/partials/DeleteLink';
-import EditLink from '../../components/partials/EditLink';
-import ConfirmationModal from '../../components/partials/ConfirmationModal';
+// import EditLink from '../../components/partials/EditLink';
 import Pagination from '../../components/partials/Pagination';
+import { USER_ACCESS } from '../../utils/access';
 
 export default function Positions(props) {
     // Table settings
@@ -42,38 +41,8 @@ export default function Positions(props) {
         },
     );
 
-    // Delete confirmation modal
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
-    const [errors, setErrors] = useState('');
-
-    const showConfirmation = id => {
-        setId(id);
-        setModalState('CONFIRM');
-        setIsModalVisible(true);
-    };
-
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/position/delete/${id}`), {
-        onSuccess: res => {
-            if (!res.data.errors) {
-                setModalState('SUCCESS');
-                refetch();
-            } else {
-                setModalState('ERROR');
-                setErrors(res.data.message);
-            }
-        },
-        // onError: error => {
-        //     const { message } = error.response.data;
-
-        //     setModalState('ERROR');
-        //     setErrors(message);
-        // },
-    });
-
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.POSITIONS}>
             <h1 className="page-title">Positions</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
@@ -110,7 +79,7 @@ export default function Positions(props) {
                                                     const {
                                                         positionId,
                                                         name,
-                                                        updatedAt,
+                                                        // updatedAt,
                                                         createdAt,
                                                     } = row;
 
@@ -120,8 +89,11 @@ export default function Positions(props) {
                                                             <td className="table-data">{`${dayjs(createdAt).format('MMM DD, YYYY h:mm A')}`}</td>
                                                             <td className="table-data table-controls">
                                                                 <DeleteLink
-                                                                    onClick={() => showConfirmation(positionId)}
                                                                     className="text-xs uppercase"
+                                                                    url={`/api/user/position/delete/${positionId}`}
+                                                                    confirmationContent="Are you sure you want to delete this Position?"
+                                                                    successContent="Position has been deleted."
+                                                                    callback={refetch}
                                                                 />
                                                             </td>
                                                         </tr>
@@ -143,16 +115,6 @@ export default function Positions(props) {
                             </>
                         )
             }
-
-            <ConfirmationModal
-                modalState={modalState}
-                visible={isModalVisible}
-                onConfirm={() => deleteRow.mutate()}
-                onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Position?"
-                successContent="Position has been deleted."
-                errorContent={errors}
-            />
         </ProtectedRoute>
     );
 }

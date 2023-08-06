@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useQuery, useMutation } from 'react-query'
+import { useMutation } from 'react-query'
 import axios from 'axios'
 import { useSession } from 'next-auth/react'
 import { useInput } from '../hooks/input-hook'
-
 import ProtectedRoute from '../components/layouts/ProtectedRoute'
 import Button from '../components/partials/Button'
 import SummaryFormDropdown from '../components/partials/dropdowns/SummaryFormDropdown'
@@ -12,7 +11,7 @@ import QuarterDropdown from '../components/partials/dropdowns/QuarterDropdown'
 import RegionDropdown from '../components/partials/dropdowns/RegionDropdown'
 import FieldOfficeDropdown from '../components/partials/dropdowns/FieldOfficeDropdown'
 import { ValidationItems, validate } from '../utils/validation'
-import { ALL_ROLES } from '../utils/dropdown'
+import { USER_ACCESS } from '../utils/access'
 
 export default function FieldOfficeIQPRSummaryForm(props) {
     const { data: session } = useSession()
@@ -135,7 +134,7 @@ export default function FieldOfficeIQPRSummaryForm(props) {
     )
 
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.FIELD_OFFICE_IQPR_SUMMARY}>
             <h1 className="page-title">Field Office IQPR Summary Form</h1>
 
             <form action="" onSubmit={onFormSubmit}>

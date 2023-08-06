@@ -4,7 +4,6 @@ import axios from 'axios';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
 import dayjs from 'dayjs';
-
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import SearchBox from '../../components/partials/SearchBox';
 import TableLoader from '../../components/partials/placeholders/TableLoader';
@@ -12,10 +11,13 @@ import Block from '../../components/partials/placeholders/Block';
 import CreateButton from '../../components/partials/CreateButton';
 import EditLink from '../../components/partials/EditLink';
 import DeleteLink from '../../components/partials/DeleteLink';
-import ConfirmationModal from '../../components/partials/ConfirmationModal';
 import Pagination from '../../components/partials/Pagination';
+import { USER_ACCESS } from '../../utils/access';
+import { useSession } from 'next-auth/react';
+import ViewLink from '../../components/partials/ViewLink';
 
 export default function ProgramsMaterials(props) {
+    const { data: session } = useSession();
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
@@ -42,38 +44,8 @@ export default function ProgramsMaterials(props) {
         },
     );
 
-    // Delete confirmation modal
-    const [isModalVisible, setIsModalVisible] = useState(false);
-    const [modalState, setModalState] = useState('CONFIRM');
-    const [id, setId] = useState();
-    const [errors, setErrors] = useState('');
-
-    const showConfirmation = id => {
-        setId(id);
-        setModalState('CONFIRM');
-        setIsModalVisible(true);
-    };
-
-    const deleteRow = useMutation(() => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/program-materials-development/delete/${id}`), {
-        onSuccess: res => {
-            if (!res.data.errors) {
-                setModalState('SUCCESS');
-                refetch();
-            } else {
-                setModalState('ERROR');
-                setErrors(res.data.message);
-            }
-        },
-        // onError: error => {
-        //     const { message } = error.response.data;
-
-        //     setModalState('ERROR');
-        //     setErrors(message);
-        // },
-    });
-
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.PROGRAMS_AND_MATERIALS.VIEW}>
             <h1 className="page-title">Program and Materials Development (PMD V)</h1>
             <div className="flex justify-between pb-5">
                 <SearchBox
@@ -82,10 +54,12 @@ export default function ProgramsMaterials(props) {
                     // onChange={e => handleSearchInput(e, setQuery)}
                     placeholder="Search Sessions"
                 />
-
-                <Link href="/program-materials/create" passHref>
-                    <CreateButton>New Material</CreateButton>
-                </Link>
+                {
+                    USER_ACCESS.PROGRAMS_AND_MATERIALS.CREATE.includes(session?.userRole) &&
+                    <Link href="/program-materials/create" passHref>
+                        <CreateButton>New Material</CreateButton>
+                    </Link>
+                }
             </div>
 
             {
@@ -142,19 +116,41 @@ export default function ProgramsMaterials(props) {
                                                             <td className="table-data">{utilized_for.value}</td>
                                                             <td className="table-data">{remarks}</td>
                                                             <td className="table-data table-controls">
-                                                                <Link
-                                                                    href={{
-                                                                        pathname: '/program-materials/[id]',
-                                                                        query: { id },
-                                                                    }}
-                                                                    passHref
-                                                                >
-                                                                    <EditLink className="text-xs uppercase" />
-                                                                </Link>
-                                                                <DeleteLink
-                                                                    onClick={() => showConfirmation(id)}
-                                                                    className="text-xs uppercase"
-                                                                />
+                                                                {
+
+                                                                    USER_ACCESS.PROGRAMS_AND_MATERIALS.VIEW.includes(session?.userRole) && <Link
+                                                                        href={{
+                                                                            pathname: '/program-materials/[id]/view',
+                                                                            query: { id },
+                                                                        }}
+                                                                    >
+                                                                        <ViewLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                }
+                                                                {
+
+                                                                    USER_ACCESS.PROGRAMS_AND_MATERIALS.UPDATE.includes(session?.userRole) &&
+                                                                    <Link
+                                                                        href={{
+                                                                            pathname: '/program-materials/[id]/edit',
+                                                                            query: { id },
+                                                                        }}
+                                                                    >
+
+                                                                        <EditLink className="text-xs uppercase" />
+                                                                    </Link>
+                                                                }
+                                                                {
+
+                                                                    USER_ACCESS.PROGRAMS_AND_MATERIALS.DELETE.includes(session?.userRole) &&
+                                                                    <DeleteLink
+                                                                        className="text-xs uppercase"
+                                                                        url={`/api/volunteerism/program-materials-development/delete/${id}`}
+                                                                        confirmationContent="Are you sure you want to delete this Record?"
+                                                                        successContent="Record has been deleted."
+                                                                        callback={refetch}
+                                                                    />
+                                                                }
                                                             </td>
                                                         </tr>
                                                     );
@@ -175,16 +171,6 @@ export default function ProgramsMaterials(props) {
                             </>
                         )
             }
-
-            <ConfirmationModal
-                modalState={modalState}
-                visible={isModalVisible}
-                onConfirm={() => deleteRow.mutate()}
-                onClose={() => setIsModalVisible(false)}
-                confirmationContent="Are you sure you want to delete this Material?"
-                successContent="Material has been deleted."
-                errorContent={errors}
-            />
         </ProtectedRoute>
     );
 }

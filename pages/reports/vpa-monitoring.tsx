@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useQuery, useMutation } from 'react-query'
+import { useMutation } from 'react-query'
 import axios from 'axios'
 import { useSession } from 'next-auth/react'
 import { useInput } from '../../hooks/input-hook'
-
 import ProtectedRoute from '../../components/layouts/ProtectedRoute'
 import Button from '../../components/partials/Button'
 import YearDropdown from '../../components/partials/dropdowns/YearDropdown'
@@ -11,6 +10,7 @@ import QuarterDropdown from '../../components/partials/dropdowns/QuarterDropdown
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown'
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
 import { validate } from '../../utils/validation'
+import { USER_ACCESS } from '../../utils/access'
 
 export default function VpaMonitoring(props) {
     const { data: session } = useSession()
@@ -93,7 +93,7 @@ export default function VpaMonitoring(props) {
     )
 
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.VPA_MONITORING}>
             <h1 className="page-title">VPA Monitoring</h1>
 
             <form action="" onSubmit={onFormSubmit}>

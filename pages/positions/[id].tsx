@@ -1,13 +1,14 @@
 import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import cn from 'classnames';
 import Button from '../../components/partials/Button';
+import { USER_ACCESS } from '../../utils/access';
 
 export default function Quarters(props) {
 
     const onFormSubmit = () => void 0;
 
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.POSITIONS}>
             <div>
                 <h1 className="page-title">Edit Position</h1>
 

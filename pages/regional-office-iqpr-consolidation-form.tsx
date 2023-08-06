@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useQuery, useMutation } from 'react-query'
+import { useMutation } from 'react-query'
 import axios from 'axios'
 import { useSession } from 'next-auth/react'
 import { useInput } from '../hooks/input-hook'
-
 import ProtectedRoute from '../components/layouts/ProtectedRoute'
 import Button from '../components/partials/Button'
 import RegionalDropdown from '../components/partials/dropdowns/RegionalDropdown'
@@ -13,7 +12,7 @@ import RegionDropdown from '../components/partials/dropdowns/RegionDropdown'
 import { ValidationItems, validate } from '../utils/validation'
 import Computation from '../components/computation/Regional'
 import X from '../components/partials/icons/X'
-import { ALL_ROLES } from '../utils/dropdown'
+import { USER_ACCESS } from '../utils/access'
 
 export default function RegionalOfficeIQPRConsolidationForm() {
     const { data: session } = useSession()
@@ -139,7 +138,7 @@ export default function RegionalOfficeIQPRConsolidationForm() {
     )
 
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.REGIONAL_OFFICE_IQPR_CONSOLIDATION}>
             {
                 isGeneratingReport ? (
                     <>

@@ -505,6 +505,7 @@ const Navigation = () => {
       ),
       link: "/resource-mobilization",
       title: "Resource Mobilization",
+      roles: USER_ACCESS.RESOURCE_MOBILIZATION.VIEW,
     },
     {
       icon: (
@@ -525,6 +526,7 @@ const Navigation = () => {
       ),
       link: "/program-materials",
       title: "Program and Materials",
+      roles: USER_ACCESS.PROGRAMS_AND_MATERIALS.VIEW,
     },
     {
       icon: (
@@ -545,6 +547,10 @@ const Navigation = () => {
       ),
       link: "/support-function",
       title: "Support Function",
+      roles: [
+        ...USER_ACCESS.JAIL_DECONGESTION_SERVICES.VIEW,
+        ...USER_ACCESS.SPECIAL_ASSIGNMENTS.VIEW,
+      ],
       children: [
         {
           icon: (
@@ -570,6 +576,7 @@ const Navigation = () => {
               Services / Activities
             </span>
           ),
+          roles: USER_ACCESS.JAIL_DECONGESTION_SERVICES.VIEW,
         },
         {
           icon: (
@@ -595,6 +602,7 @@ const Navigation = () => {
               Miscellaneous Activities
             </span>
           ),
+          roles: USER_ACCESS.SPECIAL_ASSIGNMENTS.VIEW,
         },
       ],
     },
@@ -617,7 +625,7 @@ const Navigation = () => {
       ),
       link: "/support-of-ro-to-fo",
       title: "Financial/Material Support of Regional Office to Field Office",
-      roles: ["REGIONAL_DIRECTOR", "NATIONAL_DIRECTOR"],
+      roles: USER_ACCESS.FINANCIAL_MATERIAL_SUPPORT.VIEW,
     },
     {
       icon: (
@@ -638,6 +646,16 @@ const Navigation = () => {
       ),
       link: "/download-reports",
       title: "Download Reports",
+      roles: [
+        ...USER_ACCESS.FIELD_OFFICE_IQPR,
+        ...USER_ACCESS.VPA_MONITORING,
+        ...USER_ACCESS.VPA_SOCIO_DEMOGRAPHIC,
+        ...USER_ACCESS.VPA_DATABASE,
+        ...USER_ACCESS.VPA_ID,
+        ...USER_ACCESS.FIELD_OFFICE_IQPR_SUMMARY,
+        ...USER_ACCESS.REGIONAL_OFFICE_IQPR_CONSOLIDATION,
+        ...USER_ACCESS.AGENCY_IQPR,
+      ],
       children: [
         {
           icon: (
@@ -659,6 +677,7 @@ const Navigation = () => {
           link: "/field-office-iqpr",
           title: "Field Office IQPR",
           // title: 'Field Office Integrated Quarterly Performance Report',
+          roles: USER_ACCESS.FIELD_OFFICE_IQPR,
         },
         {
           icon: (
@@ -679,6 +698,7 @@ const Navigation = () => {
           ),
           link: "/reports/vpa-monitoring",
           title: "VPA Monitoring",
+          roles: USER_ACCESS.VPA_MONITORING,
         },
         {
           icon: (
@@ -699,6 +719,7 @@ const Navigation = () => {
           ),
           link: "/reports/vpa-socio-demographic",
           title: "VPA Socio Demographic",
+          roles: USER_ACCESS.VPA_SOCIO_DEMOGRAPHIC,
         },
         {
           icon: (
@@ -719,6 +740,7 @@ const Navigation = () => {
           ),
           link: "/reports/vpa-database",
           title: "VPA Database",
+          roles: USER_ACCESS.VPA_DATABASE,
         },
         {
           icon: (
@@ -739,6 +761,7 @@ const Navigation = () => {
           ),
           link: "/reports/vpa-id",
           title: "VPA ID",
+          roles: USER_ACCESS.VPA_ID,
         },
         {
           icon: (
@@ -759,6 +782,7 @@ const Navigation = () => {
           ),
           link: "/field-office-iqpr-summary-form",
           title: "Field Office IQPR Summary Form",
+          roles: USER_ACCESS.FIELD_OFFICE_IQPR_SUMMARY,
         },
         {
           icon: (
@@ -779,7 +803,7 @@ const Navigation = () => {
           ),
           link: "/regional-office-iqpr-consolidation-form",
           title: "Regional Office IQPR Consolidation Form",
-          roles: ["REGIONAL_DIRECTOR", "NATIONAL_DIRECTOR"],
+          roles: USER_ACCESS.REGIONAL_OFFICE_IQPR_CONSOLIDATION,
         },
         {
           icon: (
@@ -800,7 +824,7 @@ const Navigation = () => {
           ),
           link: "/agency-iqpr-consolidation-form",
           title: "Agency IQPR Consolidation Form",
-          roles: ["NATIONAL_DIRECTOR"],
+          roles: USER_ACCESS.AGENCY_IQPR,
         },
       ],
     },
@@ -829,6 +853,14 @@ const Navigation = () => {
       ),
       link: "/system-settings",
       title: "System Settings",
+      roles: [
+        ...USER_ACCESS.QUARTERS,
+        ...USER_ACCESS.SESSION_ACTIVITY_TITLES,
+        ...USER_ACCESS.VENUES,
+        ...USER_ACCESS.POSITIONS,
+        ...USER_ACCESS.OFFENSES,
+        ...USER_ACCESS.REPORT_CODES,
+      ],
       children: [
         {
           icon: (
@@ -849,7 +881,7 @@ const Navigation = () => {
           ),
           link: "/quarters",
           title: "Quarters",
-          // roles: ['FIELD_OFFICER', 'REGIONAL_DIRECTOR', 'NATIONAL_DIRECTOR'],
+          roles: USER_ACCESS.QUARTERS,
         },
         {
           icon: (
@@ -870,6 +902,7 @@ const Navigation = () => {
           ),
           link: "/session-activity-titles",
           title: "Session Activity Titles",
+          roles: USER_ACCESS.SESSION_ACTIVITY_TITLES,
         },
         {
           icon: (
@@ -896,6 +929,7 @@ const Navigation = () => {
           ),
           link: "/venues",
           title: "Venues",
+          roles: USER_ACCESS.VENUES,
         },
         {
           icon: (
@@ -916,6 +950,7 @@ const Navigation = () => {
           ),
           link: "/positions",
           title: "Positions",
+          roles: USER_ACCESS.POSITIONS,
         },
         {
           icon: (
@@ -936,6 +971,7 @@ const Navigation = () => {
           ),
           link: "/offenses",
           title: "Offenses",
+          roles: USER_ACCESS.OFFENSES,
         },
         {
           icon: (
@@ -956,6 +992,7 @@ const Navigation = () => {
           ),
           link: "/report-codes",
           title: "Report Codes",
+          roles: USER_ACCESS.REPORT_CODES,
         },
       ],
     },

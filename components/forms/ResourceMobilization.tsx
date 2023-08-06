@@ -18,7 +18,7 @@ import PersonsInvolvedTypeDropdown from '../../components/partials/dropdowns/Per
 import RemoveIcon from '../../components/partials/icons/X';
 import VolunteerDropdown from '../partials/dropdowns/VolunteerDropdown';
 
-export default function ResourceMobilization({ id = null }) {
+export default function ResourceMobilization({ id = null, viewOnly = false }) {
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -331,6 +331,7 @@ export default function ResourceMobilization({ id = null }) {
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -346,7 +347,7 @@ export default function ResourceMobilization({ id = null }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
@@ -361,6 +362,7 @@ export default function ResourceMobilization({ id = null }) {
                             id="date"
                             {...bindDate}
                             hasError={errors.date}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
@@ -371,6 +373,7 @@ export default function ResourceMobilization({ id = null }) {
                             id="venue"
                             {...bindVenue}
                             hasError={errors.venue}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.venue}</p>
                     </div>
@@ -386,6 +389,7 @@ export default function ResourceMobilization({ id = null }) {
                                 setCategory(e);
                             }}
                             hasError={errors.category}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.category}</p>
                     </div>
@@ -396,6 +400,7 @@ export default function ResourceMobilization({ id = null }) {
                             id="activityName"
                             {...bindActivityName}
                             hasError={errors.activityName}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.activityName}</p>
                     </div>
@@ -406,7 +411,7 @@ export default function ResourceMobilization({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Cash Resource Secured/Utilized ({cash.length})</div>
                             {
-                                cash.length < MAX_CASH
+                                (cash.length < MAX_CASH && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setCash([...cash, cashResource])}
@@ -433,6 +438,7 @@ export default function ResourceMobilization({ id = null }) {
                                                         value={cashResource.amount}
                                                         onChange={updateCash(i)}
                                                         hasError={errors[`cashAmount${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`cashAmount${i}`]}</p>
                                                 </div>
@@ -445,6 +451,7 @@ export default function ResourceMobilization({ id = null }) {
                                                         value={cashResource.sourceName}
                                                         onChange={updateCash(i)}
                                                         hasError={errors[`cashSourceName${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`cashSourceName${i}`]}</p>
                                                 </div>
@@ -460,11 +467,12 @@ export default function ResourceMobilization({ id = null }) {
                                                         isClearable={false}
                                                         withOthers={false}
                                                         isLoading={isLoading}
+                                                        isDisabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`cashSourceType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    cash.length > 0
+                                                    (cash.length > 0 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -491,7 +499,7 @@ export default function ResourceMobilization({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">SUPPLIES/ MATERIALS/ GOODS/ OTHERS ({materials.length})</div>
                             {
-                                materials.length < MAX_MATERIALS
+                                (materials.length < MAX_MATERIALS && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setMaterials([...materials, material])}
@@ -518,6 +526,7 @@ export default function ResourceMobilization({ id = null }) {
                                                         value={material.estimatedAmount}
                                                         onChange={updateMaterials(i)}
                                                         hasError={errors[`materialEstimatedAmount${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`materialEstimatedAmount${i}`]}</p>
                                                 </div>
@@ -530,6 +539,7 @@ export default function ResourceMobilization({ id = null }) {
                                                         value={material.particularQuantity}
                                                         onChange={updateMaterials(i)}
                                                         hasError={errors[`materialParticularQuantity${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`materialParticularQuantity${i}`]}</p>
                                                 </div>
@@ -542,11 +552,12 @@ export default function ResourceMobilization({ id = null }) {
                                                         value={material.particularType}
                                                         onChange={updateMaterials(i)}
                                                         hasError={errors[`materialParticularType${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`materialParticularType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    materials.length > 0
+                                                    (materials.length > 0 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -570,6 +581,7 @@ export default function ResourceMobilization({ id = null }) {
                                                         value={material.sourceName}
                                                         onChange={updateMaterials(i)}
                                                         hasError={errors[`materialSourceName${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`materialSourceName${i}`]}</p>
                                                 </div>
@@ -585,11 +597,12 @@ export default function ResourceMobilization({ id = null }) {
                                                         isClearable={false}
                                                         withOthers={false}
                                                         isLoading={isLoading}
+                                                        isDisabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`materialSourceType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    materials.length > 0
+                                                    (materials.length > 0 && !viewOnly)
                                                     && <div className="flex justify-end opacity-0">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -616,7 +629,7 @@ export default function ResourceMobilization({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Technical Assistance ({assistance.length})</div>
                             {
-                                assistance.length < MAX_ASSISTANCE
+                                (assistance.length < MAX_ASSISTANCE && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setAssistance([...assistance, assitanceReceived])}
@@ -643,6 +656,7 @@ export default function ResourceMobilization({ id = null }) {
                                                         value={assistanceReceived.estimatedAmount}
                                                         onChange={updateAssistance(i)}
                                                         hasError={errors[`assistanceEstimatedAmount${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`assistanceEstimatedAmount${i}`]}</p>
                                                 </div>
@@ -655,6 +669,7 @@ export default function ResourceMobilization({ id = null }) {
                                                         value={assistanceReceived.particularQuantity}
                                                         onChange={updateAssistance(i)}
                                                         hasError={errors[`assistanceParticularQuantity${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`assistanceParticularQuantity${i}`]}</p>
                                                 </div>
@@ -667,11 +682,12 @@ export default function ResourceMobilization({ id = null }) {
                                                         value={assistanceReceived.particularType}
                                                         onChange={updateAssistance(i)}
                                                         hasError={errors[`assistanceParticularType${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`assistanceParticularType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    assistance.length > 0
+                                                    (assistance.length > 0 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -695,6 +711,7 @@ export default function ResourceMobilization({ id = null }) {
                                                         value={assistanceReceived.sourceName}
                                                         onChange={updateAssistance(i)}
                                                         hasError={errors[`assistanceSourceName${i}`]}
+                                                        disabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`assistanceSourceName${i}`]}</p>
                                                 </div>
@@ -710,11 +727,12 @@ export default function ResourceMobilization({ id = null }) {
                                                         isClearable={false}
                                                         withOthers={false}
                                                         isLoading={isLoading}
+                                                        isDisabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`assistanceSourceType${i}`]}</p>
                                                 </div>
                                                 {
-                                                    assistance.length > 0
+                                                    (assistance.length > 0 && !viewOnly)
                                                     && <div className="flex justify-end opacity-0">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -741,7 +759,7 @@ export default function ResourceMobilization({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Secured By ({personsInvolved.length})</div>
                             {
-                                personsInvolved.length < MAX_PERSONS
+                                (personsInvolved.length < MAX_PERSONS && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
@@ -772,6 +790,7 @@ export default function ResourceMobilization({ id = null }) {
                                                         isClearable={false}
                                                         withOthers={false}
                                                         isLoading={isLoading}
+                                                        isDisabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`personType${i}`]}</p>
                                                 </div>
@@ -787,6 +806,7 @@ export default function ResourceMobilization({ id = null }) {
                                                             onChange={updatePersonInvolvedField(i, 'id')}
                                                             hasError={errors[`personId${i}`]}
                                                             isLoading={isLoading}
+                                                            isDisabled={viewOnly}
                                                         />
                                                     }
                                                     {
@@ -799,12 +819,13 @@ export default function ResourceMobilization({ id = null }) {
                                                             onChange={updatePersonInvolvedField(i, 'id')}
                                                             hasError={errors[`personId${i}`]}
                                                             isLoading={isLoading}
+                                                            isDisabled={viewOnly}
                                                         />
                                                     }
                                                     <p className="form-error-message">{errors[`personId${i}`]}</p>
                                                 </div>
                                                 {
-                                                    personsInvolved.length > 1
+                                                    (personsInvolved.length > 1 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -826,17 +847,19 @@ export default function ResourceMobilization({ id = null }) {
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );

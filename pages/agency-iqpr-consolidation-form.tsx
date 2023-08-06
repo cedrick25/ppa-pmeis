@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useMutation } from 'react-query'
 import axios from 'axios'
 import { useInput } from '../hooks/input-hook'
-
 import ProtectedRoute from '../components/layouts/ProtectedRoute'
 import Button from '../components/partials/Button'
 import AgencyDropdown from '../components/partials/dropdowns/AgencyDropdown'
@@ -11,7 +10,7 @@ import QuarterDropdown from '../components/partials/dropdowns/QuarterDropdown'
 import { ValidationItems, validate } from '../utils/validation'
 import Computation from '../components/computation/National'
 import X from '../components/partials/icons/X'
-import { ALL_ROLES } from '../utils/dropdown'
+import { USER_ACCESS } from '../utils/access'
 
 export default function AgencyIQPRConsolidationForm(props) {
     const [errors, setErrors] = useState({})
@@ -118,7 +117,7 @@ export default function AgencyIQPRConsolidationForm(props) {
     )
 
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.AGENCY_IQPR}>
             {
                 isGeneratingReport ? (
                     <>
