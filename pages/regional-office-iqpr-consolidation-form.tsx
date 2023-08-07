@@ -27,15 +27,12 @@ export default function RegionalOfficeIQPRConsolidationForm() {
     const [fileName, setFileName] = useState('Report');
 
     useEffect(() => {
-        if (session?.user?.roles) {
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
-                setRegion({
-                    value: session?.regionId,
-                    label: session?.regionId,
-                })
+        if (session?.userRole) {
+            if (!session?.hasRegionDropdown) {
+                setRegion({ value: session?.regionId, label: session?.regionId });
             }
         }
-    }, [session])
+    }, [session]);
 
     const validateForm = (config: ValidationItems, callback: () => void) => {
         const validationErrors = validate(config)

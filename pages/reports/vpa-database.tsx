@@ -19,24 +19,8 @@ export default function VpaDatabase(props) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('')
 
     useEffect(() => {
-        // if (session?.user?.roles) {
-        //     if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR') && !Object.values(session.user.roles).includes('CSD')) {
-        //         setRegion({
-        //             value: session?.regionId,
-        //             label: session?.regionId,
-        //         })
-        //     }
-
-        //     if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR') && !Object.values(session.user.roles).includes('CSD')) {
-        //         setFieldOffice({
-        //             value: session?.fieldOfficeId,
-        //             label: session?.fieldOfficeId,
-        //         })
-        //     }
-        // }
-
         if (session?.userRole) {
-            if (!['NATIONAL_DIRECTOR', 'CSD'].includes(session?.userRole)) {
+            if (!session?.hasRegionDropdown) {
                 setRegion({ value: session?.regionId, label: session?.regionId });
 
                 if (!session?.hasFieldOfficeDropdown) {
@@ -44,7 +28,7 @@ export default function VpaDatabase(props) {
                 }
             }
         }
-    }, [session])
+    }, [session]);
 
 
     const validateForm = (config: ValidationItems, callback: () => void) => {
@@ -111,55 +95,53 @@ export default function VpaDatabase(props) {
             <form action="" onSubmit={onFormSubmit}>
                 <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
                     <div className="md:flex md:space-x-5">
-                        {session?.user?.roles &&
-                            ['NATIONAL_DIRECTOR', 'CSD'].includes(session?.userRole) && (
-                                <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                                    <label htmlFor="region" className="font-semibold text-gray-500">
-                                        Region
-                                    </label>
-                                    <RegionDropdown
-                                        id="region"
-                                        value={region}
-                                        onChange={(e) => {
-                                            setRegion(e)
-                                            setFieldOffice(null)
-                                        }}
-                                        hasError={errors.region}
-                                    />
-                                    <p className="form-error-message">{errors.region}</p>
-                                </div>
-                            )}
-                        {session?.user?.roles &&
-                            ['NATIONAL_DIRECTOR', 'CSD', 'REGIONAL_DIRECTOR'].includes(session?.userRole) && (
-                                <div
-                                    className={cn('w-full  flex flex-col space-y-2 mt-3', {
-                                        'md:w-1/2': session?.user?.roles && ['NATIONAL_DIRECTOR', 'CSD'].includes(session?.userRole)
-                                    }
-                                    )}
+                        {session?.hasRegionDropdown && (
+                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="region" className="font-semibold text-gray-500">
+                                    Region
+                                </label>
+                                <RegionDropdown
+                                    id="region"
+                                    value={region}
+                                    onChange={(e) => {
+                                        setRegion(e)
+                                        setFieldOffice(null)
+                                    }}
+                                    hasError={errors.region}
+                                />
+                                <p className="form-error-message">{errors.region}</p>
+                            </div>
+                        )}
+                        {session?.hasFieldOfficeDropdown && (
+                            <div
+                                className={cn('w-full flex flex-col space-y-2 mt-3', {
+                                    'md:w-1/2': session?.hasRegionDropdown
+                                }
+                                )}
+                            >
+                                <label
+                                    htmlFor="field_office"
+                                    className="font-semibold text-gray-500"
                                 >
-                                    <label
-                                        htmlFor="field_office"
-                                        className="font-semibold text-gray-500"
-                                    >
-                                        Field Office
-                                    </label>
-                                    <FieldOfficeDropdown
-                                        id="field_office"
-                                        region={region}
-                                        value={fieldOffice}
-                                        onChange={setFieldOffice}
-                                        isDisabled={!region}
-                                        hasError={errors.fieldOffice}
-                                    />
-                                    <p className="form-error-message">{errors.fieldOffice}</p>
-                                </div>
-                            )}
+                                    Field Office
+                                </label>
+                                <FieldOfficeDropdown
+                                    id="field_office"
+                                    region={region}
+                                    value={fieldOffice}
+                                    onChange={setFieldOffice}
+                                    isDisabled={!region}
+                                    hasError={errors.fieldOffice}
+                                />
+                                <p className="form-error-message">{errors.fieldOffice}</p>
+                            </div>
+                        )}
                     </div>
 
                     <Button
                         type="submit"
                         className={cn('w-48 py-2 mt-7 text-white bg-emerald-500 hover:bg-emerald-600 justify-center', {
-                            'ml-auto': session?.user?.roles && (Object.values(session?.user?.roles).includes("NATIONAL_DIRECTOR") || Object?.values(session?.user?.roles).includes("REGIONAL_DIRECTOR") || Object.values(session?.user?.roles).includes("CSD"))
+                            'ml-auto': session?.hasFieldOfficeDropdown || session?.hasRegionDropdown
                         }
                         )}
                     >

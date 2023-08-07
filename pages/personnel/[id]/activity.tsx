@@ -17,6 +17,7 @@ import EditLink from '../../../components/partials/EditLink';
 import ConfirmationModal from '../../../components/partials/ConfirmationModal';
 import Pagination from '../../../components/partials/Pagination';
 import ChevronRight from '../../../components/partials/icons/ChevronRight';
+import { USER_ACCESS } from '../../../utils/access';
 
 const activity = [
     {
@@ -131,7 +132,7 @@ export default function Personnel(props) {
     });
 
     return (
-        <ProtectedRoute allowedRoles={['NATIONAL_DIRECTOR', 'REGIONAL_DIRECTOR']}>
+        <ProtectedRoute allowedRoles={USER_ACCESS.PERSONNEL.VIEW}>
             <h1 className="page-title flex items-center">
                 <Link href="/personnel">
                     <span className="link font-bold p-0 text-emerald-600">Personnel</span>

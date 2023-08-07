@@ -14,7 +14,7 @@ import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import dayjs from 'dayjs'
 
-export default function SupportOfRegion({ id = null }) {
+export default function SupportOfRegion({ id = null, viewOnly = false }) {
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -40,15 +40,13 @@ export default function SupportOfRegion({ id = null }) {
     const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
 
     useEffect(() => {
-        if (session?.user?.roles) {
-            if (!Object.values(session.user.roles).includes('NATIONAL_DIRECTOR')) {
+        if (session?.userRole) {
+            if (!session?.hasRegionDropdown) {
                 setRegion({ value: session?.regionId, label: session?.regionId });
-                setDefaultRegion({ value: session?.regionId, label: session?.regionId });
-            }
 
-            if (!Object.values(session.user.roles).includes('REGIONAL_DIRECTOR')) {
-                setFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
-                setDefaultFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
+                if (!session?.hasFieldOfficeDropdown) {
+                    setFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
+                }
             }
         }
     }, [session]);
@@ -213,6 +211,7 @@ export default function SupportOfRegion({ id = null }) {
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -228,7 +227,7 @@ export default function SupportOfRegion({ id = null }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                                 isLoading={isLoading}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
@@ -247,6 +246,7 @@ export default function SupportOfRegion({ id = null }) {
                             }}
                             hasError={errors.category}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.category}</p>
                     </div>
@@ -270,6 +270,7 @@ export default function SupportOfRegion({ id = null }) {
                             {...bindParticulars}
                             hasError={errors.particulars}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.particulars}</p>
                     </div>
@@ -290,6 +291,7 @@ export default function SupportOfRegion({ id = null }) {
                             value={amount}
                             hasError={errors.amount}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.amount}</p>
                     </div>
@@ -307,6 +309,7 @@ export default function SupportOfRegion({ id = null }) {
                             value={attributableCost}
                             hasError={errors.attributableCost}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.attributableCost}</p>
                     </div>
@@ -322,6 +325,7 @@ export default function SupportOfRegion({ id = null }) {
                             hasError={errors.totalAmount}
                             disabled
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.totalAmount}</p>
                     </div>
@@ -333,6 +337,7 @@ export default function SupportOfRegion({ id = null }) {
                             {...bindDate}
                             hasError={errors.date}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.date}</p>
                     </div>
@@ -347,22 +352,24 @@ export default function SupportOfRegion({ id = null }) {
                             {...bindRemarks}
                             hasError={errors.remarks}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>
                 </div>
-
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );

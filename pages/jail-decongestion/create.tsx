@@ -2,11 +2,11 @@ import ProtectedRoute from '../../components/layouts/ProtectedRoute';
 import Form from '../../components/forms/JailDecongestion';
 import ChevronRight from '../../components/partials/icons/ChevronRight';
 import Link from 'next/link';
-
+import { USER_ACCESS } from '../../utils/access';
 
 export default function CreateInformationDissemination() {
     return (
-        <ProtectedRoute>
+        <ProtectedRoute allowedRoles={USER_ACCESS.JAIL_DECONGESTION_SERVICES.CREATE}>
             <div>
                 <h1 className="page-title flex items-center">
                     <Link href="/jail-decongestion">

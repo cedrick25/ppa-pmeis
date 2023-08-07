@@ -22,7 +22,7 @@ import dayjs from 'dayjs'
 
 import "react-datepicker/dist/react-datepicker.css";
 
-export default function SpecialAssignment({ id = null }) {
+export default function SpecialAssignment({ id = null, viewOnly = false }) {
     const router = useRouter();
     const { data: session } = useSession();
 
@@ -262,6 +262,7 @@ export default function SpecialAssignment({ id = null }) {
                                     setFieldOffice(null);
                                 }}
                                 hasError={errors.region}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.region}</p>
                         </div>
@@ -277,7 +278,7 @@ export default function SpecialAssignment({ id = null }) {
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
                                 hasError={errors.fieldOffice}
-                                isDisabled={!region}
+                                isDisabled={!region || viewOnly}
                             />
                             <p className="form-error-message">{errors.fieldOffice}</p>
                         </div>
@@ -292,13 +293,14 @@ export default function SpecialAssignment({ id = null }) {
                             startDate={startDate}
                             className={cn('form-input', {
                                 'border-red-400 outline-none shadow-none': errors.startDate || errors.endDate,
-                                'border-gray-50 bg-gray-50 cursor-not-allowed': isLoading,
+                                'border-gray-50 bg-gray-50 cursor-not-allowed text-stone-400': isLoading || viewOnly,
                             })}
                             endDate={endDate}
                             onChange={(update) => {
                                 setDateRange(update);
                             }}
                             withPortal
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.startDate}</p>
                         <p className="form-error-message">{errors.endDate}</p>
@@ -311,6 +313,7 @@ export default function SpecialAssignment({ id = null }) {
                             {...bindVenue}
                             hasError={errors.venue}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.venue}</p>
                     </div>
@@ -327,6 +330,7 @@ export default function SpecialAssignment({ id = null }) {
                             }}
                             hasError={errors.categoryType}
                             isLoading={isLoading}
+                            isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.categoryType}</p>
                     </div>
@@ -342,6 +346,7 @@ export default function SpecialAssignment({ id = null }) {
                                 }}
                                 hasError={errors.subType}
                                 isLoading={isLoading}
+                                isDisabled={viewOnly}
                             />
                             <p className="form-error-message">{errors.subType}</p>
                         </div>
@@ -358,6 +363,7 @@ export default function SpecialAssignment({ id = null }) {
                             {...bindDecsription}
                             hasError={errors.decsription}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.decsription}</p>
                     </div>
@@ -369,6 +375,7 @@ export default function SpecialAssignment({ id = null }) {
                             {...bindActivity}
                             hasError={errors.activity}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.activity}</p>
                     </div>
@@ -383,6 +390,7 @@ export default function SpecialAssignment({ id = null }) {
                             {...bindRemarks}
                             hasError={errors.remarks}
                             isLoading={isLoading}
+                            disabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.remarks}</p>
                     </div>
@@ -393,7 +401,7 @@ export default function SpecialAssignment({ id = null }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Person/s Involved ({personsInvolved.length})</div>
                             {
-                                personsInvolved.length < MAX_PERSONS
+                                (personsInvolved.length < MAX_PERSONS && !viewOnly)
                                 && <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
@@ -424,6 +432,7 @@ export default function SpecialAssignment({ id = null }) {
                                                         isClearable={false}
                                                         withOthers={false}
                                                         isLoading={isLoading}
+                                                        isDisabled={viewOnly}
                                                     />
                                                     <p className="form-error-message">{errors[`personType${i}`]}</p>
                                                 </div>
@@ -439,6 +448,7 @@ export default function SpecialAssignment({ id = null }) {
                                                             onChange={updatePersonInvolvedField(i, 'id')}
                                                             hasError={errors[`personId${i}`]}
                                                             isLoading={isLoading}
+                                                            isDisabled={viewOnly}
                                                         />
                                                     }
                                                     {
@@ -451,13 +461,14 @@ export default function SpecialAssignment({ id = null }) {
                                                             onChange={updatePersonInvolvedField(i, 'id')}
                                                             hasError={errors[`personId${i}`]}
                                                             isLoading={isLoading}
+                                                            isDisabled={viewOnly}
                                                         />
                                                     }
                                                     <p className="form-error-message">{errors[`personId${i}`]}</p>
                                                 </div>
 
                                                 {
-                                                    personsInvolved.length > 1
+                                                    (personsInvolved.length > 1 && !viewOnly)
                                                     && <div className="flex justify-end">
                                                         <Button
                                                             className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
@@ -478,18 +489,19 @@ export default function SpecialAssignment({ id = null }) {
                         </div>
                     </div>
                 </div>
-
-                <div className="md:flex md:space-x-5 justify-end">
-                    <div className="w-full md:w-4/12 lg:w-3/12">
-                        <Button
-                            type="submit"
-                            className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
-                            onClick={() => setMessage('')}
-                        >
-                            {id ? 'Update' : 'Create'}
-                        </Button>
+                {!viewOnly &&
+                    <div className="md:flex md:space-x-5 justify-end">
+                        <div className="w-full md:w-4/12 lg:w-3/12">
+                            <Button
+                                type="submit"
+                                className="w-full py-2 mt-6 text-white bg-emerald-500 hover:bg-emerald-600 justify-center uppercase"
+                                onClick={() => setMessage('')}
+                            >
+                                {id ? 'Update' : 'Create'}
+                            </Button>
+                        </div>
                     </div>
-                </div>
+                }
             </div>
         </form>
     );
