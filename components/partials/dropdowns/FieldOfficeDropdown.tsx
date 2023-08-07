@@ -18,18 +18,22 @@ const FieldOfficeDropdown = ({
     ...rest
 }: Props) => {
     // Fetch data
-    const getFieldOffices = (region: number | object) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/field-office/by/region/${region}`);
+    const getFieldOffices = (region: number | object) =>
+        typeof region === 'number'
+            ? axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/field-office/by/region/${region}`)
+            : axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/field-office/list`)
+
     const {
         isLoading: isFetching,
         isError,
         data: response,
     } = useQuery(
-        ['fieldOffices', region],
-        () => getFieldOffices(typeof region === 'object' ? region.value : region),
+        [`fieldOffices${region}`, region],
+        () => getFieldOffices(typeof region !== 'number' ? region?.value : region),
         {
             // initialData: props.quarters,
             // retry: false,
-            enabled: !!region,
+            // enabled: !!region,
             keepPreviousData: true,
             staleTime: 'Infinity',
         },

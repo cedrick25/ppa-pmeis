@@ -26,6 +26,7 @@ export default function SupportProgram({ id = null, viewOnly = false }) {
 
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
+    const { value: assistedFieldOffice, setValue: setAssistedFieldOffice } = useInput('');
 
     const { value: type, setValue: setType } = useInput('');
     const { value: person, setValue: setPerson } = useInput('');
@@ -66,6 +67,7 @@ export default function SupportProgram({ id = null, viewOnly = false }) {
                 date,
                 venue,
                 assistance_rendered,
+                assisted_field_office_id,
             } = response.data.data;
 
             setRegion(region_id);
@@ -76,6 +78,7 @@ export default function SupportProgram({ id = null, viewOnly = false }) {
             setActivity(activity);
             setDate(dayjs(date).format('YYYY-MM-DD'));
             setVenue(venue);
+            setAssistedFieldOffice(assisted_field_office_id);
             setAssistanceRendered(assistance_rendered);
         },
         onError: () => router.push('/support-programs'),
@@ -125,6 +128,7 @@ export default function SupportProgram({ id = null, viewOnly = false }) {
                 resetDate();
                 resetVenue();
                 resetAssistanceRendered();
+                setAssistedFieldOffice(null);
 
             } else {
                 setStatus('Error');
@@ -151,6 +155,7 @@ export default function SupportProgram({ id = null, viewOnly = false }) {
             date: date || '',
             venue: venue || '',
             assistanceRendered: assistanceRendered || '',
+            assistedFieldOfficeId: assistedFieldOffice && (typeof assistedFieldOffice === 'object' ? assistedFieldOffice.value : assistedFieldOffice),
         };
 
         const validationConfig = [
@@ -163,6 +168,7 @@ export default function SupportProgram({ id = null, viewOnly = false }) {
             ['date', date, 'required'],
             ['venue', venue, 'required'],
             ['assistanceRendered', assistanceRendered, 'required'],
+            ['assistedFieldOfficeId', fields.assistedFieldOfficeId, 'required'],
         ];
 
         // Send request to API
@@ -323,7 +329,19 @@ export default function SupportProgram({ id = null, viewOnly = false }) {
                 </div>
 
                 <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="assisted_field_office" className="font-semibold text-gray-500">Assisted Field Office</label>
+                        <FieldOfficeDropdown
+                            id="assisted_field_office"
+                            value={assistedFieldOffice}
+                            onChange={setAssistedFieldOffice}
+                            hasError={errors.assistedFieldOffice}
+                            isDisabled={viewOnly}
+                            isLoading={isLoading}
+                        />
+                        <p className="form-error-message">{errors.assistedFieldOffice}</p>
+                    </div>
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="assistanceRendered" className="font-semibold text-gray-500">Assistance Rendered</label>
                         <Input
                             type="text"
