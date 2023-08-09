@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { useQuery, useMutation } from 'react-query';
+import { useState, useEffect } from 'react';
+import { useQuery } from 'react-query';
 import axios from 'axios';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
@@ -14,6 +14,8 @@ import Pagination from '../../components/partials/Pagination';
 import { USER_ACCESS } from '../../utils/access';
 import { useSession } from 'next-auth/react';
 import ViewLink from '../../components/partials/ViewLink';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown';
 
 export default function SpecialAssignment(props) {
     const { data: session } = useSession();
@@ -22,19 +24,37 @@ export default function SpecialAssignment(props) {
     const [pageNo, setPageNo] = useState(1);
     const [searchQuery, setSearchQuery] = useState('');
 
+    const [region, setRegion] = useState()
+    const [fieldOffice, setFieldOffice] = useState()
+
+    useEffect(() => {
+        if (session?.userRole) {
+            if (!session?.hasRegionDropdown) {
+                setRegion({ value: session?.regionId, label: session?.regionId })
+
+                if (!session?.hasFieldOfficeDropdown) {
+                    setFieldOffice({
+                        value: session?.fieldOfficeId,
+                        label: session?.fieldOfficeId,
+                    })
+                }
+            }
+        }
+    }, [session])
+
     // On page change callback
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getSessions = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/special-assignment/${pageNo}/${pageLength}`);
+    const getRows = (pageNo, searchQuery, fieldOffice) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/special-assignment/${pageNo}/${pageLength}`, { params: { field_office_id: fieldOffice?.value } });
     const {
         isLoading,
         isError,
         data: response,
         refetch,
     } = useQuery(
-        ['special-assignment-activities', pageNo, searchQuery],
-        () => getSessions(pageNo, searchQuery),
+        ['special-assignment-activities', pageNo, searchQuery, fieldOffice],
+        () => getRows(pageNo, searchQuery, fieldOffice),
         {
             // initialData: props.quarters,
             // retry: false,
@@ -46,19 +66,61 @@ export default function SpecialAssignment(props) {
     return (
         <ProtectedRoute allowedRoles={USER_ACCESS.SPECIAL_ASSIGNMENTS.VIEW}>
             <h1 className="page-title">Special Assignments / Miscellaneous Activities (VI.A.2)</h1>
-            <div className="flex justify-between pb-5">
+            <div className="flex flex-col md:flex-row justify-between items-end pb-5 space-x-3 space-y-3">
+                <div className="flex w-full md:w-6/12 xl:w-4/12 gap-3 text-sm">
+                    {session?.hasRegionDropdown && (
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label
+                                htmlFor="region"
+                                className="font-semibold text-gray-500"
+                            >
+                                Region
+                            </label>
+                            <RegionDropdown
+                                id="region"
+                                value={region}
+                                onChange={(e) => {
+                                    setRegion(e)
+                                    setFieldOffice(null)
+                                }}
+                            />
+                        </div>
+                    )}
+
+                    {session?.hasFieldOfficeDropdown && (
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label
+                                htmlFor="field_office"
+                                className="font-semibold text-gray-500"
+                            >
+                                Field Office
+                            </label>
+                            <FieldOfficeDropdown
+                                id="field_office"
+                                region={region}
+                                value={fieldOffice}
+                                onChange={setFieldOffice}
+                                isDisabled={!region}
+                            />
+                        </div>
+                    )}
+                </div>
+
                 <SearchBox
-                    className="w-full md:w-4/12 xl:w-3/12 text-sm opacity-0"
+                    className="w-full md:w-4/12 xl:w-3/12 text-sm hidden"
                     // value={query}
                     // onChange={e => handleSearchInput(e, setQuery)}
-                    placeholder="Search Sessions"
+                    placeholder="Search"
                 />
-                {
-                    USER_ACCESS.SPECIAL_ASSIGNMENTS.CREATE.includes(session?.userRole) &&
-                    <Link href="/special-assignment/create" passHref>
-                        <CreateButton>New Activity</CreateButton>
-                    </Link>
-                }
+
+                <div className="flex space-x-3 w-full md:w-6/12 xl:w-4/12 justify-center md:justify-end">
+                    {
+                        USER_ACCESS.SPECIAL_ASSIGNMENTS.CREATE.includes(session?.userRole) &&
+                        <Link href="/special-assignment/create" passHref>
+                            <CreateButton>New Activity</CreateButton>
+                        </Link>
+                    }
+                </div>
             </div>
 
             {

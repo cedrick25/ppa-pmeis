@@ -48,6 +48,7 @@ export default function ProcessesConducted(props) {
 
     // Fetch data
     const getRows = (pageNo, searchQuery, fieldOffice) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/rj/conduct-process/${pageNo}/${pageLength}`, { params: { field_office_id: fieldOffice?.value } });
+
     const {
         isLoading,
         isError,
