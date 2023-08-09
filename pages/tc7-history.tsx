@@ -16,7 +16,7 @@ import TableLoader from "../components/partials/placeholders/TableLoader"
 import Block from "../components/partials/placeholders/Block"
 import ViewLink from "../components/partials/ViewLink"
 import X from "../components/partials/icons/X"
-import { forms, months, clientRemarks } from '../components/computation/FieldOffice'
+import { forms, clientRemarks } from '../components/computation/FieldOffice'
 
 const ViewReport = ({ computation }) => {
     console.log(computation)

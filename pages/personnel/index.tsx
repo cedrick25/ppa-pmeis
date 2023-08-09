@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from 'react-query';
 import axios from 'axios';
 // import { GetServerSideProps } from 'next';
@@ -27,6 +27,21 @@ export default function Personnel(props) {
 
     const [region, setRegion] = useState()
     const [fieldOffice, setFieldOffice] = useState()
+
+    useEffect(() => {
+        if (session?.userRole) {
+            if (!session?.hasRegionDropdown) {
+                setRegion({ value: session?.regionId, label: session?.regionId })
+
+                if (!session?.hasFieldOfficeDropdown) {
+                    setFieldOffice({
+                        value: session?.fieldOfficeId,
+                        label: session?.fieldOfficeId,
+                    })
+                }
+            }
+        }
+    }, [session])
 
     // On page change callback
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
