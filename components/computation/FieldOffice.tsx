@@ -5,88 +5,88 @@ import Button from '../partials/Button'
 import Block from '../partials/placeholders/Block'
 import axios from 'axios'
 
-export default function Computation({ enabled = false, quarter, fieldOffice }) {
-    const [computation, setComputation] = useState(null)
+export const months = {
+    '1st Quarter': [
+        'January',
+        'February',
+        'March',
+    ],
+    '2nd Quarter': [
+        'April',
+        'May',
+        'June',
+    ],
+    '3rd Quarter': [
+        'July',
+        'August',
+        'September',
+    ],
+    '4th Quarter': [
+        'October',
+        'November',
+        'December',
+    ],
+}
 
-    const months = {
-        '1st Quarter': [
-            'January',
-            'February',
-            'March',
-        ],
-        '2nd Quarter': [
-            'April',
-            'May',
-            'June',
-        ],
-        '3rd Quarter': [
-            'July',
-            'August',
-            'September',
-        ],
-        '4th Quarter': [
-            'October',
-            'November',
-            'December',
-        ],
-    }
+export const forms = [
+    'form5',
+    'form21',
+    'form44',
+    'form45',
+]
 
-    const forms = [
-        'form5',
-        'form21',
-        'form44',
-        'form45',
-    ]
+export const clientRemarks = [
+    {
+        'id': 12,
+        'letter': 'a',
+        'name': 'On CS to other FOs',
+    },
+    {
+        'id': 6,
+        'letter': 'b',
+        'name': 'Died with no report submitted to Court/ BPP',
+    },
+    {
+        'id': 5,
+        'letter': 'c',
+        'name': 'Absconded with no report submitted to Court/ BPP',
+    },
+    {
+        'id': 4,
+        'letter': 'd',
+        'name': 'In jail with no report submitted to court/ BPP',
+    },
+    {
+        'id': 8,
+        'letter': 'e',
+        'name': 'With serious ailment',
+    },
+    {
+        'id': 9,
+        'letter': 'f',
+        'name': 'On travel abroad (with permit)',
+    },
+    // {
+    //     'id': 4,
+    //     'letter': 'g',
+    //     'name': 'Supervision cases dropped (Terminated, Revoked, Transferred)',
+    // },
+    {
+        'id': 10,
+        // 'letter': 'h',
+        'letter': 'g',
+        'name': 'Cases Pending in Court/ BPP',
+    },
+    {
+        'id': 11,
+        // 'letter': 'i',
+        'letter': 'h',
+        'name': 'Others',
+    },
+]
 
-    const clientRemarks = [
-        {
-            'id': 12,
-            'letter': 'a',
-            'name': 'On CS to other FOs',
-        },
-        {
-            'id': 6,
-            'letter': 'b',
-            'name': 'Died with no report submitted to Court/ BPP',
-        },
-        {
-            'id': 5,
-            'letter': 'c',
-            'name': 'Absconded with no report submitted to Court/ BPP',
-        },
-        {
-            'id': 4,
-            'letter': 'd',
-            'name': 'In jail with no report submitted to court/ BPP',
-        },
-        {
-            'id': 8,
-            'letter': 'e',
-            'name': 'With serious ailment',
-        },
-        {
-            'id': 9,
-            'letter': 'f',
-            'name': 'On travel abroad (with permit)',
-        },
-        // {
-        //     'id': 4,
-        //     'letter': 'g',
-        //     'name': 'Supervision cases dropped (Terminated, Revoked, Transferred)',
-        // },
-        {
-            'id': 10,
-            // 'letter': 'h',
-            'letter': 'g',
-            'name': 'Cases Pending in Court/ BPP',
-        },
-        {
-            'id': 11,
-            // 'letter': 'i',
-            'letter': 'h',
-            'name': 'Others',
-        },
-    ]
+export default function Computation({ enabled = false, quarter, fieldOffice, data = null }) {
+    const [computation, setComputation] = useState(data)
 
     useEffect(() => {
         generatePreview.refetch()

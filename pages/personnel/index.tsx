@@ -25,6 +25,9 @@ export default function Personnel(props) {
     const [pageNo, setPageNo] = useState(1);
     const [searchQuery, setSearchQuery] = useState('');
 
+    const [region, setRegion] = useState()
+    const [fieldOffice, setFieldOffice] = useState()
+
     // On page change callback
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 

@@ -18,7 +18,7 @@ const ViewLink = ({
         className={cn('text-emerald-600', className)}
         onClick={onClick}
     >
-        <div className="flex">
+        <div className="flex items-center">
             <EyeIcon className="link-icon" />
             {children}
         </div>
