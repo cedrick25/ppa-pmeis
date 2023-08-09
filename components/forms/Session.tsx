@@ -739,9 +739,11 @@ export default function Session({ id = null, viewOnly = false }) {
                                                                 <Input
                                                                     type="text"
                                                                     id={`activityDetail${i}`}
-                                                                    name={`activityDetail${i}`}
+                                                                    name={`detail`}
                                                                     value={activity.detail}
-                                                                    onChange={updateActivityField(i)}
+                                                                    onChange={e => updateActivityField(e, i, 'detail')}
+                                                                    hasError={errors[`activityDetail${i}`]}
+                                                                    disabled={viewOnly}
                                                                 />
                                                             </div>
                                                         }
