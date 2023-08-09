@@ -286,6 +286,7 @@ export default function Session({ id = null, viewOnly = false }) {
                 resetTreesPlanted();
                 resetFsgNumber();
 
+                setActivities([activity])
                 setAttendees([attendee])
                 setAbsentees([])
                 setFacilitators([facilitator])

@@ -49,15 +49,15 @@ export default function Personnel(props) {
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getPersonnel = (pageNo, searchQuery) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/paginated/${pageNo}/${pageLength}`);
+    const getPersonnel = (pageNo, searchQuery, fieldOffice) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/user/paginated/${pageNo}/${pageLength}`, { params: { field_office_id: fieldOffice?.value } });
     const {
         isLoading,
         isError,
         data: response,
         refetch,
     } = useQuery(
-        ['personnel', pageNo, searchQuery],
-        () => getPersonnel(pageNo, searchQuery),
+        ['personnel', pageNo, searchQuery, fieldOffice],
+        () => getPersonnel(pageNo, searchQuery, fieldOffice),
         {
             // initialData: props.quarters,
             // retry: false,
@@ -70,7 +70,7 @@ export default function Personnel(props) {
         <ProtectedRoute allowedRoles={USER_ACCESS.PERSONNEL.VIEW}>
             <h1 className="page-title">Personnel</h1>
             <div className="flex flex-col md:flex-row justify-between items-end pb-5 space-x-3 space-y-3">
-                <div className="flex w-full md:w-6/12 xl:w-4/12 gap-3 text-sm invisible">
+                <div className="flex w-full md:w-6/12 xl:w-4/12 gap-3 text-sm">
                     {session?.hasRegionDropdown && (
                         <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label
