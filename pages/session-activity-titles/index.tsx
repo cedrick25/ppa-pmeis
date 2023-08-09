@@ -104,23 +104,25 @@ export default function SessionActivities(props) {
                                                             <td className="table-data">{updated_at ? `${dayjs(updated_at).format('MMM DD, YYYY h:mm A')}` : 'None'}</td>
                                                             <td className="table-data">{`${dayjs(created_at).format('MMM DD, YYYY h:mm A')}`}</td>
                                                             <td className="table-data">
-                                                                <div className="table-controls">
-                                                                    <Link
-                                                                        href={{
-                                                                            pathname: '/session-activity-titles/[id]',
-                                                                            query: { id: session_activity_id },
-                                                                        }}
-                                                                    >
-                                                                        <EditLink className="text-xs uppercase" />
-                                                                    </Link>
-                                                                    <DeleteLink
-                                                                        className="text-xs uppercase"
-                                                                        url={`/api/tc/session-activity/delete/${session_activity_id}`}
-                                                                        confirmationContent="Are you sure you want to delete this Session Activity Title?"
-                                                                        successContent="Session Activity Title has been deleted."
-                                                                        callback={refetch}
-                                                                    />
-                                                                </div>
+                                                                {session_activity_id !== 16 &&
+                                                                    <div className="table-controls">
+                                                                        <Link
+                                                                            href={{
+                                                                                pathname: '/session-activity-titles/[id]',
+                                                                                query: { id: session_activity_id },
+                                                                            }}
+                                                                        >
+                                                                            <EditLink className="text-xs uppercase" />
+                                                                        </Link>
+                                                                        <DeleteLink
+                                                                            className="text-xs uppercase"
+                                                                            url={`/api/tc/session-activity/delete/${session_activity_id}`}
+                                                                            confirmationContent="Are you sure you want to delete this Session Activity Title?"
+                                                                            successContent="Session Activity Title has been deleted."
+                                                                            callback={refetch}
+                                                                        />
+                                                                    </div>
+                                                                }
                                                             </td>
                                                         </tr>
                                                     );
