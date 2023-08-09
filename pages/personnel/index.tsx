@@ -17,6 +17,8 @@ import Pagination from '../../components/partials/Pagination';
 import { USER_ACCESS } from '../../utils/access';
 import { useSession } from 'next-auth/react';
 import ViewLink from '../../components/partials/ViewLink';
+import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
+import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown';
 
 export default function Personnel(props) {
     const { data: session } = useSession();
@@ -67,25 +69,64 @@ export default function Personnel(props) {
     return (
         <ProtectedRoute allowedRoles={USER_ACCESS.PERSONNEL.VIEW}>
             <h1 className="page-title">Personnel</h1>
-            <div className="flex justify-between pb-5">
+            <div className="flex flex-col md:flex-row justify-between items-end pb-5 space-x-3 space-y-3">
+                <div className="flex w-full md:w-6/12 xl:w-4/12 gap-3 text-sm invisible">
+                    {session?.hasRegionDropdown && (
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label
+                                htmlFor="region"
+                                className="font-semibold text-gray-500"
+                            >
+                                Region
+                            </label>
+                            <RegionDropdown
+                                id="region"
+                                value={region}
+                                onChange={(e) => {
+                                    setRegion(e)
+                                    setFieldOffice(null)
+                                }}
+                            />
+                        </div>
+                    )}
+
+                    {session?.hasFieldOfficeDropdown && (
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label
+                                htmlFor="field_office"
+                                className="font-semibold text-gray-500"
+                            >
+                                Field Office
+                            </label>
+                            <FieldOfficeDropdown
+                                id="field_office"
+                                region={region}
+                                value={fieldOffice}
+                                onChange={setFieldOffice}
+                                isDisabled={!region}
+                            />
+                        </div>
+                    )}
+                </div>
+
                 <SearchBox
-                    className="w-full md:w-4/12 xl:w-3/12 text-sm invisible"
+                    className="w-full md:w-4/12 xl:w-3/12 text-sm hidden"
                     // value={query}
                     // onChange={e => handleSearchInput(e, setQuery)}
                     placeholder="Search Personnel"
                 />
 
-                <div className="flex space-x-3">
+                <div className="flex space-x-3 w-full md:w-6/12 xl:w-4/12 justify-center md:justify-end">
                     {
                         USER_ACCESS.PERSONNEL.DOWNLOAD.includes(session?.userRole) &&
                         <Link href="/personnel/create">
-                            <Button>Download Users</Button>
+                            <Button className='w-1/2 md:w-auto justify-center'>Download Users</Button>
                         </Link>
                     }
                     {
                         USER_ACCESS.PERSONNEL.CREATE.includes(session?.userRole) &&
                         <Link href="/personnel/create">
-                            <CreateButton>New Personnel</CreateButton>
+                            <CreateButton className='w-1/2 md:w-auto justify-center'>New Personnel</CreateButton>
                         </Link>
                     }
                 </div>

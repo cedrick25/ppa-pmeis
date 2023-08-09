@@ -209,7 +209,8 @@ export default function Session({ id = null, viewOnly = false }) {
                 is_community_service,
                 is_tree_planting,
                 is_cooperative_self_help,
-                is_cooperative_self_help_activities
+                is_cooperative_self_help_activities,
+                activity_detail
             } = response.data.data;
 
             setRegion(region_id);
@@ -224,6 +225,7 @@ export default function Session({ id = null, viewOnly = false }) {
                 treatmentCategoryId: data.treatmentCategoryId,
             }))?.find(obj => obj.value == session_activity_id));
             setTreatmentCategory(treatment_category_id);
+            setActivityDetail(activity_detail)
             setRelatedActivities({
                 communityService: is_community_service,
                 treePlanting: is_tree_planting,
@@ -424,7 +426,7 @@ export default function Session({ id = null, viewOnly = false }) {
                     isTreePlanting: activity.relatedActivities?.treePlanting ? true : false,
                     isCooperativeSelfHelp: activity.relatedActivities?.cooperativeSelfHelp ? true : false,
                     isCooperativeSelfHelpActivities: activity.relatedActivities?.cooperativeSelfHelpActivities ? true : false,
-                    // activityDetail: activity.detail
+                    activityDetail: activity.detail
                 }
 
                 console.log(payload)

@@ -10,11 +10,11 @@ interface Props {
 }
 
 const CreateButton = ({
-    className = '', 
+    className = '',
     children = 'Add New',
     onClick = () => void 0,
 }: Props) =>
-    <Button 
+    <Button
         className={cn('pl-2 pr-4 text-white shadow bg-emerald-500 hover:bg-emerald-600', className)}
         onClick={onClick}
     >
