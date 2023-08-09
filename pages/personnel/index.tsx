@@ -117,12 +117,12 @@ export default function Personnel(props) {
                 />
 
                 <div className="flex space-x-3 w-full md:w-6/12 xl:w-4/12 justify-center md:justify-end">
-                    {
+                    {/* {
                         USER_ACCESS.PERSONNEL.DOWNLOAD.includes(session?.userRole) &&
                         <Link href="/personnel/create">
                             <Button className='w-1/2 md:w-auto justify-center'>Download Users</Button>
                         </Link>
-                    }
+                    } */}
                     {
                         USER_ACCESS.PERSONNEL.CREATE.includes(session?.userRole) &&
                         <Link href="/personnel/create">
