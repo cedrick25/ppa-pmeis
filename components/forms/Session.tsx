@@ -427,7 +427,7 @@ export default function Session({ id = null, viewOnly = false }) {
                     isTreePlanting: activity.relatedActivities?.treePlanting ? true : false,
                     isCooperativeSelfHelp: activity.relatedActivities?.cooperativeSelfHelp ? true : false,
                     isCooperativeSelfHelpActivities: activity.relatedActivities?.cooperativeSelfHelpActivities ? true : false,
-                    activityDetail: activity.detail
+                    activityDetail: activity.detail ?? 'N/A'
                 }
 
                 console.log(payload)
