@@ -612,7 +612,7 @@ export default function Volunteer({ id = null, viewOnly = false }: { id?: number
                         <p className="form-error-message">{errors.bloodType}</p>
                     </div>
                     <div className="w-full md:w-1/3 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="weight" className="font-semibold text-gray-500">Weight</label>
+                        <label htmlFor="weight" className="font-semibold text-gray-500">Weight (kg)</label>
                         <Input
                             type="number"
                             id="weight"
@@ -625,7 +625,7 @@ export default function Volunteer({ id = null, viewOnly = false }: { id?: number
                         <p className="form-error-message">{errors.weight}</p>
                     </div>
                     <div className="w-full md:w-1/3 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="height" className="font-semibold text-gray-500">Height</label>
+                        <label htmlFor="height" className="font-semibold text-gray-500">Height (cm)</label>
                         <Input
                             type="number"
                             id="height"
