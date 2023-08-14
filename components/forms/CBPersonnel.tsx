@@ -31,10 +31,13 @@ export default function CBPersonnel({ id = null, viewOnly = false }) {
 
     const updateParticipantField = (index, fieldName = null) => e => {
         const updatedParticipants = [...participants];
-        const field = e.target?.name || fieldName;
+        const field = e?.target?.name || fieldName;
+
+        console.log('field', field)
+        console.log('e', e)
 
         if (field) {
-            updatedParticipants[index][field] = e.target?.name ? e.target.value : e;
+            updatedParticipants[index][field] = e?.target?.name ? e?.target.value : e;
 
             setParticipants(updatedParticipants);
         }
@@ -369,9 +372,8 @@ export default function CBPersonnel({ id = null, viewOnly = false }) {
                                                     type="text"
                                                     id={`remarks${i}`}
                                                     name="remarks"
-                                                    {...bindTitle}
                                                     value={participant.remarks}
-                                                    onChange={updateParticipantField(i)}
+                                                    onChange={updateParticipantField(i, 'remarks')}
                                                     hasError={errors[`remarks${i}`]}
                                                     disabled={viewOnly}
                                                 />
