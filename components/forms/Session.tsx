@@ -718,7 +718,7 @@ export default function Session({ id = null, viewOnly = false }) {
                                                                                 type="checkbox"
                                                                                 id={`${act.value}${i}`}
                                                                                 name={`${act.value}${i}`}
-                                                                                checked={!!activities[i]['relatedActivities'][act.value]}
+                                                                                checked={activities[i]['relatedActivities'][act.value] === '1'}
                                                                                 disabled={viewOnly}
                                                                                 onChange={e => {
                                                                                     console.log(activities[i]['relatedActivities'])
@@ -814,7 +814,7 @@ export default function Session({ id = null, viewOnly = false }) {
                                                         type="checkbox"
                                                         id={act.value}
                                                         name={act.value}
-                                                        checked={!!relatedActivities[act.value]}
+                                                        checked={relatedActivities[act.value] === '1'}
                                                         disabled={viewOnly}
                                                         onChange={e => setRelatedActivities(acts => ({
                                                             ...acts,
