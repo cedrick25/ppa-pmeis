@@ -1,10 +1,10 @@
 import axios from 'axios';
 import {
     useState,
-    // useEffect 
+    useEffect
 } from 'react';
 import { useMutation, useQuery } from 'react-query';
-// import { useSession } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/router';
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
@@ -22,7 +22,7 @@ import dayjs from 'dayjs'
 
 export default function Personnel({ id = null, viewOnly = false }) {
     const router = useRouter();
-    // const { data: session } = useSession();
+    const { data: session } = useSession();
 
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
@@ -39,7 +39,7 @@ export default function Personnel({ id = null, viewOnly = false }) {
     const { value: userType, setValue: setUserType } = useInput('');
     const { value: position, setValue: setPosition } = useInput('');
     const { value: seniorCitizen, setValue: setSeniorCitizen, reset: resetSeniorCitizen } = useInput('');
-    const { value: pwd, setValue: setPwd, reset: resetPwd } = useInput('');
+    const { value: pwd, setValue: setPwd } = useInput('');
     const { value: emailAddress, bind: bindEmailAddress, setValue: setEmailAddress, reset: resetEmailAddress } = useInput('');
     const { value: contactNumber, bind: bindContactNumber, setValue: setContactNumber, reset: resetContactNumber } = useInput('');
     const { value: password, bind: bindPassword, reset: resetPassword } = useInput('');
@@ -51,6 +51,18 @@ export default function Personnel({ id = null, viewOnly = false }) {
     //         setUserType({ value: 'FIELD_OFFICER', label: 'Field Officer' });
     //     }
     // }, [session]);
+
+    useEffect(() => {
+        if (session?.userRole) {
+            if (!session?.hasRegionDropdown) {
+                setRegion({ value: session?.regionId, label: session?.regionId });
+
+                if (!session?.hasFieldOfficeDropdown) {
+                    setFieldOffice({ value: session?.fieldOfficeId, label: session?.fieldOfficeId });
+                }
+            }
+        }
+    }, [session]);
 
     const {
         isLoading,
@@ -124,7 +136,7 @@ export default function Personnel({ id = null, viewOnly = false }) {
                 setUserType(null);
                 setPosition(null);
                 resetSeniorCitizen();
-                resetPwd();
+                setPwd(null);
                 resetEmailAddress();
                 resetContactNumber();
                 resetPassword();
@@ -173,7 +185,8 @@ export default function Personnel({ id = null, viewOnly = false }) {
             dateOfBirth,
             gender: gender && (typeof gender === 'object' ? gender.value : gender),
             region: region && (typeof region === 'object' ? region.value : region),
-            fieldOffice: !isFieldOfficer ? null : (fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)),
+            fieldOffice: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
+            // fieldOffice: !isFieldOfficer ? null : (fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)),
             userType: selectedUserType,
             positionId: position && (typeof position === 'object' ? position.value : position),
             isSeniorCitizen: seniorCitizen && (typeof seniorCitizen === 'object' ? !!(seniorCitizen.value) : seniorCitizen),
@@ -193,7 +206,8 @@ export default function Personnel({ id = null, viewOnly = false }) {
             ['dateOfBirth', fields.dateOfBirth, 'required', 'Date of Birth'],
             ['gender', fields.gender, 'required', 'Gender'],
             ['region', region, 'required', 'Region'],
-            ['fieldOffice', fields.fieldOffice, !isFieldOfficer ? '' : 'required', 'Field Office'],
+            ['fieldOffice', fieldOffice, 'required', 'Field Office'],
+            // ['fieldOffice', fields.fieldOffice, !isFieldOfficer ? '' : 'required', 'Field Office'],
             ['userType', fields.userType, 'required', 'User Type'],
             ['position', fields.positionId, 'required', 'Position'],
             ['seniorCitizen', seniorCitizen, 'required', 'Senior Citizen'],
@@ -368,42 +382,32 @@ export default function Personnel({ id = null, viewOnly = false }) {
                             />
                             <p className="form-error-message">{errors.userType}</p>
                         </div>
-                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                            <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
-                            <RegionDropdown
-                                id="region"
-                                value={region}
-                                onChange={e => {
-                                    setRegion(e);
-                                    setFieldOffice(null);
-                                }}
-                                hasError={errors.region}
-                                isLoading={isLoading}
-                                isDisabled={viewOnly}
-                            />
-                            <p className="form-error-message">{errors.region}</p>
-                        </div>
+                        {
+                            session?.hasRegionDropdown
+                            && <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                <label htmlFor="region" className="font-semibold text-gray-500">Region</label>
+                                <RegionDropdown
+                                    id="region"
+                                    value={region}
+                                    onChange={e => {
+                                        setRegion(e);
+                                        setFieldOffice(null);
+                                    }}
+                                    hasError={errors.region}
+                                    isLoading={isLoading}
+                                    isDisabled={viewOnly}
+                                />
+                                <p className="form-error-message">{errors.region}</p>
+                            </div>
+                        }
                     </div>
                 }
                 {/* {
                     (userType && (typeof userType === 'object' ? userType.value : userType)) === 'FIELD_OFFICER'
                     && <div className="md:flex md:space-x-5"> */}
                 {
-                    <div className="md:flex md:space-x-5">
-                        {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="senior_citizen" className="font-semibold text-gray-500">Senior Citizen</label>
-                        <BooleanDropdown
-                            id="senior_citizen"
-                            value={seniorCitizen}
-                            onChange={setSeniorCitizen}
-                            hasError={errors.seniorCitizen}
-                            isLoading={isLoading}
-                            disabled={viewOnly}
-                            isDisabled={true}
-                        />
-                        <p className="form-error-message">{errors.seniorCitizen}</p>
-                    </div> */}
-
+                    session?.hasFieldOfficeDropdown
+                    && <div className="md:flex md:space-x-5">
                         <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                             <label htmlFor="field_office" className="font-semibold text-gray-500">Field Office</label>
                             <FieldOfficeDropdown
