@@ -10,6 +10,9 @@ export const HAS_FIELD_OFFICE_DROPDOWN = [
     'REGIONAL_DIRECTOR',
     'ASSISTANT_REGIONAL_DIRECTOR',
     'SPECIAL_ASSISTANT',
+    // sel start
+    'CSU',
+    // sel end
 ]
 
 export const NO_DROPDOWNS = [
@@ -17,7 +20,9 @@ export const NO_DROPDOWNS = [
     'FIELD_OFFICER',
     'CLERK',
     // For Verification
-    'CSU',
+    // sel start - removed CSU
+    // 'CSU',
+    // sel end
 ]
 
 export const ALL_USER_TYPES = [
@@ -706,6 +711,9 @@ export const USER_ACCESS = {
         'FIELD_OFFICER',
         'CLERK',
         'CSU',
+        // sel start
+        'CPPO',
+        // sel end
     ],
     VPA_MONITORING: [
         'NATIONAL_DIRECTOR',
@@ -713,6 +721,9 @@ export const USER_ACCESS = {
         'FIELD_OFFICER',
         'CLERK',
         'CSU',
+        // sel start
+        'CPPO',
+        // sel end
     ],
     VPA_SOCIO_DEMOGRAPHIC: [
         'NATIONAL_DIRECTOR',
@@ -720,6 +731,9 @@ export const USER_ACCESS = {
         'FIELD_OFFICER',
         'CLERK',
         'CSU',
+        // sel start
+        'CPPO',
+        // sel end
     ],
     VPA_DATABASE: [
         'NATIONAL_DIRECTOR',
@@ -727,16 +741,25 @@ export const USER_ACCESS = {
         'FIELD_OFFICER',
         'CLERK',
         'CSU',
+        // sel start
+        'CPPO',
+        // sel end
     ],
     VPA_ID: [
         'NATIONAL_DIRECTOR',
         'CSD',
+        // sel start
+        'CPPO',
+        // sel end
     ],
     FIELD_OFFICE_IQPR_SUMMARY: [
         'NATIONAL_DIRECTOR',
         'FIELD_OFFICER',
         'CLERK',
         'CSU',
+        // sel start
+        'CPPO',
+        // sel end
     ],
     REGIONAL_OFFICE_IQPR_CONSOLIDATION: [
         'NATIONAL_DIRECTOR',
@@ -767,6 +790,10 @@ export const USER_ACCESS = {
         'SPECIAL_ASSISTANT',
         'CPPO',
         'CSU',
+        // sel start
+        'FIELD_OFFICER',
+        'CLERK',
+        // sel end
     ],
     VENUES: [
         'NATIONAL_DIRECTOR',
@@ -777,6 +804,10 @@ export const USER_ACCESS = {
         'SPECIAL_ASSISTANT',
         'CPPO',
         'CSU',
+        // sel start
+        'FIELD_OFFICER',
+        'CLERK',
+        // sel end
     ],
     POSITIONS: [
         'NATIONAL_DIRECTOR',
@@ -787,6 +818,10 @@ export const USER_ACCESS = {
         'SPECIAL_ASSISTANT',
         'CPPO',
         'CSU',
+        // sel start
+        'FIELD_OFFICER',
+        'CLERK',
+        // sel end
     ],
     OFFENSES: [
         'NATIONAL_DIRECTOR',
@@ -797,6 +832,10 @@ export const USER_ACCESS = {
         'SPECIAL_ASSISTANT',
         'CPPO',
         'CSU',
+        // sel start
+        'FIELD_OFFICER',
+        'CLERK',
+        // sel end
     ],
     REPORT_CODES: [
         'NATIONAL_DIRECTOR',
