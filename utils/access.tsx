@@ -244,6 +244,9 @@ export const USER_ACCESS = {
             'CPPO',
             'FIELD_OFFICER',
             'CLERK',
+            //sell start
+            'CSU',
+            //sell end
         ],
         // APPLICANT
         MARK_AS_COMPLETE: [
@@ -251,18 +254,27 @@ export const USER_ACCESS = {
             'CPPO',
             'FIELD_OFFICER',
             'CLERK',
+            //sell start
+            'CSU',
+            //sell end
         ],
         UPDATE: [
             'NATIONAL_DIRECTOR',
             'CPPO',
             'FIELD_OFFICER',
             'CLERK',
+            //sell start
+            'CSU',
+            //sell end
         ],
         DELETE: [
             'NATIONAL_DIRECTOR',
             'CPPO',
             'FIELD_OFFICER',
             'CLERK',
+            //sell start
+            'CSU',
+            //sell end
         ],
         // COMPLETED
         MARK_AS_INCOMPLETE: [
@@ -270,12 +282,18 @@ export const USER_ACCESS = {
             'CPPO',
             'FIELD_OFFICER',
             'CLERK',
+            //sell start
+            'CSU',
+            //sell end
         ],
         ENDORSE: [
             'NATIONAL_DIRECTOR',
             'CPPO',
             'FIELD_OFFICER',
             'CLERK',
+            //sell start
+            'CSU',
+            //sell end
         ],
         // ENDORSED
         APPOINT: [
@@ -284,17 +302,26 @@ export const USER_ACCESS = {
             'CPPO',
             'FIELD_OFFICER',
             'CLERK',
+            //sell start
+            'CSU',
+            //sell end
         ],
         // APPPOINTED
         DOWNLOAD_CERT: [
             'NATIONAL_DIRECTOR',
             'CSD',
+            //sell start
+            'CSU',
+            //sell end
         ],
         DROP: [
             'NATIONAL_DIRECTOR',
             'CPPO',
             'FIELD_OFFICER',
             'CLERK',
+            //sell start
+            'CSU',
+            //sell end
         ],
         // EXPIRING
         EXPIRING: [
@@ -303,6 +330,9 @@ export const USER_ACCESS = {
             'CPPO',
             'FIELD_OFFICER',
             'CLERK',
+            //sell start
+            'CSU',
+            //sell end
         ],
     },
     SUPERVISION_ACTIVITIES: {
