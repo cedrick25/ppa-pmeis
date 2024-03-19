@@ -289,10 +289,11 @@ export const USER_ACCESS = {
         ENDORSE: [
             'NATIONAL_DIRECTOR',
             'CPPO',
-            'FIELD_OFFICER',
             'CLERK',
             //sell start
             'CSU',
+            // 'FIELD_OFFICER',
+            'REGIONAL_DIRECTOR',
             //sell end
         ],
         // ENDORSED
@@ -300,9 +301,9 @@ export const USER_ACCESS = {
             'NATIONAL_DIRECTOR',
             'CSD',
             'CPPO',
-            'FIELD_OFFICER',
             'CLERK',
             //sell start
+            // 'FIELD_OFFICER',
             'CSU',
             //sell end
         ],
@@ -310,9 +311,6 @@ export const USER_ACCESS = {
         DOWNLOAD_CERT: [
             'NATIONAL_DIRECTOR',
             'CSD',
-            //sell start
-            'CSU',
-            //sell end
         ],
         DROP: [
             'NATIONAL_DIRECTOR',
@@ -320,7 +318,7 @@ export const USER_ACCESS = {
             'FIELD_OFFICER',
             'CLERK',
             //sell start
-            'CSU',
+            'CSD',
             //sell end
         ],
         // EXPIRING
