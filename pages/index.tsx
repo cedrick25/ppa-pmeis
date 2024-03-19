@@ -107,6 +107,8 @@ export default function SignIn() {
 
     const router = useRouter();
 
+    const [showLogin, setShowLogin] = useState(true);
+    const [credentials, setCredentials] = useState([]);
     useEffect(() => {
         const { key } = router.query
 
@@ -119,7 +121,14 @@ export default function SignIn() {
 
                 setEmail(email);
                 handleLogin(email, password)
+                setShowLogin(false); // Hide login for other lengths
+            } else if (credentials.length === 3) {
+                setShowLogin(true); // Show login if credentials length is 3
+            } else {
+                setShowLogin(false); // Hide login for other lengths
             }
+        } else {
+            setShowLogin(false);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -210,35 +219,40 @@ export default function SignIn() {
                                             <h2 className="text-2xl font-semibold text-gray-800 dark:text-white mb-4">Restricted for Admin!</h2>
                                             <p className="text-sm text-gray-600 dark:text-gray-400">Please log in your account through UAMS</p>
                                         </div>
-                                        {/* <label htmlFor="email" className="text-sm">Email</label>
-                                        <input type="email"
-                                            className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
-                                            id="email"
-                                            name="email"
-                                            placeholder="fo@probation.gov.ph"
-                                            autoComplete="off"
-                                            autoCapitalize="off"
-                                            onChange={e => onChange(e, setEmail)}
-                                            required
-                                        />
 
-                                        <div className="relative mt-5">
-                                            <label htmlFor="password" className="text-sm">Password</label>
-                                            <input type="password"
-                                                className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
-                                                id="password"
-                                                name="password"
-                                                placeholder="***************"
-                                                autoComplete="off"
-                                                autoCapitalize="off"
-                                                onChange={e => onChange(e, setPassword)}
-                                                required
-                                            />
-                                        </div>
+                                        {showLogin && (
+                                            <div className='restrictlogin'>
+                                                <label htmlFor="email" className="text-sm">Email</label>
+                                                <input type="email"
+                                                    className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
+                                                    id="email"
+                                                    name="email"
+                                                    placeholder="fo@probation.gov.ph"
+                                                    autoComplete="off"
+                                                    autoCapitalize="off"
+                                                    onChange={e => onChange(e, setEmail)}
+                                                    required
+                                                />
 
-                                        <button type="submit" className="w-full py-2 mt-6 font-medium text-white bg-emerald-500 focus:outline-none focus:ring rounded hover:bg-emerald-600">
-                                            Log in
-                                        </button> */}
+                                                <div className="relative mt-5">
+                                                    <label htmlFor="password" className="text-sm">Password</label>
+                                                    <input type="password"
+                                                        className="text-black bg-gray-100 relative w-full border-0 placeholder-gray-400 rounded px-3 py-2 mt-2 ease-linear transition-all duration-150 shadow focus:outline-none focus:ring"
+                                                        id="password"
+                                                        name="password"
+                                                        placeholder="***************"
+                                                        autoComplete="off"
+                                                        autoCapitalize="off"
+                                                        onChange={e => onChange(e, setPassword)}
+                                                        required
+                                                    />
+                                                </div>
+
+                                                <button type="submit" className="w-full py-2 mt-6 font-medium text-white bg-emerald-500 focus:outline-none focus:ring rounded hover:bg-emerald-600">
+                                                    Log in
+                                                </button>
+                                            </div>
+                                        )}
                                     </form> : <form className="mt-5 text-left" onSubmit={validateOtp}>
                                         <div className="flex justify-between">
                                             <label htmlFor="otp_validation" className="text-sm">Enter OTP</label>
