@@ -29,6 +29,7 @@ export default function Client({ id = null, viewOnly = false }) {
     const { value: lastName, setValue: setLastName, bind: bindLastName, reset: resetLastName } = useInput('');
     const { value: middleName, setValue: setMiddleName, bind: bindMiddleName, reset: resetMiddleName } = useInput('');
     const { value: suffix, setValue: setSuffix, bind: bindSuffix, reset: resetSuffix } = useInput('');
+    const { value: alias, setValue: setAlias, bind: bindAlias, reset: resetAlias } = useInput('');
     const { value: dateOfBirth, setValue: setDateOfBirth, reset: resetDateOfBirth } = useInput('');
     const { value: gender, setValue: setGender } = useInput('');
     const { value: region, setValue: setRegion } = useInput('');
@@ -64,6 +65,7 @@ export default function Client({ id = null, viewOnly = false }) {
                 middle_name,
                 last_name,
                 suffix,
+                alias,
                 gender,
                 date_of_birth,
                 is_senior_citizen,
@@ -81,6 +83,7 @@ export default function Client({ id = null, viewOnly = false }) {
             setMiddleName(middle_name);
             setLastName(last_name);
             setSuffix(suffix);
+            setAlias(alias);
             setDateOfBirth(dayjs(date_of_birth).format('YYYY-MM-DD'));
             setGender(gender);
             setClientType(client_type_id);
@@ -117,6 +120,7 @@ export default function Client({ id = null, viewOnly = false }) {
                 resetLastName();
                 resetMiddleName();
                 resetSuffix();
+                resetAlias();
                 resetDateOfBirth();
                 setGender(null);
                 setRegion(null);
@@ -167,6 +171,7 @@ export default function Client({ id = null, viewOnly = false }) {
             lastName,
             middleName,
             suffix,
+            alias,
             dateOfBirth,
             gender: gender && (typeof gender === 'object' ? gender.value : gender),
             // region: region && (typeof region === 'object' ? region.value : region),
@@ -189,6 +194,7 @@ export default function Client({ id = null, viewOnly = false }) {
             ['lastName', fields.lastName, 'required', 'Last Name'],
             ['middleName', fields.middleName, null, 'Middle Name'],
             ['suffix', fields.suffix, null, 'Suffix'],
+            ['alias', fields.alias, null, 'Alias'],
             ['dateOfBirth', fields.dateOfBirth, 'required', 'Date of Birth'],
             ['gender', fields.gender, 'required', 'Gender'],
             ['region', region, 'required', 'Region'],
@@ -286,32 +292,17 @@ export default function Client({ id = null, viewOnly = false }) {
                 </div>
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="date_of_birth" className="font-semibold text-gray-500">Date of Birth</label>
+                        <label htmlFor="alias" className="font-semibold text-gray-500">Alias</label>
                         <Input
-                            type="date"
-                            id="date_of_birth"
-                            value={dateOfBirth}
-                            onChange={e => {
-                                const { value } = e.target;
-                                const age = getAge(value);
-
-                                setDateOfBirth(value);
-                                setSeniorCitizen(age > 60
-                                    ? {
-                                        'label': 'Yes',
-                                        'value': true,
-                                    }
-                                    : {
-                                        'label': 'No',
-                                        'value': false,
-                                    })
-                            }}
-                            hasError={errors.dateOfBirth}
+                            type="text"
+                            id="alias"
+                            {...bindAlias}
+                            hasError={errors.alias}
+                            placeholder="Uno"
                             isLoading={isLoading}
                             disabled={viewOnly}
-                            required
                         />
-                        <p className="form-error-message">{errors.dateOfBirth}</p>
+                        <p className="form-error-message">{errors.alias}</p>
                     </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="gender" className="font-semibold text-gray-500">Gender</label>
@@ -342,6 +333,35 @@ export default function Client({ id = null, viewOnly = false }) {
                         <Input type="text" value={seniorCitizen?.value === true ? 'Yes' : 'No'} readonly disabled />
                         <p className="form-error-message">{errors.seniorCitizen}</p>
                     </div> */}
+
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                        <label htmlFor="date_of_birth" className="font-semibold text-gray-500">Date of Birth</label>
+                        <Input
+                            type="date"
+                            id="date_of_birth"
+                            value={dateOfBirth}
+                            onChange={e => {
+                                const { value } = e.target;
+                                const age = getAge(value);
+
+                                setDateOfBirth(value);
+                                setSeniorCitizen(age > 60
+                                    ? {
+                                        'label': 'Yes',
+                                        'value': true,
+                                    }
+                                    : {
+                                        'label': 'No',
+                                        'value': false,
+                                    })
+                            }}
+                            hasError={errors.dateOfBirth}
+                            isLoading={isLoading}
+                            disabled={viewOnly}
+                            required
+                        />
+                        <p className="form-error-message">{errors.dateOfBirth}</p>
+                    </div>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="pwd" className="font-semibold text-gray-500">PWD</label>
                         <BooleanDropdown
