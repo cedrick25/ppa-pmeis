@@ -199,7 +199,7 @@ export default function ResourceMobilization(props) {
                                                                     USER_ACCESS.RESOURCE_MOBILIZATION.DELETE.includes(session?.userRole) &&
                                                                     <DeleteLink
                                                                         className="text-xs uppercase"
-                                                                        url={`/api/volunteerism/resource-mobilization/delete/${id}`}
+                                                                        url={`/api/volunteerism/resource-mobilization/delete/by/id/${id}`}
                                                                         confirmationContent="Are you sure you want to delete this Activity?"
                                                                         successContent="Activity has been deleted."
                                                                         callback={refetch}
