@@ -67,7 +67,7 @@ export default function CBPersonnel({ id = null, viewOnly = false }) {
 
     const {
         isLoading,
-    } = useQuery('cb-personnel', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/by/id/${id}`), {
+    } = useQuery('cb-personnel', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/by/id/${id}/PERSONNEL`), {
         enabled: !!id,
         // retry: false,
         onSuccess: response => {

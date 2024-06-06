@@ -67,7 +67,7 @@ export default function CBVpa({ id = null, viewOnly = false }) {
 
     const {
         isLoading,
-    } = useQuery('cb-vpa', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/by/id/${id}`), {
+    } = useQuery('cb-vpa', () => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/capability-building/by/id/${id}/VPA`), {
         enabled: !!id,
         // retry: false,
         onSuccess: response => {
