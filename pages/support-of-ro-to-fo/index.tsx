@@ -206,7 +206,7 @@ export default function SupportOfRegionalToFieldOffice(props) {
                                                                     USER_ACCESS.FINANCIAL_MATERIAL_SUPPORT.DELETE.includes(session?.userRole) &&
                                                                     <DeleteLink
                                                                         className="text-xs uppercase"
-                                                                        url={`/api/volunteerism/support-of-region/delete/${id}`}
+                                                                        url={`/api/volunteerism/support-of-region/delete/by/id/${id}`}
                                                                         confirmationContent="Are you sure you want to delete this Record?"
                                                                         successContent="Record has been deleted."
                                                                         callback={refetch}
