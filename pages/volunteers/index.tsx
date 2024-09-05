@@ -23,6 +23,7 @@ import { USER_ACCESS } from '../../utils/access';
 import ViewLink from '../../components/partials/ViewLink';
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown';
+import AppointmentModal from '../../components/partials/AppointmentModal';
 
 export default function Volunteers(props) {
     const { data: session } = useSession();
@@ -213,6 +214,14 @@ export default function Volunteers(props) {
         updateStatus.mutate(statusParams);
         createOperation.mutate(operationParams);
     };
+
+    const [isAppointmentModalOpen, setIsAppointmentModalOpen] = useState(false);
+    const [volunteerId, setVolunteerId] = useState(0);
+
+    const handleAppointment = (volunteerId: number) => {
+      setVolunteerId(volunteerId);
+      setIsAppointmentModalOpen(true);
+    }
 
     useEffect(() => {
         if (session?.user?.roles) {
@@ -437,11 +446,11 @@ export default function Volunteers(props) {
 
                                                                 {
                                                                     (vpaStatus === 'ENDORSED' && USER_ACCESS.VOLUNTEERS.APPOINT.includes(session?.userRole)) &&
-                                                                    <Button className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
-                                                                        onClick={() => changeStatus(+volunteer_id, 'APPOINTED')}
-                                                                    >
-                                                                        Appoint
-                                                                    </Button>
+                                                                    <Button
+                                                                        key={+volunteer_id}
+                                                                        className="text-xs text-blue-400 hover:text-blue-500 uppercase focus:ring-0 bg-white shadow-none"
+                                                                        onClick={() => handleAppointment(+volunteer_id)}
+                                                                    >Appoint</Button>
                                                                 }
 
                                                                 {
@@ -574,6 +583,7 @@ export default function Volunteers(props) {
                 title="Drop VPA"
                 visible={isOperationVisible}
                 onClose={() => setIsOperationVisible(false)}
+                className=""
             >
                 <div className="mx-auto px-3">
                     <div className="mt-3 mb-3 text-sm">
@@ -703,6 +713,11 @@ export default function Volunteers(props) {
                     </div>
                 </div>
             </Modal> */}
+           <AppointmentModal
+            isOpen={isAppointmentModalOpen}
+            setIsOpen={setIsAppointmentModalOpen}
+            volunteerId={volunteerId}
+            refetch={refetch}/>
         </ProtectedRoute >
     );
 }
