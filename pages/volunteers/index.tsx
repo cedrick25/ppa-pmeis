@@ -454,7 +454,7 @@ export default function Volunteers(props) {
                                                                 }
 
                                                                 {
-                                                                    (['APPOINTED', 'DROPPED', 'EXPIRING'].includes(vpaStatus) && USER_ACCESS.VOLUNTEERS.DOWNLOAD_CERT.includes(session?.userRole))
+                                                                    (['APPOINTED', 'EXPIRING'].includes(vpaStatus) && USER_ACCESS.VOLUNTEERS.DOWNLOAD_CERT.includes(session?.userRole))
                                                                     &&
                                                                     (
                                                                         <>
