@@ -216,8 +216,8 @@ export default function SignIn() {
                                     // <form className="mt-5 text-left"  onSubmit={e => validateForm(e, submitForm)}>
                                     !onOtp ? <form className="mt-5 text-left" onSubmit={submitForm}>
                                         <div className="text-center mb-2">
-                                            <h2 className="text-2xl font-semibold text-gray-800 dark:text-white mb-4">Restricted for Admin!</h2>
-                                            <p className="text-sm text-gray-600 dark:text-gray-400">Please log in your account through UAMS</p>
+                                            <h2 className="text-2xl font-semibold text-gray-800 mb-4">Restricted for Admin!</h2>
+                                            <p className="text-sm text-gray-600">Please log in your account through UAMS</p>
                                         </div>
 
                                         {showLogin && (

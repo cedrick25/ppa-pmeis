@@ -219,8 +219,8 @@ export default function Volunteers(props) {
     const [volunteerId, setVolunteerId] = useState(0);
 
     const handleAppointment = (volunteerId: number) => {
-      setVolunteerId(volunteerId);
-      setIsAppointmentModalOpen(true);
+        setVolunteerId(volunteerId);
+        setIsAppointmentModalOpen(true);
     }
 
     useEffect(() => {
@@ -355,6 +355,8 @@ export default function Volunteers(props) {
                                                 <th className="table-header w-72">Region</th>
                                                 <th className="table-header w-72">Field Office</th>
                                                 <th className="table-header">Sex</th>
+                                                {vpaStatus === 'APPOINTED' && <th className="table-header">Date Appointed</th>}
+                                                {vpaStatus === 'APPOINTED' && <th className="table-header whitespace-nowrap">ID Number</th>}
                                                 {/* <th className="table-header"><abbr title="Person with disability">PWD</abbr></th> */}
                                                 {/* <th className="table-header"><abbr title="Senior Citizen">SC</abbr></th> */}
                                                 {/* <th className="table-header w-72"><abbr title="Date of Birth">DOB</abbr></th> */}
@@ -381,6 +383,8 @@ export default function Volunteers(props) {
                                                         // is_senior_citizen,
                                                         // date_of_birth,
                                                         vpa_status,
+                                                        date_appointed,
+                                                        id_number,
                                                         days_before_expiration
                                                         // updatedAt,
                                                         // createdAt,
@@ -392,6 +396,8 @@ export default function Volunteers(props) {
                                                             <td className="table-data">{region_name}</td>
                                                             <td className="table-data">{field_office_name}</td>
                                                             <td className="table-data">{gender}</td>
+                                                            {vpaStatus === 'APPOINTED' && <td className="table-data">{dayjs(date_appointed).format('MM/DD/YYYY')}</td>}
+                                                            {vpaStatus === 'APPOINTED' && <td className="table-data">{id_number}</td>}
                                                             {vpaStatus === 'EXPIRING' && <td className="table-data">{`${days_before_expiration} days`}</td>}
                                                             {/* <td className="table-data">{parseInt(is_pwd) ? 'Yes' : 'No'}</td> */}
                                                             {/* <td className="table-data">{parseInt(is_senior_citizen) ? 'Yes' : 'No'}</td> */}
@@ -713,11 +719,11 @@ export default function Volunteers(props) {
                     </div>
                 </div>
             </Modal> */}
-           <AppointmentModal
-            isOpen={isAppointmentModalOpen}
-            setIsOpen={setIsAppointmentModalOpen}
-            volunteerId={volunteerId}
-            refetch={refetch}/>
+            <AppointmentModal
+                isOpen={isAppointmentModalOpen}
+                setIsOpen={setIsAppointmentModalOpen}
+                volunteerId={volunteerId}
+                refetch={refetch} />
         </ProtectedRoute >
     );
 }
