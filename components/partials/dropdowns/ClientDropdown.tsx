@@ -25,7 +25,7 @@ const ClientDropdown = ({
 }: Props) => {
     const url = clientType
         ? `api/tc/client/list/${fieldOffice}/${clientType}`
-        : 'api/tc/client/list';
+        : `api/tc/client/list/1/1`;
 
     const properties =
     // clientType
