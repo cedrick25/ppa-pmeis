@@ -45,7 +45,7 @@ export default function SpecialAssignment({ id = null, viewOnly = false }) {
 
     const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
 
-    const MAX_PERSONS = 50;
+    // const MAX_PERSONS = 50;
     const personInvolved = {
         type: {
             label: 'PPO (Parole Probation Officer)',
@@ -401,8 +401,9 @@ export default function SpecialAssignment({ id = null, viewOnly = false }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Person/s Involved ({personsInvolved.length})</div>
                             {
-                                (personsInvolved.length < MAX_PERSONS && !viewOnly)
-                                && <Button
+                                // (personsInvolved.length < MAX_PERSONS && !viewOnly) &&
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
                                 >

@@ -22,7 +22,7 @@ export default function CBPersonnel({ id = null, viewOnly = false }) {
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
 
-    const MAX_PARTICIPANTS = 50;
+    // const MAX_PARTICIPANTS = 50;
     const participant = {
         id: null,
         remarks: '',
@@ -337,10 +337,11 @@ export default function CBPersonnel({ id = null, viewOnly = false }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Participants ({participants.length})</div>
                             {
-                                (participants.length < MAX_PARTICIPANTS && !viewOnly)
-                                && <Button
+                                // (participants.length < MAX_PARTICIPANTS && !viewOnly) && 
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
-                                    onClick={() => setParticipants([...participants, participant])}
+                                    onClick={() => setParticipants([participant, ...participants])}
                                 >
                                     Add More
                                 </Button>

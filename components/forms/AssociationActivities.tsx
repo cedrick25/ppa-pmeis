@@ -15,6 +15,7 @@ import VenueDropdown from '../../components/partials/dropdowns/VenueDropdown';
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import dayjs from 'dayjs'
+import RemoveIcon from '../../components/partials/icons/X';
 
 export default function AssociationActivities({ id = null, viewOnly = false }) {
     const { data: session } = useSession();
@@ -23,12 +24,29 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
 
+    const volunteer = {
+        id: null,
+        role: '',
+    };
+    const [volunteers, setVolunteers] = useState([volunteer]);
+
+    const updateVolunteerField = (index, fieldName = null) => e => {
+        const updatedVolunteers = [...volunteers];
+        const field = e?.target?.name || fieldName;
+
+        if (field) {
+            updatedVolunteers[index][field] = e.target?.name ? e.target.value : e;
+
+            setVolunteers(updatedVolunteers);
+        }
+    }
+
     const { value: year, setValue: setYear } = useInput('');
     const { value: quarter, setValue: setQuarter } = useInput('');
     const { value: region, setValue: setRegion } = useInput('');
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
-    const { value: volunteer, setValue: setVolunteer } = useInput('');
-    const { value: role, bind: bindRole, reset: resetRole, setValue: setRole } = useInput('');
+    // const { value: volunteer, setValue: setVolunteer } = useInput('');
+    // const { value: role, bind: bindRole, reset: resetRole, setValue: setRole } = useInput('');
     const { value: servicesRendered, setValue: setServicesRendered } = useInput('');
     const { value: venueDate, bind: bindVenueDate, reset: resetVenueDate, setValue: setVenueDate } = useInput('');
     const { value: venue, setValue: setVenue } = useInput('');
@@ -75,14 +93,15 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
             setYear(year);
             setRegion(region_id);
             setFieldOffice(field_office_id);
-            setVolunteer(volunteer_id)
+            // setVolunteer(volunteer_id)
+            // setRole(role)
             setServicesRendered(service_rendered_id)
-            setRole(role)
             setVenue(venue_id)
             setVenueDate(dayjs(venue_date).format('YYYY-MM-DD'))
             setAssistanceReceived(crd_assistance_received)
             setResourcesTapped(crd_resources_tapped)
             setRemarks(remarks)
+            setVolunteers(volunteers)
         },
         onError: () => router.push('/supervision-activities'),
     });
@@ -107,14 +126,15 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
                 setYear(null);
                 setRegion(null);
                 setFieldOffice(null);
-                setVolunteer(null)
-                resetRole()
+                // setVolunteer(null)
+                // resetRole()
                 setServicesRendered(null)
                 resetVenueDate()
                 setVenue(null)
                 resetAssistanceReceived()
                 resetResourcesTapped()
                 resetRemarks()
+                setVolunteers([volunteer])
 
             } else {
                 setStatus('Error');
@@ -153,14 +173,15 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
         const fields = {
             quarterId: quarter && (typeof quarter === 'object' ? quarter.value : quarter),
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
-            volunteerId: volunteer && (typeof volunteer === 'object' ? volunteer.value : volunteer),
-            role,
+            // volunteerId: volunteer && (typeof volunteer === 'object' ? volunteer.value : volunteer),
+            // role,
             servicesRenderedId: servicesRendered && (typeof servicesRendered === 'object' ? servicesRendered.value : servicesRendered),
             venueDate,
             venueId: venue && (typeof venue === 'object' ? venue.value : venue),
             crdResourcesTapped: communityResourcesTapped,
             crdAssistanceReceived: assistanceReceived,
             remarks,
+            volunteers,
         };
 
         const validationConfig = [
@@ -168,8 +189,8 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
             ['quarterId', fields.quarterId, 'required'],
             ['region', region, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
-            ['volunteerId', fields.volunteerId, 'required'],
-            ['role', fields.role, 'required'],
+            // ['volunteerId', fields.volunteerId, 'required'],
+            // ['role', fields.role, 'required'],
             ['servicesRenderedId', fields.servicesRenderedId, 'required'],
             ['venueId', fields.venueId, 'required'],
             ['venueDate', fields.venueDate, 'required'],
@@ -177,6 +198,13 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
             ['assistanceReceived', fields.crdAssistanceReceived, 'required'],
             ['remarks', fields.remarks, 'required'],
         ];
+
+        if (volunteers) {
+            volunteers.forEach((p, i) => {
+                validationConfig.push([`volunteerId${i}`, p.id && (typeof p.id === 'object' ? p.id.value : p.id), 'required']);
+                validationConfig.push([`role${i}`, p.role, 'required']);
+            });
+        }
 
         // Send request to API
         validateForm(
@@ -269,7 +297,7 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
                     </div>
                 </div>
 
-                <div className="md:flex md:space-x-5">
+                {/* <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="volunteer" className="font-semibold text-gray-500">Volunteer</label>
                         <VolunteerDropdown
@@ -296,7 +324,7 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
                         />
                         <p className="form-error-message">{errors.role}</p>
                     </div>
-                </div>
+                </div> */}
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
@@ -383,6 +411,75 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
                             required
                         />
                         <p className="form-error-message">{errors.remarks}</p>
+                    </div>
+                </div>
+
+                <div className="md:flex md:space-x-5 mt-8">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <div className="flex justify-between items-center pb-3">
+                            <div className="font-semibold text-gray-700 uppercase">Volunteers ({volunteers.length})</div>
+                            {
+                                !viewOnly &&
+                                <Button
+                                    className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
+                                    onClick={() => setVolunteers([volunteer, ...volunteers])}
+                                >
+                                    Add More
+                                </Button>
+                            }
+
+                        </div>
+                        <div className="border-t border-gray-300">
+                            {
+                                volunteers
+                                && volunteers.map((volunteer, i) =>
+                                    <div key={i}>
+                                        <div className="md:flex md:space-x-5 items-center">
+                                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                <label htmlFor="personnel" className="font-semibold text-gray-500">Name</label>
+                                                <VolunteerDropdown
+                                                    isMulti={false}
+                                                    id={`volunteerId${i}`}
+                                                    name="id"
+                                                    value={volunteer.id}
+                                                    onChange={updateVolunteerField(i, 'id')}
+                                                    hasError={errors[`volunteerId${i}`]}
+                                                    isDisabled={viewOnly}
+                                                />
+                                                <p className="form-error-message">{errors[`volunteerId${i}`]}</p>
+                                            </div>
+                                            <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                                                <label htmlFor="offense" className="font-semibold text-gray-500">Remarks</label>
+                                                <Input
+                                                    type="text"
+                                                    id={`role${i}`}
+                                                    name="role"
+                                                    value={volunteer.role}
+                                                    onChange={updateVolunteerField(i)}
+                                                    hasError={errors[`role${i}`]}
+                                                    disabled={viewOnly}
+                                                />
+                                                <p className="form-error-message">{errors[`role${i}`]}</p>
+                                            </div>
+                                            {
+                                                (volunteers.length > 1 && !viewOnly)
+                                                && <div className="flex justify-start">
+                                                    <Button
+                                                        className="text-xs text-red-700 hover:text-red-500 bg-transparent shadow-none justify-center mb-2 h-10 uppercase pt-10 px-0"
+                                                        onClick={() => {
+                                                            setVolunteers(volunteers.filter((x, index) => index !== i && x))
+                                                        }}
+                                                        title="Remove Volunteer"
+                                                    >
+                                                        <RemoveIcon />
+                                                    </Button>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                )
+                            }
+                        </div>
                     </div>
                 </div>
 

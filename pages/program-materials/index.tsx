@@ -131,7 +131,7 @@ export default function ProgramsMaterials(props) {
                         'Field Office',
                         'Date',
                         'Particulars',
-                        'Program',
+                        // 'Program',
                         'Utilized For',
                         'Remarks',
                         '',
@@ -148,7 +148,7 @@ export default function ProgramsMaterials(props) {
                                                 <th className="table-header w-72 whitespace-nowrap">Field Office</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Date</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Particulars</th>
-                                                <th className="table-header w-72 whitespace-nowrap">Program</th>
+                                                {/* <th className="table-header w-72 whitespace-nowrap">Program</th> */}
                                                 <th className="table-header w-72 whitespace-nowrap">Utilized For</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Remarks</th>
                                                 <th className="table-header w-auto"></th>
@@ -164,7 +164,7 @@ export default function ProgramsMaterials(props) {
                                                         date,
                                                         particulars,
                                                         program,
-                                                        utilized_for,
+                                                        // utilized_for,
                                                         remarks,
                                                     } = row;
 
@@ -175,7 +175,7 @@ export default function ProgramsMaterials(props) {
                                                             <td className="table-data whitespace-nowrap">{dayjs(date).format('MMM DD, YYYY')}</td>
                                                             <td className="table-data">{particulars}</td>
                                                             <td className="table-data">{program}</td>
-                                                            <td className="table-data">{utilized_for.value}</td>
+                                                            {/* <td className="table-data">{utilized_for.value}</td> */}
                                                             <td className="table-data">{remarks}</td>
                                                             <td className="table-data table-controls">
                                                                 {

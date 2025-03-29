@@ -60,7 +60,7 @@ export default function Session({ id = null, viewOnly = false }) {
     const { value: treesPlanted, setValue: setTreesPlanted, bind: bindTreesPlanted, reset: resetTreesPlanted } = useInput('');
     const { value: fsgNumber, setValue: setFsgNumber, bind: bindFsgNumber, reset: resetFsgNumber } = useInput('');
 
-    const MAX_ACTIVITIES = 50;
+    // const MAX_ACTIVITIES = 50;
     const activity = {
         sessionActivity: null,
         treatmentCategory: null,
@@ -85,7 +85,7 @@ export default function Session({ id = null, viewOnly = false }) {
 
     const [clients, setClients] = useState([]);
 
-    const MAX_ATTENDEES = 50;
+    // const MAX_ATTENDEES = 50;
     const attendee = {
         type: null,
         id: null,
@@ -107,7 +107,7 @@ export default function Session({ id = null, viewOnly = false }) {
         }
     }
 
-    const MAX_ABSENTEES = 50;
+    // const MAX_ABSENTEES = 50;
     const absentee = {
         type: null,
         id: null,
@@ -131,7 +131,7 @@ export default function Session({ id = null, viewOnly = false }) {
         }
     }
 
-    const MAX_FACILITATORS = 50;
+    // const MAX_FACILITATORS = 50;
     const facilitator = {
         type: {
             label: 'PPO (Parole Probation Officer)',
@@ -637,12 +637,13 @@ export default function Session({ id = null, viewOnly = false }) {
                         ? <div className="md:flex md:space-x-5 mt-8">
                             <div className="w-full flex flex-col space-y-2 mt-3">
                                 <div className="flex justify-between items-center pb-3">
-                                    <div className="font-semibold text-gray-700 uppercase">Activities ({attendees?.length})</div>
+                                    <div className="font-semibold text-gray-700 uppercase">Activities ({activities?.length})</div>
                                     {
-                                        (activities?.length < MAX_ACTIVITIES && !viewOnly)
-                                        && <Button
+                                        // (activities?.length < MAX_ACTIVITIES && !viewOnly) && 
+                                        !viewOnly &&
+                                        <Button
                                             className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
-                                            onClick={() => setActivities([...activities, activity])}
+                                            onClick={() => setActivities([activity, ...activities])}
                                         >
                                             Add More
                                         </Button>
@@ -848,10 +849,11 @@ export default function Session({ id = null, viewOnly = false }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Attendees ({attendees?.length})</div>
                             {
-                                (attendees?.length < MAX_ATTENDEES && !viewOnly)
-                                && <Button
+                                // (attendees?.length < MAX_ATTENDEES && !viewOnly) &&
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
-                                    onClick={() => setAttendees([...attendees, attendee])}
+                                    onClick={() => setAttendees([attendee, ...attendees])}
                                 >
                                     Add More
                                 </Button>
@@ -954,10 +956,11 @@ export default function Session({ id = null, viewOnly = false }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Absentees ({absentees.length})</div>
                             {
-                                (absentees.length < MAX_ABSENTEES && !viewOnly)
-                                && <Button
+                                // (absentees.length < MAX_ABSENTEES && !viewOnly) && 
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
-                                    onClick={() => setAbsentees([...absentees, absentee])}
+                                    onClick={() => setAbsentees([absentee, ...absentees])}
                                 >
                                     Add More
                                 </Button>
@@ -1106,10 +1109,11 @@ export default function Session({ id = null, viewOnly = false }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Resource Person / Facilitators ({facilitators.length})</div>
                             {
-                                (facilitators.length < MAX_FACILITATORS && !viewOnly)
-                                && <Button
+                                // (facilitators.length < MAX_FACILITATORS && !viewOnly) && 
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
-                                    onClick={() => setFacilitators([...facilitators, facilitator])}
+                                    onClick={() => setFacilitators([facilitator, ...facilitators])}
                                 >
                                     Add More
                                 </Button>

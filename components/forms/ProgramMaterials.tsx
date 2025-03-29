@@ -35,7 +35,7 @@ export default function ProgramMaterials({ id = null, viewOnly = false }) {
     const { value: utilizedFor, setValue: setUtilizedFor } = useInput('');
     const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
 
-    const MAX_PERSONS = 50;
+    // const MAX_PERSONS = 50;
     const personInvolved = {
         type: {
             label: 'PPO (Parole Probation Officer)',
@@ -164,7 +164,8 @@ export default function ProgramMaterials({ id = null, viewOnly = false }) {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             program: program && (typeof program === 'object' ? program.value : program),
             // utilizedFor: utilizedFor && (typeof utilizedFor === 'object' ? utilizedFor.value : utilizedFor),
-            utilizedFor,
+            // utilizedFor,
+            utilizedFor: ['Materials/Session Plans Developed'],
             remarks: remarks || '',
             date: date || '',
             particulars: particulars || '',
@@ -175,7 +176,7 @@ export default function ProgramMaterials({ id = null, viewOnly = false }) {
             ['region', region, 'required'],
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
             ['program', program, 'required'],
-            ['utilizedFor', utilizedFor, 'required'],
+            // ['utilizedFor', utilizedFor, 'required'],
             ['remarks', remarks, 'required'],
             ['date', date, 'required'],
             ['particulars', particulars, 'required'],
@@ -284,7 +285,8 @@ export default function ProgramMaterials({ id = null, viewOnly = false }) {
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
-                        <label htmlFor="program" className="font-semibold text-gray-500">Programs</label>
+                        {/* <label htmlFor="program" className="font-semibold text-gray-500">Programs</label> */}
+                        <label htmlFor="utilizedFor" className="font-semibold text-gray-500">Utilized For</label>
                         <ReportTypeDropdown
                             id="program"
                             value={program}
@@ -297,7 +299,7 @@ export default function ProgramMaterials({ id = null, viewOnly = false }) {
                         />
                         <p className="form-error-message">{errors.program}</p>
                     </div>
-                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                    {/* <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="utilizedFor" className="font-semibold text-gray-500">Utilized For</label>
                         <UtilizedForDropdown
                             id="utilizedFor"
@@ -310,11 +312,8 @@ export default function ProgramMaterials({ id = null, viewOnly = false }) {
                             isDisabled={viewOnly}
                         />
                         <p className="form-error-message">{errors.utilizedFor}</p>
-                    </div>
-                </div>
-
-                <div className="md:flex md:space-x-5">
-                    <div className="w-full flex flex-col space-y-2 mt-3">
+                    </div> */}
+                    <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
                         <Input
                             type="text"
@@ -328,13 +327,29 @@ export default function ProgramMaterials({ id = null, viewOnly = false }) {
                     </div>
                 </div>
 
+                {/* <div className="md:flex md:space-x-5">
+                    <div className="w-full flex flex-col space-y-2 mt-3">
+                        <label htmlFor="remarks" className="font-semibold text-gray-500">Remarks</label>
+                        <Input
+                            type="text"
+                            id="remarks"
+                            {...bindRemarks}
+                            hasError={errors.remarks}
+                            isLoading={isLoading}
+                            disabled={viewOnly}
+                        />
+                        <p className="form-error-message">{errors.remarks}</p>
+                    </div>
+                </div> */}
+
                 <div className="md:flex md:space-x-5 mt-8">
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Person/s Responsible ({personsInvolved.length})</div>
                             {
-                                (personsInvolved.length < MAX_PERSONS && !viewOnly)
-                                && <Button
+                                // (personsInvolved.length < MAX_PERSONS && !viewOnly) &&
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
                                 >

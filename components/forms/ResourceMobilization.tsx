@@ -35,7 +35,7 @@ export default function ResourceMobilization({ id = null, viewOnly = false }) {
     const { value: date, bind: bindDate, setValue: setDate, reset: resetDate } = useInput('');
     const { value: venue, bind: bindVenue, setValue: setVenue, reset: resetVenue } = useInput('');
 
-    const MAX_CASH = 50;
+    // const MAX_CASH = 50;
     const cashResource = {
         amount: '',
         sourceName: '',
@@ -57,7 +57,7 @@ export default function ResourceMobilization({ id = null, viewOnly = false }) {
         }
     }
 
-    const MAX_MATERIALS = 50;
+    // const MAX_MATERIALS = 50;
     const material = {
         estimatedAmount: '',
         particularQuantity: '',
@@ -81,7 +81,7 @@ export default function ResourceMobilization({ id = null, viewOnly = false }) {
         }
     }
 
-    const MAX_ASSISTANCE = 50;
+    // const MAX_ASSISTANCE = 50;
     const assitanceReceived = {
         estimatedAmount: '',
         particularQuantity: '',
@@ -105,7 +105,7 @@ export default function ResourceMobilization({ id = null, viewOnly = false }) {
         }
     }
 
-    const MAX_PERSONS = 50;
+    // const MAX_PERSONS = 50;
     const personInvolved = {
         type: {
             label: 'PPO (Parole Probation Officer)',
@@ -411,8 +411,9 @@ export default function ResourceMobilization({ id = null, viewOnly = false }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Cash Resource Secured/Utilized ({cash.length})</div>
                             {
-                                (cash.length < MAX_CASH && !viewOnly)
-                                && <Button
+                                // (cash.length < MAX_CASH && !viewOnly) &&
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setCash([...cash, cashResource])}
                                 >
@@ -499,8 +500,9 @@ export default function ResourceMobilization({ id = null, viewOnly = false }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">SUPPLIES/ MATERIALS/ GOODS/ OTHERS ({materials.length})</div>
                             {
-                                (materials.length < MAX_MATERIALS && !viewOnly)
-                                && <Button
+                                // (materials.length < MAX_MATERIALS && !viewOnly) &&
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setMaterials([...materials, material])}
                                 >
@@ -629,8 +631,9 @@ export default function ResourceMobilization({ id = null, viewOnly = false }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Technical Assistance ({assistance.length})</div>
                             {
-                                (assistance.length < MAX_ASSISTANCE && !viewOnly)
-                                && <Button
+                                // (assistance.length < MAX_ASSISTANCE && !viewOnly) &&
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setAssistance([...assistance, assitanceReceived])}
                                 >
@@ -759,8 +762,9 @@ export default function ResourceMobilization({ id = null, viewOnly = false }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Secured By ({personsInvolved.length})</div>
                             {
-                                (personsInvolved.length < MAX_PERSONS && !viewOnly)
-                                && <Button
+                                // (personsInvolved.length < MAX_PERSONS && !viewOnly) &&
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
                                 >

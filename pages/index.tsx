@@ -128,7 +128,7 @@ export default function SignIn() {
                 setShowLogin(false); // Hide login for other lengths
             }
         } else {
-            setShowLogin(false);
+            setShowLogin(true);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);

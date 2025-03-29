@@ -36,7 +36,7 @@ export default function SocialMarketing({ id = null, type, viewOnly = false }) {
     const { value: remarks, bind: bindRemarks, setValue: setRemarks, reset: resetRemarks } = useInput('');
     const { value: primers, bind: bindPrimers, setValue: setPrimers, reset: resetPrimers } = useInput('');
 
-    const MAX_PERSONS = 50;
+    // const MAX_PERSONS = 50;
     const personInvolved = {
         type: {
             label: 'PPO (Parole Probation Officer)',
@@ -58,7 +58,7 @@ export default function SocialMarketing({ id = null, type, viewOnly = false }) {
         }
     }
 
-    const MAX_PARTICIPANTS = 50;
+    // const MAX_PARTICIPANTS = 50;
     const participant = {
         no: '',
         type: '',
@@ -375,8 +375,9 @@ export default function SocialMarketing({ id = null, type, viewOnly = false }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Participant/s ({participants.length})</div>
                             {
-                                (participants.length < MAX_PARTICIPANTS && !viewOnly)
-                                && <Button
+                                // (participants.length < MAX_PARTICIPANTS && !viewOnly) &&
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setParticipants([...participants, participant])}
                                 >
@@ -449,8 +450,9 @@ export default function SocialMarketing({ id = null, type, viewOnly = false }) {
                         <div className="flex justify-between items-center pb-3">
                             <div className="font-semibold text-gray-700 uppercase">Person/s Involved ({personsInvolved.length})</div>
                             {
-                                (personsInvolved.length < MAX_PERSONS && !viewOnly)
-                                && <Button
+                                // (personsInvolved.length < MAX_PERSONS && !viewOnly) &&
+                                !viewOnly &&
+                                <Button
                                     className="text-xs text-white bg-gray-500 hover:bg-gray-600 justify-center uppercase"
                                     onClick={() => setPersonsInvolved([...personsInvolved, personInvolved])}
                                 >
