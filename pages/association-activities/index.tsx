@@ -128,8 +128,6 @@ export default function AssociationActivities() {
                                             <tr>
                                                 <th className="table-header w-auto whitespace-nowrap">Region</th>
                                                 <th className="table-header w-auto whitespace-nowrap">Field Office</th>
-                                                <th className="table-header w-auto whitespace-nowrap">Volunteer</th>
-                                                <th className="table-header w-auto whitespace-nowrap">Role</th>
                                                 <th className="table-header w-auto whitespace-nowrap">Services Rendered</th>
                                                 <th className="table-header w-auto whitespace-nowrap">Venue</th>
                                                 <th className="table-header w-auto whitespace-nowrap">Date</th>
@@ -166,8 +164,6 @@ export default function AssociationActivities() {
                                                         <tr key={id} className="">
                                                             <td className="table-data">{region}</td>
                                                             <td className="table-data">{field_office}</td>
-                                                            <td className="table-data">{`${last_name}, ${first_name} ${middle_name || ''}`}</td>
-                                                            <td className="table-data">{role}</td>
                                                             <td className="table-data">{service_rendered}</td>
                                                             <td className="table-data">{venue}</td>
                                                             <td className="table-data">{dayjs(venue_date).format('MMM DD, YYYY')}</td>

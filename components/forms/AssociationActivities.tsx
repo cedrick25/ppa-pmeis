@@ -87,6 +87,7 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
                 quarter_id,
                 region_id,
                 year,
+                volunteers: volunteersPrevData
             } = response.data.data;
 
             setQuarter(quarter_id);
@@ -101,7 +102,7 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
             setAssistanceReceived(crd_assistance_received)
             setResourcesTapped(crd_resources_tapped)
             setRemarks(remarks)
-            setVolunteers(volunteers)
+            setVolunteers(volunteersPrevData)
         },
         onError: () => router.push('/supervision-activities'),
     });
