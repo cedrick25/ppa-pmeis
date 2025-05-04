@@ -16,22 +16,20 @@
         "start": "next start",
         "types": "tsc --noEmit"
     },
-    "author": "Lluis Agusti <lluis@hey.com>",
-    "contributors": [
-        "Balázs Orbán <info@balazsorban.com>",
-        "Iain Collins <me@iaincollins.com>"
-    ],
+    "author": "PPA",
     "license": "ISC",
     "prettier": {
         "semi": false
     },
     "dependencies": {
+        "@react-pdf/renderer": "^4.3.0",
+        "@swc/helpers": "^0.5.17",
         "axios": "^0.23.0",
-        "next": "^12.1.0",
+        "next": "^14.2.28",
         "next-auth": "latest",
-        "react": "^17.0.2",
+        "react": "^18.3.1",
         "react-datepicker": "^4.8.0",
-        "react-dom": "^17.0.2",
+        "react-dom": "^18.3.1",
         "react-paginate": "^7.1.5",
         "react-query": "^3.27.0",
         "react-select": "^5.1.0",
@@ -44,6 +42,7 @@
         "autoprefixer": "^10.4.12",
         "classnames": "^2.3.1",
         "dayjs": "^1.10.7",
+        "eslint-config-next": "^14.2.28",
         "jwt-decode": "^3.1.2",
         "postcss": "^8.4.16",
         "tailwindcss": "^3.1.8",

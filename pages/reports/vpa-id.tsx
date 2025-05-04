@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, FormEvent } from 'react'
 import { useMutation } from 'react-query'
 import axios from 'axios'
 import { useSession } from 'next-auth/react'
@@ -8,16 +8,18 @@ import Button from '../../components/partials/Button'
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown'
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown'
 import VolunteerDropdown from '../../components/partials/dropdowns/VolunteerDropdown'
-import { validate } from '../../utils/validation'
+import { validate, ValidationItems } from '../../utils/validation'
 import cn from 'classnames'
 import { USER_ACCESS } from '../../utils/access'
+import { useRouter } from 'next/router'
 
-export default function VpaId(props) {
+export default function VpaId() {
     const { data: session } = useSession()
     const [errors, setErrors] = useState({})
 
     const { value: region, setValue: setRegion } = useInput('')
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('')
+    const router = useRouter();
 
     useEffect(() => {
         if (session?.userRole) {
@@ -43,10 +45,8 @@ export default function VpaId(props) {
         }
     }
 
-    const onFormSubmit = (e) => {
+    const onFormSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault()
-
-        console.log(vpas)
 
         const fields = {
             vpasId:
@@ -70,24 +70,29 @@ export default function VpaId(props) {
 
     const download = useMutation(
         data =>
-            axios.post(
-                `${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-id/1`,
-                data
-            ),
+          axios.post(
+              `${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-id/1`,
+              data
+          ),
         {
-            onSuccess: res => {
-                const file = res.data;
-                const fileData = file.split('"mark.pdf"')[2].replace("\\r\\n\\r\\n", '');
-                const fileStr = 'data:application/pdf;base64,' + fileData;
-                const tempLink = document.createElement('a');
-
-                tempLink.href = fileStr;
-                tempLink.setAttribute('download', 'VPA ID.pdf');
-                tempLink.setAttribute('target', '_blank');
-                document.body.appendChild(tempLink);
-                tempLink.click();
-                tempLink.remove();
-            },
+          onSuccess: res => {
+            router.push('/reports/id-preview', {
+              query: {
+                data: JSON.stringify(res.data)
+              }
+            })
+            // const file = res.data;
+            // const fileData = file.split('"mark.pdf"')[2].replace("\\r\\n\\r\\n", '');
+            // const fileStr = 'data:application/pdf;base64,' + fileData;
+            // const tempLink = document.createElement('a');
+            //
+            // tempLink.href = fileStr;
+            // tempLink.setAttribute('download', 'VPA ID.pdf');
+            // tempLink.setAttribute('target', '_blank');
+            // document.body.appendChild(tempLink);
+            // tempLink.click();
+            // tempLink.remove();
+          },
         }
     )
 
