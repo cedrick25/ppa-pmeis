@@ -131,7 +131,7 @@ export default function SignIn() {
             setShowLogin(true);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [router.isReady]);
 
     // const onFormSubmit = e => {
     //     e.preventDefault();

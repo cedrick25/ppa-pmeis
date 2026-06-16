@@ -22,7 +22,7 @@ const VolunteerDropdown = ({
     const endpoint = typeof fieldOffice === 'object' && fieldOffice !== null
         ? `api/tc/volunteer/list/by/field-office`
         : 'api/tc/volunteer/list';
-    console.log('fieldOffice', typeof fieldOffice === 'object' && fieldOffice !== null)
+
     const url = `${process.env.NEXT_PUBLIC_SERVICE_URL}/${endpoint}`
     const getVolunteers = (fieldOffice) => typeof fieldOffice === 'object' && fieldOffice !== null
         ? axios.post(url, {

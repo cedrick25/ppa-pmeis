@@ -44,6 +44,16 @@ export default function AssociationActivities() {
     // On page change callback
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
 
+    //get 1st services rendered
+    const getFirstServiceRendered = (services: string) => {
+        const servicesArray = services?.split(',');
+        if (servicesArray && servicesArray.length > 1) {
+            return servicesArray[0].trim() + "...";
+        }
+        return services;
+    }
+
+
     // Fetch data
     const getAssociationActivities = (pageNo, fieldOffice) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/volunteerism/vpa-association-initiated-ctivity/${pageNo}/${pageLength}`, { params: { field_office_id: fieldOffice?.value } });
     const {
@@ -164,7 +174,7 @@ export default function AssociationActivities() {
                                                         <tr key={id} className="">
                                                             <td className="table-data">{region}</td>
                                                             <td className="table-data">{field_office}</td>
-                                                            <td className="table-data">{service_rendered}</td>
+                                                            <td className="table-data">{getFirstServiceRendered(service_rendered)}</td>
                                                             <td className="table-data">{venue}</td>
                                                             <td className="table-data">{dayjs(venue_date).format('MMM DD, YYYY')}</td>
                                                             <td className="table-data">{crd_resources_tapped}</td>

@@ -5,6 +5,8 @@ import { useSession } from 'next-auth/react'
 import { useInput } from '../../hooks/input-hook'
 import ProtectedRoute from '../../components/layouts/ProtectedRoute'
 import Button from '../../components/partials/Button'
+import YearDropdown from '../../components/partials/dropdowns/YearDropdown'
+import QuarterDropdown from '../../components/partials/dropdowns/QuarterDropdown'
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown'
 import { validate } from '../../utils/validation'
 import { USER_ACCESS } from '../../utils/access'
@@ -14,6 +16,8 @@ export default function VpaSocioDemographic(props) {
     const [errors, setErrors] = useState({})
 
     const { value: region, setValue: setRegion } = useInput('')
+    const { value: year, setValue: setYear } = useInput('')
+    const { value: quarter, setValue: setQuarter } = useInput('')
 
     useEffect(() => {
         if (session?.userRole) {
@@ -38,10 +42,14 @@ export default function VpaSocioDemographic(props) {
         e.preventDefault()
 
         const regionId = region && (typeof region === 'object' ? region.value : region);
+        
+        const quarterId = quarter && (typeof quarter === 'object' ? quarter.value : quarter);
+       const yearId = year && (typeof year === 'object' ? year.value : year);
 
         const sd1Fields = {
             tableName: 'SocioDemographicEducationalAge',
             regionId,
+           
         }
 
         const sd2Fields = {
@@ -52,10 +60,14 @@ export default function VpaSocioDemographic(props) {
         const sd3Fields = {
             tableName: 'SocioDemographicOccupation',
             regionId,
+            quarterId,
+            
         }
 
         const validationConfig = [
             ['region', region, 'required', 'Region'],
+            ['year', year, 'required', 'Year'],
+            ['quarter', quarter, 'required', 'Quarter']
         ]
 
         const sd1payload = {
@@ -69,12 +81,13 @@ export default function VpaSocioDemographic(props) {
         const sd3payload = {
             table_name: sd3Fields.tableName,
             region_id: parseInt(sd3Fields.regionId),
+            quarter_id: parseInt(sd3Fields.quarterId),
         };
 
         // Send request to API
         validateForm(validationConfig, () => {
-            download.mutate(sd1payload)
-            download.mutate(sd2payload)
+            //download.mutate(sd1payload)
+            //download.mutate(sd2payload)
             download.mutate(sd3payload)
         })
     }
@@ -91,7 +104,7 @@ export default function VpaSocioDemographic(props) {
                 const tempLink = document.createElement('a')
 
                 tempLink.href = file
-                tempLink.setAttribute('download', `Vpa${data.table_name}.xlsx`)
+                tempLink.setAttribute('download', `VpaSocioDemographicReport.xlsx`)
                 document.body.appendChild(tempLink)
                 tempLink.click()
             },
@@ -104,6 +117,38 @@ export default function VpaSocioDemographic(props) {
 
             <form action="" onSubmit={onFormSubmit}>
                 <div className="w-full md:w-10/12 2xl:w-6/12 flex flex-col text-sm">
+                <div className="md:flex md:space-x-5">
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="year" className="font-semibold text-gray-500">
+                                Year
+                            </label>
+                            <YearDropdown
+                                id="year"
+                                value={year}
+                                onChange={(e) => {
+                                    setYear(e)
+                                    setQuarter(null)
+                                }}
+                                hasError={errors.year}
+                            />
+                            <p className="form-error-message">{errors.year}</p>
+                        </div>
+
+                        <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
+                            <label htmlFor="quarter" className="font-semibold text-gray-500">
+                                Quarter
+                            </label>
+                            <QuarterDropdown
+                                id="quarter"
+                                year={year}
+                                value={quarter}
+                                onChange={setQuarter}
+                                hasError={errors.quarter}
+                                isDisabled={!year}
+                            />
+                            <p className="form-error-message">{errors.quarter}</p>
+                        </div>
+                    </div>
                     <div className="md:flex md:space-x-5">
                         {session?.hasRegionDropdown && (
                             <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">

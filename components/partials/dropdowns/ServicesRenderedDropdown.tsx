@@ -5,6 +5,7 @@ import axios from 'axios';
 interface Props {
     isDisabled?: boolean,
     isLoading?: boolean,
+    isMulti?: boolean,
     value?: number | object | null,
     rest?: any,
 }
@@ -12,6 +13,7 @@ interface Props {
 const ServicesRenderedDropdown = ({
     isDisabled = false,
     isLoading = false,
+    isMulti = false,
     value = null,
     ...rest
 }: Props) => {
@@ -48,6 +50,7 @@ const ServicesRenderedDropdown = ({
                         // value: data.fieldOfficeId,
                     }))?.find(obj => obj.value == value)
             }
+            isMulti={isMulti}
             isDisabled={isDisabled || isError}
             isLoading={isLoading || isFetching}
             {...rest}

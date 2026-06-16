@@ -20,7 +20,7 @@ import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown';
 
 export default function Sessions(props) {
-    const { data: session } = useSession();
+    const { data: session, status } = useSession();
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
@@ -30,19 +30,32 @@ export default function Sessions(props) {
     const [fieldOffice, setFieldOffice] = useState()
 
     useEffect(() => {
-        if (session?.userRole) {
-            if (!session?.hasRegionDropdown) {
-                setRegion({ value: session?.regionId, label: session?.regionId })
 
-                if (!session?.hasFieldOfficeDropdown) {
-                    setFieldOffice({
-                        value: session?.fieldOfficeId,
-                        label: session?.fieldOfficeId,
-                    })
+        if (!session) {
+            if (session?.userRole) {
+                if (!session?.hasRegionDropdown) {
+                    setRegion({ value: session?.regionId, label: session?.regionId })
+
+                    if (!session?.hasFieldOfficeDropdown) {
+                        setFieldOffice({
+                            value: session?.fieldOfficeId,
+                            label: session?.fieldOfficeId,
+                        })
+                    }
                 }
             }
         }
+
     }, [session])
+
+
+    if (status === "loading") {
+        console.log('Loading session...');
+    }
+
+    if (!session) {
+        console.log('Unauthorized access to session activities');
+    }
 
     // On page change callback
     const changePage = data => setPageNo(Math.ceil(data.selected + 1));
@@ -138,6 +151,7 @@ export default function Sessions(props) {
                                             <tr>
                                                 <th className="table-header w-72 whitespace-nowrap">Activity Title</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Treatment Category</th>
+                                                <th className="table-header w-72 whitespace-nowrap">Client(s)</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Date and Venue</th>
                                                 <th className="table-header w-72 whitespace-nowrap">Created By</th>
                                                 <th className="table-header w-auto"></th>
@@ -150,6 +164,7 @@ export default function Sessions(props) {
                                                         session_id,
                                                         session_activity_name,
                                                         treatment_category_name,
+                                                        clients,
                                                         date,
                                                         venue_name,
                                                         period,
@@ -160,6 +175,7 @@ export default function Sessions(props) {
                                                         <tr key={session_id} className="">
                                                             <td className="table-data">{session_activity_name}</td>
                                                             <td className="table-data">{treatment_category_name}</td>
+                                                            <td className="table-data">{clients}</td>
                                                             <td className="table-data whitespace-normal">{`${venue_name} / ${dayjs(date).format('MMM DD, YYYY')} / ${period} Session`}</td>
                                                             <td className="table-data">{createdBy}</td>
                                                             <td className="table-data table-controls">

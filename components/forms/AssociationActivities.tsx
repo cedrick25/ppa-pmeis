@@ -2,6 +2,9 @@ import axios from 'axios';
 import { useState, useEffect } from 'react';
 import { useMutation, useQuery } from 'react-query';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/router';
+3
+
 import { useInput } from '../../hooks/input-hook';
 import Input from '../../components/partials/Input';
 import Button from '../../components/partials/Button';
@@ -19,7 +22,7 @@ import RemoveIcon from '../../components/partials/icons/X';
 
 export default function AssociationActivities({ id = null, viewOnly = false }) {
     const { data: session } = useSession();
-
+    const router = useRouter();
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
@@ -27,6 +30,8 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
     const volunteer = {
         id: null,
         role: '',
+        //servicesRendered: null,
+        servicesRendered: [],
     };
     const [volunteers, setVolunteers] = useState([volunteer]);
 
@@ -36,7 +41,7 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
 
         if (field) {
             updatedVolunteers[index][field] = e.target?.name ? e.target.value : e;
-
+            console.log(updatedVolunteers)
             setVolunteers(updatedVolunteers);
         }
     }
@@ -47,7 +52,7 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
     const { value: fieldOffice, setValue: setFieldOffice } = useInput('');
     // const { value: volunteer, setValue: setVolunteer } = useInput('');
     // const { value: role, bind: bindRole, reset: resetRole, setValue: setRole } = useInput('');
-    const { value: servicesRendered, setValue: setServicesRendered } = useInput('');
+    const { value: servicesRendered, setValue: setServicesRendered } = useInput(1);
     const { value: venueDate, bind: bindVenueDate, reset: resetVenueDate, setValue: setVenueDate } = useInput('');
     const { value: venue, setValue: setVenue } = useInput('');
     const { value: assistanceReceived, bind: bindAssistanceReceived, reset: resetAssistanceReceived, setValue: setAssistanceReceived } = useInput('');
@@ -104,7 +109,9 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
             setRemarks(remarks)
             setVolunteers(volunteersPrevData)
         },
-        onError: () => router.push('/supervision-activities'),
+        onError: (error) => {
+            console.log(error);
+        },
     });
 
     const validateForm = (config, callback) => {
@@ -176,7 +183,8 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
             fieldOfficeId: fieldOffice && (typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice),
             // volunteerId: volunteer && (typeof volunteer === 'object' ? volunteer.value : volunteer),
             // role,
-            servicesRenderedId: servicesRendered && (typeof servicesRendered === 'object' ? servicesRendered.value : servicesRendered),
+            //servicesRenderedId: servicesRendered && (typeof servicesRendered === 'object' ? servicesRendered.value : servicesRendered),
+            servicesRenderedId: 1,
             venueDate,
             venueId: venue && (typeof venue === 'object' ? venue.value : venue),
             crdResourcesTapped: communityResourcesTapped,
@@ -192,7 +200,7 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
             ['fieldOfficeId', fields.fieldOfficeId, 'required'],
             // ['volunteerId', fields.volunteerId, 'required'],
             // ['role', fields.role, 'required'],
-            ['servicesRenderedId', fields.servicesRenderedId, 'required'],
+            //['servicesRenderedId', fields.servicesRenderedId, 'required'],
             ['venueId', fields.venueId, 'required'],
             ['venueDate', fields.venueDate, 'required'],
             ['communityResourcesTapped', fields.crdResourcesTapped, 'required'],
@@ -327,7 +335,7 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
                     </div>
                 </div> */}
 
-                <div className="md:flex md:space-x-5">
+                {/* <div className="md:flex md:space-x-5">
                     <div className="w-full flex flex-col space-y-2 mt-3">
                         <label htmlFor="servicesRendered" className="font-semibold text-gray-500">Services Rendered</label>
                         <ServicesRenderedDropdown
@@ -340,7 +348,7 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
                         />
                         <p className="form-error-message">{errors.servicesRendered}</p>
                     </div>
-                </div>
+                </div> */}
 
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
@@ -462,6 +470,22 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
                                                 />
                                                 <p className="form-error-message">{errors[`role${i}`]}</p>
                                             </div>
+                                        </div>
+                                        <div className="md:flex md:space-x-5 items-center">
+
+                                            <div className="w-full flex flex-col space-y-2 mt-3">
+                                                <label htmlFor="servicesRendered" className="font-semibold text-gray-500">Services Rendered</label>
+                                                <ServicesRenderedDropdown
+                                                    id="servicesRendered"
+                                                    value={volunteer.servicesRendered}
+                                                    onChange={updateVolunteerField(i, 'servicesRendered')}
+                                                    hasError={errors.servicesRendered}
+                                                    isLoading={isLoading}
+                                                    isDisabled={viewOnly}
+                                                    isMulti={true}
+                                                />
+                                                <p className="form-error-message">{errors.servicesRendered}</p>
+                                            </div>
                                             {
                                                 (volunteers.length > 1 && !viewOnly)
                                                 && <div className="flex justify-start">
@@ -477,6 +501,7 @@ export default function AssociationActivities({ id = null, viewOnly = false }) {
                                                 </div>
                                             }
                                         </div>
+                                        <hr></hr>
                                     </div>
                                 )
                             }

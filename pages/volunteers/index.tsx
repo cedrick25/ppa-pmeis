@@ -376,6 +376,7 @@ export default function Volunteers(props) {
                                                         first_name,
                                                         middle_name,
                                                         last_name,
+                                                        suffix,
                                                         gender,
                                                         region_name,
                                                         field_office_name,
@@ -392,7 +393,17 @@ export default function Volunteers(props) {
 
                                                     return (
                                                         <tr key={volunteer_id} className="">
-                                                            <td className="table-data">{`${last_name}, ${first_name} ${middle_name || ''}`}</td>
+                                                            <td className="table-data">
+  {`${last_name}, ${first_name} ${
+    middle_name && middle_name.trim().toLowerCase() !== 'n/a'
+      ? ` ${middle_name.trim()}`
+      : ''
+  } ${
+    suffix && suffix.trim().toLowerCase() !== 'n/a' && suffix.trim().toLowerCase() !== 'none'
+      ? ` ${suffix.trim()}`
+      : ''
+  }`}
+</td>
                                                             <td className="table-data">{region_name}</td>
                                                             <td className="table-data">{field_office_name}</td>
                                                             <td className="table-data">{gender}</td>
