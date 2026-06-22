@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useQuery, useMutation } from 'react-query';
+import { useQuery } from 'react-query';
 import axios from 'axios';
 // import { GetServerSideProps } from 'next';
 import Link from 'next/link';
@@ -14,19 +14,21 @@ import EditLink from '../../components/partials/EditLink';
 import Pagination from '../../components/partials/Pagination';
 import { USER_ACCESS } from '../../utils/access';
 import { useSession } from 'next-auth/react';
+import { formatClientName, hasStructuredClientName } from '../../utils/clientName';
 import ViewLink from '../../components/partials/ViewLink';
 import RegionDropdown from '../../components/partials/dropdowns/RegionDropdown';
 import FieldOfficeDropdown from '../../components/partials/dropdowns/FieldOfficeDropdown';
+import Button from '../../components/partials/Button';
 
-export default function Clients(props) {
+export default function Clients(props: any) {
     const { data: session } = useSession();
     // Table settings
     const pageLength = process.env.NEXT_PUBLIC_PAGE_LENGTH ? Number(process.env.NEXT_PUBLIC_PAGE_LENGTH) : 10;
     const [pageNo, setPageNo] = useState(1);
     const [searchQuery, setSearchQuery] = useState('');
 
-    const [region, setRegion] = useState()
-    const [fieldOffice, setFieldOffice] = useState()
+    const [region, setRegion] = useState<any>()
+    const [fieldOffice, setFieldOffice] = useState<any>()
 
     useEffect(() => {
         if (session?.userRole) {
@@ -44,23 +46,23 @@ export default function Clients(props) {
     }, [session])
 
     // On page change callback
-    const changePage = data => setPageNo(Math.ceil(data.selected + 1));
+    const changePage = (data: any) => setPageNo(Math.ceil(data.selected + 1));
 
     // Fetch data
-    const getClients = (pageNo, searchQuery, fieldOffice) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/client/${pageNo}/${pageLength}`, { params: { field_office_id: fieldOffice?.value } });
+    const getClients = (pageNo: number, searchQuery: string, fieldOffice: any) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/client/${pageNo}/${pageLength}`, { params: { field_office_id: fieldOffice?.value } });
     const {
         isLoading,
         isError,
         data: response,
         refetch,
-    } = useQuery(
+    } = useQuery<any>(
         ['clients', pageNo, searchQuery, fieldOffice],
         () => getClients(pageNo, searchQuery, fieldOffice),
         {
             // initialData: props.quarters,
-            // retry: false,
+            retry: false,
             keepPreviousData: true,
-            staleTime: 'Infinity',
+            staleTime: Infinity,
         },
     );
 
@@ -78,9 +80,8 @@ export default function Clients(props) {
                                 Region
                             </label>
                             <RegionDropdown
-                                id="region"
                                 value={region}
-                                onChange={(e) => {
+                                onChange={(e: any) => {
                                     setRegion(e)
                                     setFieldOffice(null)
                                 }}
@@ -97,7 +98,6 @@ export default function Clients(props) {
                                 Field Office
                             </label>
                             <FieldOfficeDropdown
-                                id="field_office"
                                 region={region}
                                 value={fieldOffice}
                                 onChange={setFieldOffice}
@@ -109,8 +109,8 @@ export default function Clients(props) {
 
                 <SearchBox
                     className="w-full md:w-4/12 xl:w-3/12 text-sm hidden"
-                    // value={query}
-                    // onChange={e => handleSearchInput(e, setQuery)}
+                    value={searchQuery}
+                    onChange={e => setSearchQuery(e.target.value)}
                     placeholder="Search Clients"
                 />
 
@@ -122,7 +122,15 @@ export default function Clients(props) {
                         </Link>
                     } */}
                     {
-                        USER_ACCESS.CLIENTS.CREATE.includes(session?.userRole) &&
+                        USER_ACCESS.CLIENTS.CREATE.includes(session?.userRole as string) &&
+                        <Link href="/clients/sync-cmis">
+                            <Button className="w-1/2 md:w-auto justify-center text-white shadow bg-blue-500 hover:bg-blue-600">
+                                Sync CMIS
+                            </Button>
+                        </Link>
+                    }
+                    {
+                        USER_ACCESS.CLIENTS.CREATE.includes(session?.userRole as string) &&
                         <Link href="/clients/create">
                             <CreateButton>New Client</CreateButton>
                         </Link>
@@ -155,12 +163,13 @@ export default function Clients(props) {
                                         </thead>
                                         <tbody>
                                             {
-                                                response.data.data.items.map(row => {
+                                                response.data.data.items.map((row: any) => {
                                                     const {
                                                         client_id,
                                                         first_name,
                                                         middle_name,
                                                         last_name,
+                                                        full_name,
                                                         gender,
                                                         region_name,
                                                         field_office_id,
@@ -172,14 +181,26 @@ export default function Clients(props) {
                                                         supervision_end,
                                                     } = row;
 
+                                                    const clientName = formatClientName({
+                                                        first_name,
+                                                        middle_name,
+                                                        last_name,
+                                                        full_name,
+                                                    });
+
                                                     return (
                                                         <tr key={client_id} className="">
                                                             <td className="table-data">
-                                                                <span className='text-blue-500 hover:text-blue-300'><a
-                                                                    href={`http://ppis.probation.gov.ph/pis/factSheet?firstName=${first_name}&lastName=${last_name}&fieldOfficeId=${field_office_id}`
-                                                                    }
-                                                                    target='_blank'
-                                                                >{`${last_name}, ${first_name} ${middle_name || ''}`}</a></span></td>
+                                                                {hasStructuredClientName({ first_name, middle_name, last_name }) ? (
+                                                                    <span className='text-blue-500 hover:text-blue-300'><a
+                                                                        href={`http://ppis.probation.gov.ph/pis/factSheet?firstName=${first_name}&lastName=${last_name}&fieldOfficeId=${field_office_id}`
+                                                                        }
+                                                                        target='_blank'
+                                                                    >{clientName}</a></span>
+                                                                ) : (
+                                                                    <span>{clientName}</span>
+                                                                )}
+                                                            </td>
                                                             <td className="table-data">{region_name}</td>
                                                             <td className="table-data">{field_office_name}</td>
                                                             <td className="table-data">{`${dayjs(supervision_start).format('MMM DD, YYYY')} - ${dayjs(supervision_end).format('MMM DD, YYYY')}`}</td>
@@ -192,7 +213,7 @@ export default function Clients(props) {
                                                             <td className="table-data table-controls">
                                                                 {
 
-                                                                    USER_ACCESS.CLIENTS.VIEW.includes(session?.userRole) && <Link
+                                                                    USER_ACCESS.CLIENTS.VIEW.includes(session?.userRole as string) && <Link
                                                                         href={{
                                                                             pathname: '/clients/[id]/view',
                                                                             query: { id: client_id },
@@ -203,7 +224,7 @@ export default function Clients(props) {
                                                                 }
                                                                 {
 
-                                                                    USER_ACCESS.CLIENTS.UPDATE.includes(session?.userRole) &&
+                                                                    USER_ACCESS.CLIENTS.UPDATE.includes(session?.userRole as string) &&
                                                                     <Link
                                                                         href={{
                                                                             pathname: '/clients/[id]/edit',
@@ -216,7 +237,7 @@ export default function Clients(props) {
                                                                 }
                                                                 {
 
-                                                                    USER_ACCESS.CLIENTS.DELETE.includes(session?.userRole) &&
+                                                                    USER_ACCESS.CLIENTS.DELETE.includes(session?.userRole as string) &&
                                                                     <DeleteLink
                                                                         className="text-xs uppercase"
                                                                         url={`/api/tc/client/delete/${client_id}`}

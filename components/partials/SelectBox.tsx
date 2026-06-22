@@ -49,7 +49,32 @@ const SelectBox = ({
             isMulti={isMulti}
             isDisabled={isDisabled || isLoading}
             placeholder={isLoading ? 'Loading...' : placeholder}
+            menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+            menuPosition="fixed"
+            menuShouldScrollIntoView={false}
             styles={{
+                menuPortal: (styles) => ({
+                    ...styles,
+                    zIndex: 9999,
+                }),
+                menu: (styles) => ({
+                    ...styles,
+                    minWidth: '100%',
+                    width: 'max-content',
+                }),
+                option: (styles) => ({
+                    ...styles,
+                    whiteSpace: 'nowrap',
+                }),
+                singleValue: (styles) => ({
+                    ...styles,
+                    whiteSpace: 'nowrap',
+                    maxWidth: 'none',
+                }),
+                valueContainer: (styles) => ({
+                    ...styles,
+                    flexWrap: 'nowrap',
+                }),
                 control: (styles, state) => ({
                     ...styles,
                     borderWidth: '2px',

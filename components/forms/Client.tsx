@@ -15,6 +15,9 @@ import ClientTypeDropdown from '../../components/partials/dropdowns/ClientTypeDr
 import Alert from '../../components/partials/Alert';
 import { validate } from '../../utils/validation';
 import { getAge } from '../../utils/date';
+import { formatClientName, hasStructuredClientName } from '../../utils/clientName';
+import { getCmisSourceLabel } from '../../utils/cmisSources';
+import ChevronRight from '../../components/partials/icons/ChevronRight';
 import dayjs from 'dayjs';
 
 export default function Client({ id = null, viewOnly = false }) {
@@ -24,6 +27,13 @@ export default function Client({ id = null, viewOnly = false }) {
     const [errors, setErrors] = useState({});
     const [message, setMessage] = useState('');
     const [status, setStatus] = useState('Error');
+    const [cmisId, setCmisId] = useState(null);
+    const [cmisDocketNo, setCmisDocketNo] = useState('');
+    const [cmisCaseClassification, setCmisCaseClassification] = useState('');
+    const [cmisYM, setCmisYM] = useState('');
+    const [cmisSource, setCmisSource] = useState('');
+    const [fullName, setFullName] = useState('');
+    const [showCmisLinkage, setShowCmisLinkage] = useState(false);
 
     const { value: firstName, setValue: setFirstName, bind: bindFirstName, reset: resetFirstName } = useInput('');
     const { value: lastName, setValue: setLastName, bind: bindLastName, reset: resetLastName } = useInput('');
@@ -76,12 +86,19 @@ export default function Client({ id = null, viewOnly = false }) {
                 offense_category,
                 supervision_start,
                 supervision_end,
+                cmis_id,
+                cmis_docket_no,
+                cmis_case_classification,
+                cmis_y_m,
+                cmis_source,
+                full_name,
                 // client_remarks_id
             } = response.data.data;
 
             setFirstName(first_name);
             setMiddleName(middle_name);
             setLastName(last_name);
+            setFullName(full_name || '');
             setSuffix(suffix);
             setAlias(alias);
             setDateOfBirth(dayjs(date_of_birth).format('YYYY-MM-DD'));
@@ -94,6 +111,11 @@ export default function Client({ id = null, viewOnly = false }) {
             setFieldOffice(field_office_id);
             setSeniorCitizen(!!parseInt(is_senior_citizen));
             setPwd(!!parseInt(is_pwd));
+            setCmisId(cmis_id);
+            setCmisDocketNo(cmis_docket_no || '');
+            setCmisCaseClassification(cmis_case_classification || '');
+            setCmisYM(cmis_y_m || '');
+            setCmisSource(cmis_source || '');
         },
         onError: () => router.push('/clients'),
     });
@@ -132,6 +154,10 @@ export default function Client({ id = null, viewOnly = false }) {
                 // setClientRemarks(null);
                 resetSupervisionStart();
                 resetSupervisionEnd();
+                setCmisId(null);
+                setCmisDocketNo('');
+                setCmisCaseClassification('');
+                setCmisYM('');
             } else {
                 setStatus('Error');
 
@@ -184,10 +210,11 @@ export default function Client({ id = null, viewOnly = false }) {
             supervisionEnd,
             // clientRemarksId: clientRemarks && (typeof clientRemarks === 'object' ? clientRemarks.value : clientRemarks),
             clientRemarksId: 1,
-            cmisId: 1,
+            cmisId: cmisId ? parseInt(cmisId) : null,
+            cmisDocketNo: cmisDocketNo || null,
+            cmisCaseClassification: cmisCaseClassification || null,
+            cmisYM: cmisYM || null,
         };
-
-        console.log(fields);
 
         const validationConfig = [
             ['firstName', fields.firstName, 'required', 'First Name'],
@@ -208,8 +235,6 @@ export default function Client({ id = null, viewOnly = false }) {
             // ['clientRemarks', fields.clientRemarksId, 'required', 'Client Remarks'],
         ];
 
-        console.log(fields)
-
         // Send request to API
         validateForm(
             validationConfig,
@@ -218,6 +243,14 @@ export default function Client({ id = null, viewOnly = false }) {
                 : createRow.mutate({ ...fields })
         );
     };
+
+    const hasCmisLinkage = !!cmisId;
+    const clientDisplayName = formatClientName({
+        first_name: firstName,
+        middle_name: middleName,
+        last_name: lastName,
+        full_name: fullName,
+    });
 
     return (
         <form action="" onSubmit={onFormSubmit}>
@@ -232,7 +265,49 @@ export default function Client({ id = null, viewOnly = false }) {
                     </Alert>
                 }
 
+                {
+                    id && hasCmisLinkage &&
+                    <div className="mt-3 rounded border border-gray-200 bg-gray-50">
+                        <button
+                            type="button"
+                            className="flex w-full items-center justify-between p-4 text-left"
+                            onClick={() => setShowCmisLinkage(!showCmisLinkage)}
+                            aria-expanded={showCmisLinkage}
+                        >
+                            <h2 className="font-semibold text-gray-600">CMIS Linkage</h2>
+                            <ChevronRight
+                                className={`h-5 w-5 text-gray-500 transition-transform ${showCmisLinkage ? 'rotate-90' : ''}`}
+                            />
+                        </button>
+                        {showCmisLinkage && (
+                            <div className="border-t border-gray-200 px-4 pb-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 text-sm">
+                                    <p className="md:col-span-2"><span className="font-semibold text-gray-500">Client Name:</span> {clientDisplayName}</p>
+                                    <p><span className="font-semibold text-gray-500">CMIS Source:</span> {getCmisSourceLabel(cmisSource)}</p>
+                                    <p><span className="font-semibold text-gray-500">CMIS ID:</span> {cmisId}</p>
+                                    <p><span className="font-semibold text-gray-500">Docket No.:</span> {cmisDocketNo || 'None'}</p>
+                                    <p><span className="font-semibold text-gray-500">Classification:</span> {cmisCaseClassification || 'None'}</p>
+                                    <p><span className="font-semibold text-gray-500">CMIS Month:</span> {cmisYM || 'None'}</p>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                }
+
                 <div className="md:flex md:space-x-5">
+                    {viewOnly && fullName && !hasStructuredClientName({ first_name: firstName, middle_name: middleName, last_name: lastName }) ? (
+                        <div className="w-full flex flex-col space-y-2 mt-3">
+                            <label htmlFor="full_name" className="font-semibold text-gray-500">Full Name</label>
+                            <Input
+                                type="text"
+                                id="full_name"
+                                value={fullName}
+                                isLoading={isLoading}
+                                disabled
+                            />
+                        </div>
+                    ) : (
+                        <>
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="first_name" className="font-semibold text-gray-500">First Name</label>
                         <Input
@@ -261,7 +336,10 @@ export default function Client({ id = null, viewOnly = false }) {
                         />
                         <p className="form-error-message">{errors.lastName}</p>
                     </div>
+                        </>
+                    )}
                 </div>
+                {!(viewOnly && fullName && !hasStructuredClientName({ first_name: firstName, middle_name: middleName, last_name: lastName })) && (
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="middle_name" className="font-semibold text-gray-500">Middle Name</label>
@@ -290,6 +368,7 @@ export default function Client({ id = null, viewOnly = false }) {
                         <p className="form-error-message">{errors.suffix}</p>
                     </div>
                 </div>
+                )}
                 <div className="md:flex md:space-x-5">
                     <div className="w-full md:w-1/2 flex flex-col space-y-2 mt-3">
                         <label htmlFor="alias" className="font-semibold text-gray-500">Alias</label>

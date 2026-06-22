@@ -3,9 +3,11 @@ import { useQuery } from 'react-query';
 import axios from 'axios';
 
 interface Props {
+    id?: string,
     region: number,
     isDisabled?: boolean,
     isLoading?: boolean,
+    onChange?: any,
     value?: number | object | null,
     rest?: any,
 }
@@ -32,10 +34,10 @@ const FieldOfficeDropdown = ({
         () => getFieldOffices(typeof region !== 'number' ? region?.value : region),
         {
             // initialData: props.quarters,
-            // retry: false,
-            // enabled: !!region,
+            retry: false,
+            enabled: !!region,
             keepPreviousData: true,
-            staleTime: 'Infinity',
+            staleTime: Infinity,
         },
     );
 

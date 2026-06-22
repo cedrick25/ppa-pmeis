@@ -79,6 +79,10 @@ export default function ProtectedRoute({
 
     // console.log(axios.defaults.headers.common)
 
+    if (status === 'loading') {
+        return null
+    }
+
     return (
         <ModalContext.Provider value={{ modalState, setModalState, isModalVisible, setIsModalVisible, successMessage, setSuccessMessage, errorMessage, setErrorMessage }}>
             <PageContainer title={title}>

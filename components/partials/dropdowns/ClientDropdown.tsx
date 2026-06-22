@@ -1,6 +1,7 @@
 import SelectBox from '../../../components/partials/SelectBox';
 import { useQuery } from 'react-query';
 import axios from 'axios';
+import { formatClientName } from '../../../utils/clientName';
 
 interface Props {
     isMulti?: boolean,
@@ -65,7 +66,7 @@ const ClientDropdown = ({
             options={
                 response?.data?.data
                     ?.map(data => ({
-                        label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
+                        label: formatClientName(data),
                         value: parseInt(data[properties.id]),
                     }))
                     .filter(data => !exclude.map(x => x?.value).includes(data.value))
@@ -76,7 +77,7 @@ const ClientDropdown = ({
                         typeof v === 'object'
                             ? v
                             : response?.data?.data?.map(data => ({
-                                label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
+                                label: formatClientName(data),
                                 value: parseInt(data[properties.id]),
                             }))?.find(obj => obj.value == v)
                     )
@@ -84,7 +85,7 @@ const ClientDropdown = ({
                         typeof value === 'object'
                             ? value
                             : response?.data?.data?.map(data => ({
-                                label: `${data[properties.lastName]}, ${data[properties.firstName]} ${data[properties.middleName] || ''}`,
+                                label: formatClientName(data),
                                 value: parseInt(data[properties.id]),
                             }))?.find(obj => obj.value == value)
                     )

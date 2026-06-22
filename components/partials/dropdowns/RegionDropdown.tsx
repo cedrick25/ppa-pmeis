@@ -3,8 +3,10 @@ import { useQuery } from 'react-query';
 import axios from 'axios';
 
 interface Props {
+    id?: string,
     isDisabled?: boolean,
     isLoading?: boolean,
+    onChange?: any,
     value?: number | object | null,
     rest?: any,
 }
@@ -26,9 +28,9 @@ const RegionDropdown = ({
         getRegions,
         {
             // initialData: props.quarters,
-            // retry: false,
+            retry: false,
             keepPreviousData: true,
-            staleTime: 'Infinity',
+            staleTime: Infinity,
         },
     );
 
