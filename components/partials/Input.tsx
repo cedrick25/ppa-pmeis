@@ -1,16 +1,8 @@
 import cn from 'classnames';
 
-interface Props {
-    id?: string,
-    name?: string,
-    type?: string,
-    className?: string,
+interface Props extends React.InputHTMLAttributes<HTMLInputElement> {
     hasError?: boolean,
-    autoComplete?: string,
-    autoCapitalize?: string,
     isLoading?: boolean,
-    disabled?: boolean,
-    placeholder?: string,
     rest?: any,
 }
 

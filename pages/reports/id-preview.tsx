@@ -1,4 +1,5 @@
 'use client'
+import { useState, useEffect } from "react";
 import { PDFViewer, StyleSheet, Document, Page, View, Text, Font, Image } from "@react-pdf/renderer";
 
 Font.register(
@@ -285,6 +286,14 @@ const IdDocument = () => {
 };
 
 export default function IdPreview() {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+
   return (
     <PDFViewer style={{width: '100%', height: '100vh'}}>
       <IdDocument />

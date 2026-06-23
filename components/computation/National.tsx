@@ -5,15 +5,20 @@ import Button from '../partials/Button'
 import Block from '../partials/placeholders/Block'
 import axios from 'axios'
 
-export default function Computation({ enabled = false, quarter }) {
-    const [computation, setComputation] = useState(null)
+interface ComputationProps {
+    enabled?: boolean;
+    quarter?: any;
+}
+
+export default function Computation({ enabled = false, quarter }: ComputationProps) {
+    const [computation, setComputation] = useState<any>(null)
 
     useEffect(() => {
         generatePreview.refetch()
     }, [enabled])
 
     // Fetch data
-    const getComputation = (quarter) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/national-tca7/full/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
+    const getComputation = (quarter: any) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/national-tca7/full/${(typeof quarter === 'object' ? quarter.value : quarter)}`);
 
     const generatePreview = useQuery(
         ['computation', quarter],
@@ -22,9 +27,9 @@ export default function Computation({ enabled = false, quarter }) {
             // retry: false,
             enabled,
             keepPreviousData: true,
-            staleTime: 'Infinity',
+            staleTime: Infinity,
             refetchOnWindowFocus: false,
-            onSuccess: response => {
+            onSuccess: (response: any) => {
                 if (response?.data?.data) {
                     setComputation(response.data.data);
                 }
@@ -32,8 +37,8 @@ export default function Computation({ enabled = false, quarter }) {
         },
     );
 
-    const download = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-table`, data), {
-        onSuccess: res => {
+    const download = useMutation((data: any) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-table`, data), {
+        onSuccess: (res: any) => {
             const file = res.data.data.file;
             const tempLink = document.createElement('a');
 
@@ -44,7 +49,7 @@ export default function Computation({ enabled = false, quarter }) {
         },
     });
 
-    const compute = (computation) => {
+    const compute = (computation: any) => {
         const payload = computation;
 
         Object.keys(payload).map(fieldOffice => {
@@ -103,7 +108,7 @@ export default function Computation({ enabled = false, quarter }) {
                                                                 placeholder="0"
                                                                 className="shadow-none rounded-none border-0 border-b-2 border-black px-0 w-20"
                                                                 value={computation[fieldOffice][++column] || ''}
-                                                                onChange={e => compute({
+                                                                onChange={(e: any) => compute({
                                                                     ...computation,
                                                                     [fieldOffice]: {
                                                                         ...computation[fieldOffice],

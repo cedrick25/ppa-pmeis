@@ -5,7 +5,7 @@ import Button from '../partials/Button'
 import Block from '../partials/placeholders/Block'
 import axios from 'axios'
 
-export const months = {
+export const months: Record<string, string[]> = {
     '1st Quarter': [
         'January',
         'February',
@@ -85,7 +85,14 @@ export const clientRemarks = [
     },
 ]
 
-export default function Computation({ enabled = false, quarter, fieldOffice, data = null }) {
+interface ComputationProps {
+    enabled?: boolean;
+    quarter?: any;
+    fieldOffice?: any;
+    data?: any;
+}
+
+export default function Computation({ enabled = false, quarter, fieldOffice, data = null }: ComputationProps) {
     const [computation, setComputation] = useState(data)
 
     useEffect(() => {
@@ -93,7 +100,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice, dat
     }, [enabled])
 
     // Fetch data
-    const getComputation = (quarter, fieldOffice) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca7/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
+    const getComputation = (quarter: any, fieldOffice: any) => axios.get(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/session/tca7/full/${(typeof quarter === 'object' ? quarter.value : quarter)}/${(typeof fieldOffice === 'object' ? fieldOffice.value : fieldOffice)}`);
 
     const generatePreview = useQuery(
         ['computation', quarter, fieldOffice],
@@ -102,9 +109,9 @@ export default function Computation({ enabled = false, quarter, fieldOffice, dat
             // retry: false,
             enabled,
             keepPreviousData: true,
-            staleTime: 'Infinity',
+            staleTime: Infinity,
             refetchOnWindowFocus: false,
-            onSuccess: response => {
+            onSuccess: (response: any) => {
                 if (response?.data?.data) {
                     setComputation(response.data.data);
                 }
@@ -112,8 +119,8 @@ export default function Computation({ enabled = false, quarter, fieldOffice, dat
         },
     );
 
-    const download = useMutation(data => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-table`, data), {
-        onSuccess: res => {
+    const download = useMutation((data: any) => axios.post(`${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/generate-table`, data), {
+        onSuccess: (res: any) => {
             const file = res.data.data.file;
             const tempLink = document.createElement('a');
 
@@ -124,7 +131,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice, dat
         },
     });
 
-    const compute = (computation) => {
+    const compute = (computation: any) => {
         const payload = computation;
 
         forms.map(form => {
@@ -212,7 +219,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice, dat
                                             placeholder="0"
                                             className="shadow-none rounded-none border-0 border-b-2 border-black px-0 w-20"
                                             value={computation?.activeSupervisions[form] || ''}
-                                            onChange={e => compute({
+                                            onChange={(e: any) => compute({
                                                 ...computation,
                                                 activeSupervisions: {
                                                     ...computation.activeSupervisions,
@@ -238,7 +245,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice, dat
                                             placeholder="0"
                                             className="shadow-none rounded-none border-0 border-b-2 border-black px-0 w-20"
                                             value={computation?.activeCourtesySupervision[form] || ''}
-                                            onChange={e => compute({
+                                            onChange={(e: any) => compute({
                                                 ...computation,
                                                 activeCourtesySupervision: {
                                                     ...computation.activeCourtesySupervision,
@@ -285,7 +292,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice, dat
                                                 placeholder="0"
                                                 className="shadow-none rounded-none border-0 border-b-2 border-black px-0 w-20"
                                                 value={computation?.superVisionReferrals[month][form] || ''}
-                                                onChange={e => compute({
+                                                onChange={(e: any) => compute({
                                                     ...computation,
                                                     superVisionReferrals: {
                                                         ...computation.superVisionReferrals,
@@ -327,7 +334,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice, dat
                                                 placeholder="0"
                                                 className="shadow-none rounded-none border-0 border-b-2 border-black px-0 w-20"
                                                 value={computation?.courtesySupervisionReferrals[month][form] || ''}
-                                                onChange={e => compute({
+                                                onChange={(e: any) => compute({
                                                     ...computation,
                                                     courtesySupervisionReferrals: {
                                                         ...computation.courtesySupervisionReferrals,
@@ -369,7 +376,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice, dat
                                                 placeholder="0"
                                                 className="shadow-none rounded-none border-0 border-b-2 border-black px-0 w-20"
                                                 value={computation?.supervisionCasesDropped[month][form] || ''}
-                                                onChange={e => compute({
+                                                onChange={(e: any) => compute({
                                                     ...computation,
                                                     supervisionCasesDropped: {
                                                         ...computation.supervisionCasesDropped,
@@ -425,7 +432,7 @@ export default function Computation({ enabled = false, quarter, fieldOffice, dat
                                                             placeholder="0"
                                                             className="shadow-none rounded-none border-0 border-b-2 border-black px-0 w-20"
                                                             value={(computation?.less[remarks.id] && computation?.less[remarks.id][form]) || ''}
-                                                            onChange={e => compute({
+                                                            onChange={(e: any) => compute({
                                                                 ...computation,
                                                                 less: {
                                                                     ...computation.less,
