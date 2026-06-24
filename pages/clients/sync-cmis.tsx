@@ -125,6 +125,45 @@ export default function SyncCmisClients() {
         },
     );
 
+    const syncAllCmis = useMutation<any, any, { source: CmisSourceKey; fieldOffice: any; yearMonth: string }>(
+        ({ source, fieldOffice, yearMonth }) => axios.post(
+            `${process.env.NEXT_PUBLIC_SERVICE_URL}/api/tc/cmis/${source}/sync`,
+            {
+                fieldOfficeId: fieldOffice?.value ?? null,
+                yearMonth: yearMonth || null,
+            },
+        ),
+        {
+            onSuccess: (response) => {
+                const summary = response?.data?.data ?? {};
+                const created = summary.created ?? 0;
+                const updated = summary.updated ?? 0;
+                const linked = summary.linked ?? 0;
+                const skipped = summary.skipped ?? 0;
+                const failed = summary.failed ?? 0;
+                setSyncMessage(
+                    `Sync all complete. Created: ${created}, Updated: ${updated}, Linked: ${linked}, Skipped: ${skipped}, Failed: ${failed}.`,
+                );
+                refetchCmis();
+            },
+            onError: () => {
+                setSyncMessage('Unable to sync all CMIS clients.');
+            },
+        },
+    );
+
+    const handleSyncAll = () => {
+        if (!appliedFilters) {
+            return;
+        }
+
+        syncAllCmis.mutate({
+            source: appliedFilters.source,
+            fieldOffice: appliedFilters.fieldOffice,
+            yearMonth: appliedFilters.yearMonth,
+        });
+    };
+
     return (
         <ProtectedRoute allowedRoles={USER_ACCESS.CLIENTS.CREATE}>
             <div>
@@ -241,6 +280,14 @@ export default function SyncCmisClients() {
                                 onClick={handleFilterSearch}
                             >
                                 Filter / Search
+                            </Button>
+
+                            <Button
+                                className="justify-center text-white bg-indigo-500 hover:bg-indigo-600 lg:mb-0.5"
+                                disabled={!appliedFilters || isCmisLoading || syncAllCmis.isLoading}
+                                onClick={handleSyncAll}
+                            >
+                                {syncAllCmis.isLoading ? 'Syncing All…' : 'Sync All'}
                             </Button>
                         </div>
                     </div>
